@@ -42,6 +42,7 @@ jobs:
           path: |
             data/idx
             data/stock_prices.pkl
+            data/stock_ohlcv.pkl
             data/mcap.json
             data/feps.json
             data/fo

@@ -133,6 +133,48 @@ def fetch_stock_prices(symbols):
     return px, f"ok ({px.index.max():%d-%b-%Y}, {px.shape[1]} tickers)"
 
 
+OHLCV_FIELDS = ("Open", "High", "Low", "Close", "Volume")
+
+
+def _yf_ohlcv(symbols, period=None, start=None):
+    """Yahoo daily Open/High/Low/Close/Volume (split- and dividend-adjusted), columns (field, symbol)."""
+    frames = []
+    for i in range(0, len(symbols), 100):
+        chunk = symbols[i:i + 100]
+        for attempt in range(3):
+            try:
+                d = yf.download(chunk, period=period, start=start, auto_adjust=True, progress=False, threads=True)
+                if not isinstance(d.columns, pd.MultiIndex):
+                    d.columns = pd.MultiIndex.from_product([d.columns, [chunk[0]]])
+                frames.append(d.loc[:, [c for c in d.columns if c[0] in OHLCV_FIELDS]])
+                break
+            except Exception:
+                time.sleep(3 * (attempt + 1))
+    return pd.concat(frames, axis=1) if frames else pd.DataFrame()
+
+
+def fetch_stock_ohlcv(symbols):
+    """5 years of daily OHLCV for the Champion patterns, kept between runs in data/stock_ohlcv.pkl (first run downloads everything, later runs the last 10 days).
+    Returns (frame or None, status); never raises."""
+    cache = DATA / "stock_ohlcv.pkl"
+    try:
+        old = pd.read_pickle(cache) if cache.exists() else None
+        if old is not None and set(symbols) <= set(old.columns.get_level_values(1)):
+            new = _yf_ohlcv(symbols, start=(old.index.max() - pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
+            ohlcv = new.combine_first(old) if not new.empty else old
+        else:
+            ohlcv = _yf_ohlcv(symbols, period="5y")
+        ohlcv = ohlcv.dropna(how="all").sort_index()
+        ohlcv = ohlcv[~ohlcv.index.duplicated(keep="last")]
+        if ohlcv.empty:
+            return old, "failed" + ("; using cached" if old is not None else "")
+        ohlcv.to_pickle(cache)
+        return ohlcv, f"ok ({ohlcv.index.max():%d-%b-%Y}, {len(set(ohlcv.columns.get_level_values(1)))} tickers)"
+    except Exception as e:
+        old = pd.read_pickle(cache) if cache.exists() else None
+        return old, f"failed ({type(e).__name__})" + ("; using cached" if old is not None else "")
+
+
 def fetch_float_mcap(symbols, prices):
     """Free-float market cap = Yahoo floatShares x last price; falls back to total marketCap (fast_info)."""
     cache = DATA / "mcap.json"

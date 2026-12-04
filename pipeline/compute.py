@@ -1,6 +1,7 @@
 """Turn raw fetched data into the JSON payload embedded in dashboard.html. Pure functions where possible (see tests/)."""
 import math
 import pandas as pd
+import momentum_scorer, rrg, champion
 from config import *
 
 OFFSETS = {"1W": pd.DateOffset(days=7), "1M": pd.DateOffset(months=1), "3M": pd.DateOffset(months=3),
@@ -206,7 +207,7 @@ def build_credit(nifty, move, hy):
             "hy_asof": hy.index.max().strftime("%d %b %Y"), "move_asof": move.index.max().strftime("%d %b %Y")}
 
 
-def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, credit=None, options=None, activity=None):
+def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, credit=None, options=None, activity=None, ohlcv=None):
     indices, asof, piv = build_indices(allx)
     stocks, members, dates = build_stocks(cons, px, mcap, indices, bench=piv["Nifty 50"] if "Nifty 50" in piv.columns else None)
     fwd = build_forward(members, px, mcap, feps or {})
@@ -222,6 +223,9 @@ def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, c
         "asof": asof.strftime("%d %b %Y"), "stock_asof": px.index.max().strftime("%d %b %Y"),
         "periods": PERIODS, "indices": list(indices.values()), "members": members,
         "stocks": stocks, "dates": dates,
+        "champion": champion.build_page(ohlcv, [s["s"] for s in stocks]) if ohlcv is not None else None,
+        "rrg": rrg.build_rrg(piv, indices, members, px, names=[s["s"] for s in stocks]),
+        "momsa": momentum_scorer.build_page(px, piv["Nifty 50"].dropna(), [s["s"] for s in stocks]) if "Nifty 50" in piv.columns else None,
         "global": build_global(gpx, piv) if gpx is not None else [],
         "flows": fii.dropna(how="all").to_dict("records"),
         "credit": build_credit(piv["Nifty 50"], *credit) if credit else None,

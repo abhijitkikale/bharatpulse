@@ -26,6 +26,12 @@ def main(cached=False):
         elif idx_dates and px is not None and px.dropna(how="all").index.max() < pd.Timestamp(idx_dates[-1]):
             status["Stock prices"] = "stale: prices end " + f"{px.dropna(how='all').index.max():%d-%b-%Y}" + " but NSE index data is newer"
         mc, status["Market caps"] = fetch.fetch_float_mcap(syms, px)
+    if cached:
+        oc = DATA / "stock_ohlcv.pkl"
+        ohlcv = pd.read_pickle(oc) if oc.exists() else None
+        status["Stock OHLCV (Champion patterns)"] = "cached" if ohlcv is not None else "not available (no saved copy)"
+    else:
+        ohlcv, status["Stock OHLCV (Champion patterns)"] = fetch.fetch_stock_ohlcv(syms)
     gcache = DATA / "global.pkl"
     gpx, status["Global indices + FX"] = (pd.read_pickle(gcache), "cached") if cached and gcache.exists() else fetch.fetch_global()
     if gpx is not None:
@@ -75,7 +81,7 @@ def main(cached=False):
     idx_dates_all = sorted(allx["date"].dt.normalize().unique()) if allx is not None else []
     bhav, status["Market activity (NSE price/volume file)"] = fetch_bhav.fetch_bhav(idx_dates_all, download=not cached)
     activity = compute_activity.build_activity(bhav)
-    payload = compute.assemble(allx, cons, px, mc, gpx, fii, status, feps, credit=credit, options=options, activity=activity)
+    payload = compute.assemble(allx, cons, px, mc, gpx, fii, status, feps, credit=credit, options=options, activity=activity, ohlcv=ohlcv)
     today_vals = {ix["label"]: ix["fpe"]["now"] for ix in payload["indices"] if "fpe" in ix}
     fwd_file = DATA / "fwd_pe.csv"
     if not cached and today_vals:

@@ -43,6 +43,7 @@ main{padding:18px 20px 60px;max-width:1500px;margin:0 auto}
 .chart{width:100%;height:380px}
 .strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .strip .lbl{color:var(--mut);font-size:12px;margin-right:2px}
+.chip.on{background:var(--txt);color:#0b0f16;border-color:var(--txt)}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--acc)}
 .up{color:var(--pos)}.dn{color:var(--neg)}
@@ -69,6 +70,7 @@ tbody tr.click:hover td{background:var(--card2)}
 .tile .k{color:var(--mut);font-size:11px}.tile .v{font-size:16px;font-weight:700}
 .btn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font:inherit;font-size:12px}
 .btn:hover{border-color:var(--acc)}
+  .rr-row{display:flex;align-items:center;gap:8px}.rr-row input[type=range]{flex:1;min-width:90px}.rr-val{min-width:84px;font-variant-numeric:tabular-nums;font-size:12px}
 input.num{width:64px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:inherit}
 select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit}
 /* drawer */
@@ -159,17 +161,43 @@ footer th{background:none;position:static}
       <div class="card c12"><div class="hd"><div><h2>Sector Momentum Rank</h2><div class="sub">Rank by return in each period (1 = best). Click a sector row. The two right-hand columns combine the ranks from 1W up to the horizon you pick: lowest sum = composite rank 1.</div></div><div style="display:flex;gap:8px;align-items:center"><span class="hint">Composite horizon</span><select id="secH"><option value="1M">1M</option><option value="3M">3M</option><option value="6M" selected>6M</option><option value="1Y">1Y</option><option value="3Y">3Y</option><option value="5Y">5Y</option></select><button class="info" data-info="seccomp" title="How is the composite rank worked out?">ⓘ</button></div></div><div class="scroll" style="max-height:none"><table class="heat" id="tb-secrank"></table></div></div>
       <div class="card c12"><div class="hd"><div><h2>% of stocks above moving average (sectors)</h2><div class="sub">Share of each sector's stocks trading above their SMA. Grey bar = Nifty 500.</div></div>
         <div class="seg" id="smaSel"><button data-v="a50" class="on">SMA 50</button><button data-v="a200">SMA 200</button></div></div><div id="ch-sma" class="chart"></div></div>
+      <div class="card c12" id="rrg-card"><div class="hd"><div><h2>Relative Rotation Graph (RRG) <button class="info" data-info="rrg" title="How to read this chart">ⓘ</button></h2><div class="sub" id="rr-sub"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="hint">Benchmark</span><div class="seg" id="rr-bm"></div></div></div>
+        <div id="rr-ctl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;padding:4px 0 10px">
+          <div class="rr-row"><button class="btn" id="rr-play">▶ Play</button><button class="btn" id="rr-reset">Reset</button><select id="rr-speed"><option value="1500">Slow</option><option value="800" selected>Medium</option><option value="350">Fast</option></select></div>
+          <div class="rr-row"><span class="hint">Week</span><input type="range" id="rr-frame" step="1"><b id="rr-frame-label" class="rr-val"></b></div>
+          <div class="rr-row"><span class="hint">From</span><input type="range" id="rr-start" step="1"><b id="rr-start-label" class="rr-val"></b></div>
+          <div class="rr-row"><span class="hint">To</span><input type="range" id="rr-end" step="1"><b id="rr-end-label" class="rr-val"></b></div>
+          <div class="rr-row"><span class="hint">Sector tail</span><input type="range" id="rr-tail-s" min="1" max="30" step="1"><b id="rr-tail-s-label" class="rr-val"></b></div>
+          <div class="rr-row"><span class="hint">Stock tail</span><input type="range" id="rr-tail-k" min="1" max="30" step="1"><b id="rr-tail-k-label" class="rr-val"></b></div>
+        </div>
+        <div class="grid" style="margin-top:4px">
+          <div class="c6"><div id="rr-ch-s" class="chart" style="height:460px"></div><div class="scroll" style="max-height:300px"><table class="heat" id="rr-tb-s"></table></div></div>
+          <div class="c6"><div style="display:flex;gap:8px;align-items:center;padding-bottom:4px"><span class="hint">Stocks of</span><select id="rr-group"></select></div><div id="rr-ch-k" class="chart" style="height:430px"></div><div class="scroll" style="max-height:300px"><table class="heat" id="rr-tb-k"></table></div></div>
+        </div></div>
     </div>
   </section>
 
   <section class="tab" id="tab-momentum">
     <div class="grid">
-      <div class="card c12"><div class="hd"><div><h2>Momentum Stocks <button class="info" data-info="momstk" title="How is the score worked out?">ⓘ</button></h2><div class="sub" id="mom-sub"></div></div>
+      <div class="c12" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint">Method</span>
+        <div class="seg" id="mom-sw"><button data-v="sector">Sector + stock</button><button data-v="sa">Stand-alone (Rev 16)</button></div>
+        <span class="hint" id="mom-sw-note"></span></div>
+      <div class="card c12" id="mom-sector"><div class="hd"><div><h2>Momentum Stocks <button class="info" data-info="momstk" title="How is the score worked out?">ⓘ</button></h2><div class="sub" id="mom-sub"></div></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint">Horizon</span><select id="mom-h"><option value="1M">1M</option><option value="3M">3M</option><option value="6M" selected>6M</option><option value="1Y">1Y</option><option value="3Y">3Y</option><option value="5Y">5Y</option></select>
           <span class="hint">Sector weight</span><input class="num" id="mom-ws" type="number" min="0" max="1" step="0.05"><span class="hint">Stock weight</span><input class="num" id="mom-wt" type="number" min="0" max="1" step="0.05">
           <button class="btn" id="mom-reset" title="Back to 0.6 / 0.4">Reset</button><select id="mom-sec"></select></div></div>
         <div id="mm-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px"></div>
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-mom"></table></div></div>
+      <div class="card c12" id="mom-sa" style="display:none"><div class="hd"><div><h2>Stand-alone momentum <button class="info" data-info="momsa" title="How is the score worked out?">ⓘ</button></h2><div class="sub" id="sa-sub"></div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint">Weights</span><select id="sa-preset"><option value="mine">My saved run</option><option value="code">Rev 16 built-in</option><option value="custom" disabled>Custom</option></select>
+          <button class="btn" id="sa-reset" title="Back to the selected weights">Reset</button><select id="sa-sec"></select><select id="sa-pat" title="Show only stocks with this Champion pattern"></select></div></div>
+        <div id="sa-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px"></div>
+        <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-sa"></table></div></div>
+      <div class="card c12" id="mom-ch"><div class="hd"><div><h2>Champion setups <button class="info" data-info="champ" title="What do these patterns mean?">ⓘ</button></h2><div class="sub" id="ch-sub"></div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ch-tier"><option value="3">Tier 1-3 (score 4+)</option><option value="2">Tier 1-2 (score 6+)</option><option value="1">Tier 1 (score 8+)</option></select><select id="ch-sec"></select></div></div>
+        <div id="ch-chips" style="display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 10px"></div>
+        <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-ch"></table></div></div>
     </div>
   </section>
 
@@ -419,6 +447,7 @@ function sectComposite(H){
   return {items,H,inc,...composite(items,(it,pp)=>it.i.ret[pp],inc)};
 }
 function renderSectors(){
+  setTimeout(renderRRG,0);
   renderPsegs();
   const p=S.pp.sec;
   $('#sec-sub').textContent=`Sector index return over ${p}${annNote(p)} · click a sector to see its stocks`;
@@ -658,6 +687,26 @@ const INFO={
   <p><b>Stock score.</b> The same method applied to the stock's own returns against the other stocks of its sector, turned into a 0-100 position within that sector. Using positions instead of raw ranks keeps a 5-stock sector and a 40-stock sector comparable.</p>
   <p><b>Weighted score = sector weight × sector score + stock weight × stock score.</b> The lowest weighted score is the top stock. If two stocks tie, the one with the bigger % rise over the horizon comes first. Change the weights in the two boxes; editing one sets the other to 1 minus it. They are remembered in your browser.</p>
   <p><b>Which sector.</b> A stock can sit in several sector indices (for example Bank and Financial Services). It is counted once, under the smallest of them. Stocks that belong to no sector index, or lack history for a period, are not listed.</p>
+  <p class="hint">Past returns only. Not investment advice.</p>`},
+ rrg:{t:'Relative Rotation Graph (RRG): how to read it',h:`<p><b>What it shows.</b> Whether a sector (left chart) or a stock (right chart) is getting stronger or weaker than what it is measured against. Left: each sector index against the Nifty 500 (or Nifty 50). Right: the stocks of the chosen sector against that sector's index. Stocks that belong to no sector index are measured against the benchmark.</p>
+  <p><b>Two numbers.</b> RS-Ratio is how strong the relative price (price ÷ benchmark) is compared with its own last 12 weeks; RS-Momentum is how fast that strength is changing. Both are centred on 100. This is the z-score version used by MomentumLAB and in your RRG tool, an approximation of the paid JdK formulas.</p>
+  <p><b>Four quadrants.</b> <span style="color:#2ecc71">Leading</span> (both above 100), <span style="color:#f1c40f">Weakening</span> (strong but losing speed), <span style="color:#e74c3c">Lagging</span> (both below 100), <span style="color:#3498db">Improving</span> (weak but gaining speed). Names usually move clockwise: Improving → Leading → Weakening → Lagging.</p>
+  <p><b>Tail and animation.</b> The line behind each dot is its path over the last weeks (tail length is a slider). Press Play to replay the weeks between From and To, or drag Week. Untick a name in the table to hide it.</p>
+  <p><b>Ranking table.</b> Sorted by (RS-Ratio − 100) + (RS-Momentum − 100) for the chosen week; a high number means far into the Leading corner.</p>
+  <p class="hint">Weekly closes, split- and dividend-adjusted for stocks. A description of relative strength, not a signal to trade. Not investment advice.</p>`},
+ champ:{t:'Champion setups: what the patterns mean',h:`<p><b>Where it comes from.</b> The checks and the score are those of your Champion screener (Afzal Lokhandwala's pattern list), applied each evening to the dashboard's stocks on 5 years of daily prices, highs, lows and volume.</p>
+  <p><b>To be listed.</b> The stock must be in Stage 2 (price above the 20, 50 and 200-day averages, in that order, all rising) and be up at least 30% from its low of the last 180 days, and then score 4 or more out of 10. Tier 1 = 8+, Tier 2 = 6-7, Tier 3 = 4-5.</p>
+  <p><b>Patterns.</b> <b>Multi-year breakout</b>: after 2+ years below an old high, the price crossed the halfway level of the old cup (cup bottom + 50% of the depth) within the last 6 months. <b>Multi-year retest</b>: it crossed 1 to 3 months ago, went at least 3% higher and is now back within 5% of that level. <b>Breaking out</b>: at or through its 52-week / 6-month resistance. <b>Cup / Cup &amp; handle</b>, <b>Inverse head &amp; shoulders</b> and <b>Stair-step</b> (higher highs and higher lows) are the shorter-term shapes.</p>
+  <p><b>Columns.</b> Away = distance below resistance. Breakout level = the halfway level for multi-year patterns. Momentum rank = the stock's rank in the stand-alone momentum method with the weights currently set.</p>
+  <p class="hint">A list of shapes found by rules, not a recommendation to buy or sell. Past patterns do not predict returns. Not investment advice.</p>`},
+ momsa:{t:'Stand-alone momentum: how the score works',h:`<p><b>Every stock is judged on its own</b> against all the stocks in the list, never against its sector. The method is the one in your MomentumScorer (Rev 16).</p>
+  <p><b>Filter.</b> A stock is kept only if its price is at least the chosen % of its highest close in the last 3 years, and it has enough history for every period that has a weight above 0.</p>
+  <p><b>Alpha.</b> Jensen's alpha against the Nifty 50 from 3 years of monthly returns, risk-free rate 6.5% a year, shown as a yearly figure.</p>
+  <p><b>Momentum.</b> For each period, the stock's return divided by its yearly volatility, so a steady climber beats a wild one. Each period is turned into a z-score across the stocks and combined using the period weights.</p>
+  <p><b>Volatility score.</b> Low yearly volatility, a small worst fall (maximum drawdown) and low downside volatility over the last 252 trading days, each turned into a z-score (calmer = better) and combined with the three part weights.</p>
+  <p><b>From z-score to points.</b> A z-score of 0 or more becomes 1 + z; below 0 becomes 1 ÷ (1 − z), so a bad stock never goes below 0. The total is the weighted average of the alpha, momentum and volatility points. Higher is better.</p>
+  <p><b>Weights.</b> "My saved run" are the weights stored in your 26 Sep 2026 run (periods 2W 0.08, 1M 0.16, 2M 0.12, 3M 0.32, 6M 0.32; score 0.2 / 0.6 / 0.2). "Rev 16 built-in" uses its default periods (3M 0.30, 6M 0.30, 12M 0.40). Your edits are saved in this browser only.</p>
+  <p><b>Differences from the desktop tool.</b> The closes here are adjusted for splits and dividends; months are matched by calendar month; the stock list is this dashboard's 750 stocks, so ranks can differ slightly from a run on another list.</p>
   <p class="hint">Past returns only. Not investment advice.</p>`},
  pcr:{t:'Put-call ratio (PCR)',h:`<p><b>What it is.</b> Open interest in put options divided by open interest in call options, across all expiries. The dotted line uses traded volume instead. The bold line is a 5-day average, which smooths the jumps that happen around weekly expiries.</p>
   <p><b>How to read it.</b></p><ul><li><b>Above 1</b> – more puts than calls: traders are hedging or positioned for a fall.</li><li><b>Below 1</b> – more calls than puts: positioning is leaning bullish.</li><li>Nifty's open-interest PCR usually moves between about 0.7 and 1.3.</li></ul>
@@ -1108,6 +1157,166 @@ function renderActivity(){
   const go=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};$('#act-l').onclick=go;$('#act-s').onclick=go;
 }
 
+/* ---------- RRG (relative rotation graph) ---------- */
+/*RRG-BEGIN*/
+function rrgRoll(arr,w){
+  const n=arr.length,out=new Array(n).fill(NaN);
+  for(let i=w-1;i<n;i++){
+    let sum=0,sq=0,ok=true;
+    for(let j=i-w+1;j<=i;j++){const v=arr[j];if(v==null||!Number.isFinite(v)){ok=false;break}sum+=v;sq+=v*v}
+    if(!ok)continue;
+    const m=sum/w,sd=Math.sqrt(Math.max(0,sq/w-m*m));
+    if(sd===0)continue;
+    out[i]=100+(arr[i]-m)/sd;
+  }
+  return out;
+}
+function rrgCompute(prices,bench,w){
+  const n=prices.length,rs=new Array(n);
+  for(let i=0;i<n;i++){const p=prices[i],b=bench[i];rs[i]=(p!=null&&b!=null&&b!==0)?100*p/b:NaN}
+  const rsr=rrgRoll(rs,w),roc=new Array(n).fill(NaN);
+  for(let i=1;i<n;i++){const a=rsr[i],a1=rsr[i-1];if(Number.isFinite(a)&&Number.isFinite(a1)&&a1!==0)roc[i]=100*(a/a1-1)}
+  const rsm=rrgRoll(roc,w);
+  for(let i=0;i<n;i++){if(!Number.isFinite(rsr[i]))rsr[i]=null;if(!Number.isFinite(rsm[i]))rsm[i]=null}
+  return {rsr,rsm};
+}
+/*RRG-END*/
+const RR={init:false,bm:'Nifty 500',pos:0,raf:null,cache:new Map(),hidden:{},rankKey:null,group:''};
+const RQC={Leading:'#2ecc71',Weakening:'#f1c40f',Lagging:'#e74c3c',Improving:'#3498db',Unknown:'#95a5a6'};
+const rrQuad=(x,y)=>(x==null||y==null)?'Unknown':x>=100?(y>=100?'Leading':'Weakening'):(y<100?'Lagging':'Improving');
+const RR_S='__sectors__',RR_O='__other__';
+function rrGet(g){
+  const R=D.rrg,key=RR.bm+'|'+g;if(RR.cache.has(key))return RR.cache.get(key);
+  let tickers,prices,bench;
+  if(g===RR_S){tickers=Object.keys(R.sectors);prices=R.sectors;bench=R.bench[RR.bm]}
+  else if(g===RR_O){tickers=R.other;prices=R.stocks;bench=R.bench[RR.bm]}
+  else{tickers=R.groups[g]||[];prices=R.stocks;bench=R.sectors[g]}
+  if(!bench)return null;
+  const rsr={},rsm={};for(const t of tickers){const r=rrgCompute(prices[t],bench,R.window);rsr[t]=r.rsr;rsm[t]=r.rsm}
+  const res={tickers,rsr,rsm};RR.cache.set(key,res);return res;
+}
+const rrHidden=g=>RR.hidden[g]||(RR.hidden[g]=new Set());
+function rrBuildTraces(P,pos,tail,hid){
+  const N=D.rrg.dates.length,lo=Math.max(0,Math.min(N-1,Math.floor(pos))),hi=Math.min(N-1,lo+1),frac=Math.max(0,Math.min(1,pos-lo)),T=[];
+  if(P.tickers.length>40){            // a big group: every stock is drawn as a dot, tails off, the 12 strongest are labelled
+    const hx=[],hy=[],hc=[],hn=[],sc=[];
+    for(const t of P.tickers){if(hid.has(t))continue;const xs=P.rsr[t],ys=P.rsm[t];if(!xs||xs[lo]==null||ys[lo]==null)continue;
+      let x=xs[lo],y=ys[lo];if(frac>0&&xs[hi]!=null&&ys[hi]!=null){x+=frac*(xs[hi]-xs[lo]);y+=frac*(ys[hi]-ys[lo])}
+      hx.push(x);hy.push(y);hc.push(RQC[rrQuad(x,y)]);hn.push(t);sc.push((x-100)+(y-100))}
+    const top=new Set(sc.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(a=>a[1]));
+    T.push({x:hx,y:hy,mode:'markers+text',marker:{color:hc,size:9,line:{color:'#0b0f16',width:1}},text:hn.map((n,i)=>top.has(i)?n:''),textposition:'top right',textfont:{size:10,color:'#e6edf3'},
+      customdata:hn,hovertemplate:'<b>%{customdata}</b><br>RS-Ratio %{x:.2f}<br>RS-Momentum %{y:.2f}<extra></extra>',showlegend:false});
+    return T;
+  }
+  // few traces however many names: tails grouped by quadrant colour (gaps between names), all dots in one trace, all heads in one trace
+  const lines={},dx=[],dy=[],dc=[],ds=[],dop=[],hx=[],hy=[],hc=[],hn=[];
+  for(const t of P.tickers){
+    if(hid.has(t))continue;
+    const xs=P.rsr[t],ys=P.rsm[t];if(!xs||!ys)continue;
+    const xw=[],yw=[];for(let i=Math.max(0,lo-tail+1);i<=lo;i++)if(xs[i]!=null&&ys[i]!=null){xw.push(xs[i]);yw.push(ys[i])}
+    if(!xw.length)continue;
+    let xh,yh;const beyond=frac>0&&hi>lo&&xs[lo]!=null&&ys[lo]!=null&&xs[hi]!=null&&ys[hi]!=null;
+    if(beyond){xh=xs[lo]+frac*(xs[hi]-xs[lo]);yh=ys[lo]+frac*(ys[hi]-ys[lo])}else{xh=xw[xw.length-1];yh=yw[yw.length-1]}
+    const color=RQC[rrQuad(xh,yh)],xl=xw.slice(),yl=yw.slice();if(beyond){xl.push(xh);yl.push(yh)}
+    if(xl.length>1){const L=lines[color]||(lines[color]={x:[],y:[]});L.x.push(...xl,null);L.y.push(...yl,null)}
+    const dots=beyond?xw.length:xw.length-1;
+    for(let i=0;i<dots;i++){const f=(i+1)/xw.length;dx.push(xw[i]);dy.push(yw[i]);dc.push(color);ds.push(2+6*f);dop.push(0.15+0.55*f)}
+    hx.push(xh);hy.push(yh);hc.push(color);hn.push(t);
+  }
+  for(const c in lines)T.push({x:lines[c].x,y:lines[c].y,mode:'lines',line:{color:c,width:2.5,shape:'spline',smoothing:1.3},opacity:0.45,showlegend:false,hoverinfo:'skip'});
+  if(dx.length)T.push({x:dx,y:dy,mode:'markers',marker:{color:dc,size:ds,opacity:dop,line:{width:0}},showlegend:false,hoverinfo:'skip'});
+  if(hx.length)T.push({x:hx,y:hy,mode:'markers+text',marker:{color:hc,size:15,line:{color:'#0b0f16',width:2}},text:hn,textposition:'top right',textfont:{size:11,color:'#e6edf3'},customdata:hn,
+    hovertemplate:'<b>%{customdata}</b><br>RS-Ratio %{x:.2f}<br>RS-Momentum %{y:.2f}<extra></extra>',showlegend:false});
+  return T;
+}
+function rrLayout(P,pos,tail,hid,title){
+  if(P.tickers.length>40)tail=1;
+  const N=D.rrg.dates.length,end=Math.min(N-1,Math.ceil(pos));let x0=99,x1=101,y0=99,y1=101;
+  for(const t of P.tickers){if(hid.has(t))continue;const xs=P.rsr[t],ys=P.rsm[t];if(!xs)continue;
+    for(let i=Math.max(0,end-tail+1);i<=end;i++){if(xs[i]!=null){x0=Math.min(x0,xs[i]);x1=Math.max(x1,xs[i])}if(ys[i]!=null){y0=Math.min(y0,ys[i]);y1=Math.max(y1,ys[i])}}}
+  const xp=Math.max(0.5,(x1-x0)*0.12),yp=Math.max(0.5,(y1-y0)*0.12);x0-=xp;x1+=xp;y0-=yp;y1+=yp;
+  const ln={color:'#586174',width:1,dash:'dot'},q=(xa,ya,xb,yb,c)=>({type:'rect',x0:xa,y0:ya,x1:xb,y1:yb,fillcolor:c,line:{width:0},layer:'below'});
+  const an=(x,y,t,c,xa,ya)=>({x,y,text:'<b>'+t+'</b>',showarrow:false,font:{size:11,color:c},xanchor:xa,yanchor:ya,opacity:0.8});
+  return layout({title:{text:title,font:{size:13,color:'#c9d1d9'}},xaxis:{title:{text:'RS-Ratio →'},range:[x0,x1],zeroline:false},yaxis:{title:{text:'RS-Momentum →'},range:[y0,y1],zeroline:false},
+    margin:{l:55,r:20,t:40,b:46},showlegend:false,hovermode:'closest',
+    shapes:[q(x0,100,100,y1,'rgba(52,152,219,0.10)'),q(100,100,x1,y1,'rgba(46,204,113,0.10)'),q(x0,y0,100,100,'rgba(231,76,60,0.10)'),q(100,y0,x1,100,'rgba(241,196,15,0.10)'),
+      {type:'line',x0:100,y0,x1:100,y1,line:ln},{type:'line',x0,y0:100,x1,y1:100,line:ln}],
+    annotations:[an(x1,y1,'LEADING','#2ecc71','right','top'),an(x1,y0,'WEAKENING','#f1c40f','right','bottom'),an(x0,y0,'LAGGING','#e74c3c','left','bottom'),an(x0,y1,'IMPROVING','#3498db','left','top')]});
+}
+function rrDraw(sel,P,pos,tail,hid,title){
+  const el=$(sel);
+  if(!P||!P.tickers.length){Plotly.purge(el);el.innerHTML='<div class="hint" style="padding:60px 10px;text-align:center">No stocks in this group.</div>';return}
+  if(el.firstChild&&!el.querySelector('.js-plotly-plot')&&!el.classList.contains('js-plotly-plot'))el.innerHTML='';
+  Plotly.react(el,rrBuildTraces(P,pos,tail,hid),rrLayout(P,pos,tail,hid,title),CFG);
+}
+function rrFillTable(sel,P,g,idx){
+  const hid=rrHidden(g);
+  if(!P||!P.tickers.length){$(sel).innerHTML='';return}
+  const rows=P.tickers.map(t=>{const x=P.rsr[t][idx],y=P.rsm[t][idx];return {t,x,y,sc:(x==null||y==null)?-Infinity:(x-100)+(y-100),q:rrQuad(x,y)}}).sort((a,b)=>b.sc-a.sc);
+  $(sel).innerHTML='<thead><tr><th></th><th style="text-align:left">#</th><th style="text-align:left">Name</th><th>RS-Ratio</th><th>RS-Mom.</th><th style="text-align:left">Quadrant</th></tr></thead><tbody>'+
+    rows.map((r,i)=>`<tr${hid.has(r.t)?' style="opacity:.4"':''}><td><input type="checkbox" data-t="${esc(r.t)}"${hid.has(r.t)?'':' checked'}></td><td style="text-align:left">${i+1}</td><td style="text-align:left"><b>${esc(r.t)}</b></td><td style="text-align:center">${r.x==null?'–':r.x.toFixed(2)}</td><td style="text-align:center">${r.y==null?'–':r.y.toFixed(2)}</td><td style="text-align:left;color:${RQC[r.q]}">${r.q}</td></tr>`).join('')+'</tbody>';
+}
+function rrUpdate(){
+  const R=D.rrg;if(!R)return;
+  const ts=+$('#rr-tail-s').value,tk=+$('#rr-tail-k').value,N=R.dates.length;
+  $('#rr-sub').textContent=`${R.dates[N-1]} · weekly (Friday) closes · ${Object.keys(R.sectors).length} sector indices against ${RR.bm}; stocks of a sector against that sector's index · ${R.window}-week window · groups of more than 40 names show dots only`;
+  const idx=Math.max(0,Math.min(N-1,Math.floor(RR.pos))),date=R.dates[idx];
+  if(+$('#rr-frame').value!==idx)$('#rr-frame').value=idx;
+  $('#rr-frame-label').textContent=date;$('#rr-tail-s-label').textContent=ts+' wk';$('#rr-tail-k-label').textContent=tk+' wk';
+  const g=$('#rr-group').value||RR_O;
+  const PS=rrGet(RR_S),PK=rrGet(g);
+  rrDraw('#rr-ch-s',PS,RR.pos,ts,rrHidden(RR_S),`Sectors vs ${RR.bm} · week of ${date}`);
+  const gname=g===RR_O?`Other stocks vs ${RR.bm}`:`${g} stocks vs ${g}`;
+  rrDraw('#rr-ch-k',PK,RR.pos,tk,rrHidden(g),`${gname} · week of ${date}`);
+  const key=idx+'|'+g+'|'+RR.bm;
+  if(key!==RR.rankKey){rrFillTable('#rr-tb-s',PS,RR_S,idx);rrFillTable('#rr-tb-k',PK,g,idx);RR.rankKey=key}
+}
+function rrFirstValid(){
+  const P=rrGet(RR_S),n=D.rrg.dates.length,need=Math.ceil(P.tickers.length/2);
+  for(let i=0;i<n;i++){let v=0;for(const t of P.tickers)if(P.rsr[t][i]!=null&&P.rsm[t][i]!=null)v++;if(v>=need)return i}
+  return Math.floor(n/4);
+}
+function rrPause(){if(RR.raf!=null){cancelAnimationFrame(RR.raf);RR.raf=null}$('#rr-play').textContent='▶ Play'}
+function rrPlay(){
+  if(RR.raf!=null){rrPause();return}
+  const a=+$('#rr-start').value,b=+$('#rr-end').value,ms=+$('#rr-speed').value;
+  if(RR.pos<a||RR.pos>=b)RR.pos=a;
+  $('#rr-play').textContent='⏸ Pause';let last=performance.now();
+  const tick=now=>{RR.pos+=(now-last)/ms;last=now;
+    if(RR.pos>=b){RR.pos=b;rrUpdate();RR.raf=null;$('#rr-play').textContent='▶ Play';return}
+    rrUpdate();RR.raf=requestAnimationFrame(tick)};
+  RR.raf=requestAnimationFrame(tick);
+}
+function rrConfigure(){
+  const R=D.rrg,N=R.dates.length,first=rrFirstValid();
+  for(const id of ['#rr-start','#rr-end','#rr-frame']){const e=$(id);e.min=first;e.max=N-1}
+  $('#rr-start').value=Math.max(first,N-53);$('#rr-end').value=N-1;$('#rr-frame').value=N-1;RR.pos=N-1;
+  for(const id of ['#rr-tail-s','#rr-tail-k'])$(id).value=R.tail;
+  rrLabels();
+}
+function rrLabels(){const R=D.rrg;$('#rr-start-label').textContent=R.dates[+$('#rr-start').value];$('#rr-end-label').textContent=R.dates[+$('#rr-end').value]}
+function renderRRG(){
+  const R=D.rrg;$('#rrg-card').style.display=R?'':'none';if(!R)return;
+  if(!RR.init){
+    RR.init=true;
+    $('#rr-bm').innerHTML=Object.keys(R.bench).map(b=>`<button data-v="${esc(b)}"${b===RR.bm?' class="on"':''}>${esc(b)}</button>`).join('');
+    const gs=Object.keys(R.groups).sort();
+    $('#rr-group').innerHTML=gs.map(g=>`<option value="${esc(g)}">${esc(g)} (${R.groups[g].length})</option>`).join('')+`<option value="${RR_O}">Stocks in no sector index (${R.other.length}) vs benchmark</option>`;
+    RR.group=gs.includes('Bank')?'Bank':gs[0]||RR_O;$('#rr-group').value=RR.group;
+    rrConfigure();
+    $('#rr-bm').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===RR.bm)return;RR.bm=b.dataset.v;$('#rr-bm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));RR.rankKey=null;rrUpdate()};
+    $('#rr-play').onclick=rrPlay;$('#rr-reset').onclick=()=>{rrPause();RR.pos=+$('#rr-start').value;rrUpdate()};
+    $('#rr-frame').oninput=e=>{rrPause();RR.pos=+e.target.value;rrUpdate()};
+    $('#rr-start').oninput=e=>{if(+e.target.value>+$('#rr-end').value)$('#rr-end').value=e.target.value;rrLabels()};
+    $('#rr-end').oninput=e=>{if(+e.target.value<+$('#rr-start').value)$('#rr-start').value=e.target.value;rrLabels()};
+    $('#rr-tail-s').oninput=rrUpdate;$('#rr-tail-k').oninput=rrUpdate;
+    $('#rr-group').onchange=()=>{RR.rankKey=null;rrUpdate()};
+    for(const [tb,gf] of [['#rr-tb-s',()=>RR_S],['#rr-tb-k',()=>$('#rr-group').value||RR_O]])
+      $(tb).addEventListener('change',e=>{const t=e.target.dataset.t;if(t==null)return;const h=rrHidden(gf());e.target.checked?h.delete(t):h.add(t);RR.rankKey=null;rrUpdate()});
+  }
+  rrUpdate();
+}
+
 /* ---------- momentum stocks ---------- */
 const MOM={ws:0.6,wt:0.4,sec:''};
 try{const w=JSON.parse(localStorage.getItem('bp_mom_w')||'null');if(w&&w.ws>=0&&w.wt>=0&&w.ws<=1&&w.wt<=1){MOM.ws=+w.ws;MOM.wt=+w.wt}}catch(e){}
@@ -1137,7 +1346,7 @@ function renderMethod(){
   $('#mm-box').innerHTML=`<span class="hint">Method</span><select id="mm-method"><option value="slice"${MOMM.method==='slice'?' selected':''}>Non-overlapping periods (recommended)</option><option value="cum"${MOMM.method==='cum'?' selected':''}>Cumulative returns (old)</option></select>`+
     `<label class="hint" style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="mm-skip"${MOMM.skip?' checked':''}>Skip latest week</label><span class="hint" style="margin-left:8px">Weight of each period:</span>`+
     O.map(q=>`<span class="hint">${q}</span><input class="num" style="width:54px" data-w="${q}" type="number" min="0" max="100" step="0.5" value="${wOf(q)}">`).join('')+`<button class="btn" id="mm-reset-w" title="All weights back to 1">Reset weights</button>`}
-function renderMomentum(){
+function renderSectorMomentum(){
   if(!$('#mm-box').firstChild)renderMethod();
   const H=S.secH||'6M';$('#mom-h').value=H;
   const {rows}=momRows(H);
@@ -1154,7 +1363,7 @@ function renderMomentum(){
    shown.map(r=>`<tr class="click" data-s="${esc(r.s.s)}"><td style="text-align:left">${r.rank}</td><td style="text-align:left" title="${esc(r.s.n)}"><b>${esc(r.s.s)}</b> <span class="hint">${esc(r.s.n)}</span></td><td style="text-align:left">${esc(r.sec)}</td><td class="h" style="background:${heatColor((r.sRank-1)/Math.max(r.nSec-1,1))}">${r.sRank}<span class="hint">/${r.nSec}</span></td><td style="text-align:center">${r.sPct.toFixed(0)}</td><td class="h" style="background:${heatColor((r.tRank-1)/Math.max(r.nIn-1,1))}">${r.tRank}<span class="hint">/${r.nIn}</span></td><td style="text-align:center">${r.tPct.toFixed(0)}</td><td class="h" style="border-left:2px solid var(--line);background:${heatColor((r.rank-1)/Math.max(n-1,1))};font-size:14px">${r.w.toFixed(1)}</td>${PERIODS.map(q=>`<td class="${cls(r.s.r[q])}" style="text-align:center">${fmt(r.s.r[q])}</td>`).join('')}</tr>`).join('')+'</tbody>';
 }
 (function(){
-  const again=()=>{mommSave();renderMethod();renderMomentum()};
+  const again=()=>{mommSave();renderMethod();renderSectorMomentum()};
   $('#mm-box').addEventListener('change',e=>{const t=e.target;
     if(t.id==='mm-method')MOMM.method=t.value==='cum'?'cum':'slice';
     else if(t.id==='mm-skip')MOMM.skip=t.checked;
@@ -1172,6 +1381,125 @@ function renderMomentum(){
   $('#mom-h').onchange=()=>{S.secH=$('#mom-h').value;renderMomentum()};
   $('#mom-sec').onchange=()=>{MOM.sec=$('#mom-sec').value;renderMomentum()};
   $('#tb-mom').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
+})();
+
+/* ---------- stand-alone momentum (Rev 16 method, each stock on its own) ---------- */
+/*MS-BEGIN*/
+function msNormalize(z){return z>=0?1+z:1/(1-z)}
+function msStd(a){const n=a.length;if(n<2)return 0;let m=0;for(const x of a)m+=x;m/=n;let v=0;for(const x of a)v+=(x-m)*(x-m);return Math.sqrt(v/(n-1))}
+function msZ(a){const n=a.length;let m=0;for(const x of a)m+=x;m/=n;const sd=msStd(a);return a.map(x=>sd>0?(x-m)/sd:0)}
+// rows: [{k, a:[pctHigh, vol, downVol, maxDD, alpha, r1W..r12M (7), ddDays]}]; cfg: see momentum_scorer.DEFAULT_CFG; periods: names in the same order as a[5..11]
+function msScore(rows,cfg,periods){
+  const pw=[];periods.forEach((p,i)=>{const w=cfg.period_w[p]||0;if(w>0)pw.push([5+i,w])});
+  const R=rows.filter(r=>r.a[0]>=cfg.ath_pct&&pw.every(([i])=>r.a[i]!=null));
+  if(!R.length)return [];
+  const aZ=msZ(R.map(r=>r.a[4]));
+  const tw=pw.reduce((s,[,w])=>s+w,0)||1,mZ=new Array(R.length).fill(0);
+  for(const [i,w] of pw){const z=msZ(R.map(r=>r.a[i]/r.a[1]));z.forEach((v,j)=>{mZ[j]+=(w/tw)*v})}
+  const vs=cfg.vol_sub,vt=(vs.inv_vol+vs.max_dd+vs.down_vol)||1;
+  const z1=msZ(R.map(r=>-r.a[1])),z2=msZ(R.map(r=>r.a[3])),z3=msZ(R.map(r=>-r.a[2]));
+  const ct=(cfg.alpha_w+cfg.mom_w+cfg.vol_w)||1;
+  const out=R.map((r,j)=>{
+    const vZ=(vs.inv_vol/vt)*z1[j]+(vs.max_dd/vt)*z2[j]+(vs.down_vol/vt)*z3[j];
+    const sa=msNormalize(aZ[j]),sm=msNormalize(mZ[j]),sv=msNormalize(vZ);
+    return {k:r.k,a:r.a,alphaZ:aZ[j],alphaS:sa,momZ:mZ[j],momS:sm,volZ:vZ,volS:sv,total:(cfg.alpha_w/ct)*sa+(cfg.mom_w/ct)*sm+(cfg.vol_w/ct)*sv};
+  });
+  return out.sort((x,y)=>y.total-x.total);
+}
+/*MS-END*/
+const SA={cfg:null,sec:'',pat:'',method:'sector'};
+function saPreset(name){const b=JSON.parse(JSON.stringify(D.momsa.cfg));if(name==='code')b.period_w=JSON.parse(JSON.stringify(D.momsa.alt_period_w));return b}
+(function(){
+  if(!D.momsa)return;
+  try{const m=JSON.parse(localStorage.getItem('bp_sa')||'null');if(m){if(m.cfg&&m.cfg.period_w&&m.cfg.vol_sub)SA.cfg=m.cfg;if(m.method==='sa'||m.method==='sector')SA.method=m.method}}catch(e){}
+  if(!SA.cfg)SA.cfg=saPreset('mine');
+})();
+const saSave=()=>{try{localStorage.setItem('bp_sa',JSON.stringify({cfg:SA.cfg,method:SA.method}))}catch(e){}};
+function renderMomentum(){
+  const has=!!D.momsa,m=has?SA.method:'sector';
+  $('#mom-sw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  $('#mom-sw-note').textContent=has?(m==='sa'?'Each stock ranked on its own against all stocks, never against its sector.':'Sector rank and stock rank combined.'):'Stand-alone method is not available in this build.';
+  $('#mom-sw').style.display=has?'':'none';
+  $('#mom-sector').style.display=m==='sector'?'':'none';$('#mom-sa').style.display=m==='sa'?'':'none';
+  if(m==='sa')renderSA();else renderSectorMomentum();
+  renderChampion();
+}
+function renderSA(){
+  const M=D.momsa,C=SA.cfg,P=M.periods,stk={};D.stocks.forEach(s=>stk[s.s]=s);
+  const rows=Object.entries(M.rows).map(([k,a])=>({k,a}));
+  const res=msScore(rows,C,P);res.forEach((r,i)=>r.rank=i+1);
+  const secOf=r=>(stk[r.k]&&stk[r.k].i)||'';
+  const secs=[...new Set(res.map(secOf))].filter(Boolean).sort();if(SA.sec&&!secs.includes(SA.sec))SA.sec='';
+  $('#sa-sec').innerHTML='<option value="">All industries</option>'+secs.map(x=>`<option value="${esc(x)}"${x===SA.sec?' selected':''}>${esc(x)}</option>`).join('');
+  const act=P.filter(p=>(C.period_w[p]||0)>0);
+  $('#sa-sub').textContent=`${M.asof} · ${res.length} of ${rows.length} stocks pass (at least ${C.ath_pct}% of their high, history for ${act.join(', ')||'no period'}) · total = ${C.alpha_w} × alpha + ${C.mom_w} × momentum + ${C.vol_w} × volatility score · higher is better · alpha vs Nifty 50, risk-free ${C.rf}%, monthly returns over ${C.history_years} years; volatility, drawdown over ${C.vol_lookback} days (fixed in the build)`;
+  const inp=(id,v,mx=1,st=0.01,w=58)=>`<input class="num" style="width:${w}px" data-sa="${id}" type="number" min="0" max="${mx}" step="${st}" value="${v}">`;
+  if(!$('#sa-box').contains(document.activeElement))$('#sa-box').innerHTML=
+    `<span class="hint">Score weights: alpha</span>${inp('alpha_w',C.alpha_w)}<span class="hint">momentum</span>${inp('mom_w',C.mom_w)}<span class="hint">volatility</span>${inp('vol_w',C.vol_w)}`+
+    `<span class="hint" style="margin-left:8px">Momentum periods:</span>`+P.map(p=>`<span class="hint">${p}</span>${inp('p:'+p,C.period_w[p]||0)}`).join('')+
+    `<span class="hint" style="margin-left:8px">Volatility parts: low vol</span>${inp('vs:inv_vol',C.vol_sub.inv_vol)}<span class="hint">small drawdown</span>${inp('vs:max_dd',C.vol_sub.max_dd)}<span class="hint">low downside vol</span>${inp('vs:down_vol',C.vol_sub.down_vol)}`+
+    `<span class="hint" style="margin-left:8px">Keep stocks at least</span>${inp('ath_pct',C.ath_pct,100,1,54)}<span class="hint">% of their high</span>`;
+  const CR=D.champion?D.champion.rows:{},CL=D.champion?D.champion.labels:{};
+  const saPat=k=>CR[k]?CR[k].p.map(p=>chTag(p,CL)).join(' '):'';
+  const pats=D.champion?[...new Set(res.flatMap(r=>CR[r.k]?CR[r.k].p:[]))]:[];if(SA.pat&&SA.pat!=='*'&&!pats.includes(SA.pat))SA.pat='';
+  $('#sa-pat').style.display=D.champion?'':'none';$('#sa-pat').innerHTML='<option value="">Any pattern or none</option><option value="*"'+(SA.pat==='*'?' selected':'')+'>Has a Champion pattern</option>'+pats.map(p=>`<option value="${p}"${SA.pat===p?' selected':''}>${esc(CL[p]||p)}</option>`).join('');
+  let shown=SA.sec?res.filter(r=>secOf(r)===SA.sec):res;const n=res.length;
+  if(SA.pat==='*')shown=shown.filter(r=>CR[r.k]&&CR[r.k].p.length);else if(SA.pat)shown=shown.filter(r=>CR[r.k]&&CR[r.k].p.includes(SA.pat));
+  const R=(r,p)=>{const v=r.a[5+P.indexOf(p)];return v==null?null:v*100};
+  const sc=(v)=>v.toFixed(2);
+  $('#tb-sa').innerHTML=`<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Stock</th><th style="text-align:left">Industry</th><th style="text-align:center;border-left:2px solid var(--line)">Total<br>score</th><th style="text-align:center">Alpha<br>score</th><th style="text-align:center">Momentum<br>score</th><th style="text-align:center">Volatility<br>score</th><th style="text-align:center;border-left:2px solid var(--line)">% of<br>high</th>${['1M','3M','6M','12M'].map(q=>`<th style="text-align:center">${q}</th>`).join('')}<th style="text-align:center">Volatility</th><th style="text-align:center">Max<br>drawdown</th><th style="text-align:left">Champion pattern</th></tr></thead><tbody>`+
+    shown.map(r=>`<tr class="click" data-s="${esc(r.k)}"><td style="text-align:left">${r.rank}</td><td style="text-align:left" title="${esc(stk[r.k]?stk[r.k].n:'')}"><b>${esc(r.k)}</b> <span class="hint">${esc(stk[r.k]?stk[r.k].n:'')}</span></td><td style="text-align:left">${esc(secOf(r))}</td><td class="h" style="border-left:2px solid var(--line);background:${heatColor((r.rank-1)/Math.max(n-1,1))};font-size:14px">${sc(r.total)}</td><td style="text-align:center">${sc(r.alphaS)}</td><td style="text-align:center">${sc(r.momS)}</td><td style="text-align:center">${sc(r.volS)}</td><td style="text-align:center;border-left:2px solid var(--line)">${r.a[0].toFixed(0)}%</td>${['1M','3M','6M','12M'].map(q=>{const v=R(r,q);return `<td class="${cls(v)}" style="text-align:center">${fmt(v)}</td>`}).join('')}<td style="text-align:center">${(r.a[1]*100).toFixed(0)}%</td><td style="text-align:center">${(r.a[3]*100).toFixed(0)}%</td><td style="text-align:left">${saPat(r.k)}</td></tr>`).join('')+'</tbody>';
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  $('#sa-preset').value=same(C,saPreset('mine'))?'mine':same(C,saPreset('code'))?'code':'custom';
+}
+(function(){
+  $('#mom-sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;SA.method=b.dataset.v;saSave();renderMomentum()};
+  $('#sa-box').addEventListener('change',e=>{const t=e.target,id=t.dataset.sa;if(!id)return;const v=+t.value;
+    if(t.value===''||!isFinite(v)||v<0){renderSA();return}
+    if(id.startsWith('p:'))SA.cfg.period_w[id.slice(2)]=v;else if(id.startsWith('vs:'))SA.cfg.vol_sub[id.slice(3)]=v;else SA.cfg[id]=v;
+    saSave();$('#sa-box').innerHTML='';renderSA()});
+  $('#sa-preset').onchange=e=>{if(e.target.value==='custom')return;SA.cfg=saPreset(e.target.value);saSave();$('#sa-box').innerHTML='';renderSA()};
+  $('#sa-reset').onclick=()=>{SA.cfg=saPreset($('#sa-preset').value==='code'?'code':'mine');saSave();$('#sa-box').innerHTML='';renderSA()};
+  $('#sa-sec').onchange=()=>{SA.sec=$('#sa-sec').value;renderSA()};
+  $('#sa-pat').onchange=()=>{SA.pat=$('#sa-pat').value;renderSA()};
+  $('#tb-sa').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
+})();
+
+/* ---------- Champion setups (patterns from the owner's Champion screener) ---------- */
+const CH={pat:'',tier:3,sec:''};
+const CHC={myr:'#f5a623',myb:'#f5a623',breaking_out:'#2ecc71',cup_handle:'#4cc9f0',cup:'#4cc9f0',inverse_hns:'#7c6cf0',stair_step:'#8b97a8'};
+const chTag=(k,lab)=>`<span class="chip" style="cursor:default;border-color:${CHC[k]||'var(--line)'};color:${CHC[k]||'var(--txt)'};padding:1px 7px;font-size:11px">${esc(lab[k]||k)}</span>`;
+function saRanks(){            // stand-alone momentum rank for each stock, using the weights currently set
+  if(!D.momsa||!SA.cfg)return {};
+  const res=msScore(Object.entries(D.momsa.rows).map(([k,a])=>({k,a})),SA.cfg,D.momsa.periods),m={};
+  res.forEach((r,i)=>m[r.k]={rank:i+1,n:res.length,total:r.total});return m;
+}
+function chSorted(){
+  const C=D.champion,out=Object.entries(C.rows).map(([k,r])=>({k,r}));
+  const key=x=>[x.r.p.includes('myr')?1:0,x.r.p.includes('myb')?1:0,x.r.sc,x.r.up||0];
+  return out.sort((a,b)=>{const A=key(a),B=key(b);for(let i=0;i<4;i++)if(A[i]!==B[i])return B[i]-A[i];return 0});
+}
+function renderChampion(){
+  const C=D.champion;$('#mom-ch').style.display=C?'':'none';if(!C)return;
+  const stk={};D.stocks.forEach(x=>stk[x.s]=x);const lab=C.labels,rk=saRanks();
+  let all=chSorted().filter(x=>x.r.t<=CH.tier&&stk[x.k]);
+  const counts={};all.forEach(x=>x.r.p.forEach(p=>counts[p]=(counts[p]||0)+1));
+  const secs=[...new Set(all.map(x=>stk[x.k].i))].filter(Boolean).sort();if(CH.sec&&!secs.includes(CH.sec))CH.sec='';
+  $('#ch-sec').innerHTML='<option value="">All industries</option>'+secs.map(x=>`<option value="${esc(x)}"${x===CH.sec?' selected':''}>${esc(x)}</option>`).join('');
+  $('#ch-tier').value=String(CH.tier);
+  const order=['myr','myb','breaking_out','cup_handle','cup','inverse_hns','stair_step'];
+  $('#ch-chips').innerHTML=`<span class="chip${CH.pat===''?' on':''}" data-p="">All (${all.length})</span>`+order.filter(p=>counts[p]).map(p=>`<span class="chip${CH.pat===p?' on':''}" data-p="${p}">${esc(lab[p]||p)} (${counts[p]})</span>`).join('');
+  if(CH.pat)all=all.filter(x=>x.r.p.includes(CH.pat));
+  if(CH.sec)all=all.filter(x=>stk[x.k].i===CH.sec);
+  $('#ch-sub').textContent=`${C.asof} · ${Object.keys(C.rows).length} stocks pass the Stage 2 and prior up-move tests and score 4 or more · ${all.length} shown · sorted multi-year retest, multi-year breakout, score, prior up-move`;
+  $('#tb-ch').innerHTML='<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Stock</th><th style="text-align:left">Industry</th><th>Tier</th><th>Score</th><th style="text-align:left">Patterns</th><th style="text-align:left">Notes</th><th>Price</th><th>Resistance</th><th>Away</th><th>Prior<br>up-move</th><th>Breakout<br>level</th><th>Momentum<br>rank</th><th>6M</th></tr></thead><tbody>'+
+    all.map((x,i)=>{const s=stk[x.k],r=x.r,m=rk[x.k];return `<tr class="click" data-s="${esc(x.k)}"><td style="text-align:left">${i+1}</td><td style="text-align:left" title="${esc(s.n)}"><b>${esc(x.k)}</b> <span class="hint">${esc(s.n)}</span></td><td style="text-align:left">${esc(s.i||'')}</td><td style="text-align:center">${r.t}</td><td style="text-align:center">${r.sc}</td><td style="text-align:left">${r.p.map(p=>chTag(p,lab)).join(' ')}</td><td style="text-align:left" class="hint">${esc((r.f||[]).join(' · '))}</td><td style="text-align:center">${num(r.px,1)}</td><td style="text-align:center">${r.res==null?'–':num(r.res,1)}</td><td style="text-align:center">${r.dist==null?'–':r.dist.toFixed(1)+'%'}</td><td class="up" style="text-align:center">${r.up==null?'–':'+'+r.up.toFixed(0)+'%'}</td><td style="text-align:center">${r.bo==null?'–':num(r.bo,1)}</td><td style="text-align:center">${m?`${m.rank}<span class="hint">/${m.n}</span>`:'–'}</td><td class="${cls(s.r['6M'])}" style="text-align:center">${fmt(s.r['6M'])}</td></tr>`}).join('')+'</tbody>';
+}
+(function(){
+  $('#ch-chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;CH.pat=c.dataset.p;renderChampion()};
+  $('#ch-tier').onchange=()=>{CH.tier=+$('#ch-tier').value;renderChampion()};
+  $('#ch-sec').onchange=()=>{CH.sec=$('#ch-sec').value;renderChampion()};
+  $('#tb-ch').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
 })();
 
 /* ---------- status footer ---------- */
