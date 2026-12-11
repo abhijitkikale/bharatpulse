@@ -47,7 +47,7 @@ date,index,fpe
 2026-12-08,Auto,22.52
 2026-12-09,Auto,22.26
 2026-12-10,Auto,22.37
-2026-12-11,Auto,22.37
+2026-12-11,Auto,22.46
 2026-10-01,Bank,11.24
 2026-10-05,Bank,11.24
 2026-10-06,Bank,11.33
@@ -96,7 +96,7 @@ date,index,fpe
 2026-12-08,Bank,13.53
 2026-12-09,Bank,13.47
 2026-12-10,Bank,13.46
-2026-12-11,Bank,13.34
+2026-12-11,Bank,13.33
 2026-10-01,CPSE,10.48
 2026-10-05,CPSE,10.6
 2026-10-06,CPSE,10.53
@@ -145,7 +145,7 @@ date,index,fpe
 2026-12-08,CPSE,10.78
 2026-12-09,CPSE,10.74
 2026-12-10,CPSE,10.68
-2026-12-11,CPSE,10.69
+2026-12-11,CPSE,10.67
 2026-10-01,Capital Market,28.04
 2026-10-05,Capital Market,28.67
 2026-10-06,Capital Market,29.34
@@ -194,7 +194,7 @@ date,index,fpe
 2026-12-08,Capital Market,33.3
 2026-12-09,Capital Market,33.5
 2026-12-10,Capital Market,33.26
-2026-12-11,Capital Market,33.08
+2026-12-11,Capital Market,33.21
 2026-10-01,Commodities,12.73
 2026-10-05,Commodities,12.8
 2026-10-06,Commodities,12.91
@@ -243,7 +243,7 @@ date,index,fpe
 2026-12-08,Commodities,13.36
 2026-12-09,Commodities,13.26
 2026-12-10,Commodities,13.14
-2026-12-11,Commodities,13.02
+2026-12-11,Commodities,12.98
 2026-10-01,Consumer Durables,38.59
 2026-10-05,Consumer Durables,39.22
 2026-10-06,Consumer Durables,39.45
@@ -292,7 +292,7 @@ date,index,fpe
 2026-12-08,Consumer Durables,42.11
 2026-12-09,Consumer Durables,41.76
 2026-12-10,Consumer Durables,41.56
-2026-12-11,Consumer Durables,41.08
+2026-12-11,Consumer Durables,40.99
 2026-10-01,Defence,35.16
 2026-10-05,Defence,35.33
 2026-10-06,Defence,35.94
@@ -341,7 +341,7 @@ date,index,fpe
 2026-12-08,Defence,39.05
 2026-12-09,Defence,38.71
 2026-12-10,Defence,38.88
-2026-12-11,Defence,38.92
+2026-12-11,Defence,38.83
 2026-10-01,Energy,14.47
 2026-10-05,Energy,14.6
 2026-10-06,Energy,14.75
@@ -390,7 +390,7 @@ date,index,fpe
 2026-12-08,Energy,15.06
 2026-12-09,Energy,15.0
 2026-12-10,Energy,14.9
-2026-12-11,Energy,14.81
+2026-12-11,Energy,14.75
 2026-10-01,FMCG,26.52
 2026-10-05,FMCG,27.24
 2026-10-06,FMCG,27.45
@@ -439,7 +439,7 @@ date,index,fpe
 2026-12-08,FMCG,30.68
 2026-12-09,FMCG,30.11
 2026-12-10,FMCG,29.96
-2026-12-11,FMCG,30.18
+2026-12-11,FMCG,29.86
 2026-10-01,Financial Services,12.69
 2026-10-05,Financial Services,12.7
 2026-10-06,Financial Services,12.82
@@ -488,7 +488,7 @@ date,index,fpe
 2026-12-08,Financial Services,15.13
 2026-12-09,Financial Services,15.0
 2026-12-10,Financial Services,14.94
-2026-12-11,Financial Services,14.83
+2026-12-11,Financial Services,14.85
 2026-10-01,IT,14.63
 2026-10-05,IT,14.59
 2026-10-06,IT,14.51
@@ -537,7 +537,7 @@ date,index,fpe
 2026-12-08,IT,16.91
 2026-12-09,IT,16.98
 2026-12-10,IT,16.77
-2026-12-11,IT,17.55
+2026-12-11,IT,17.54
 2026-10-01,India Consumption,26.79
 2026-10-05,India Consumption,27.11
 2026-10-06,India Consumption,27.35
@@ -586,7 +586,7 @@ date,index,fpe
 2026-12-08,India Consumption,30.01
 2026-12-09,India Consumption,29.62
 2026-12-10,India Consumption,29.46
-2026-12-11,India Consumption,29.56
+2026-12-11,India Consumption,29.44
 2026-10-01,Infrastructure,17.55
 2026-10-05,Infrastructure,17.73
 2026-10-06,Infrastructure,17.95
@@ -635,7 +635,7 @@ date,index,fpe
 2026-12-08,Infrastructure,20.03
 2026-12-09,Infrastructure,19.89
 2026-12-10,Infrastructure,19.71
-2026-12-11,Infrastructure,19.66
+2026-12-11,Infrastructure,19.58
 2026-10-01,MNC,24.6
 2026-10-05,MNC,24.64
 2026-10-06,MNC,25.02
@@ -684,7 +684,7 @@ date,index,fpe
 2026-12-08,MNC,26.3
 2026-12-09,MNC,25.77
 2026-12-10,MNC,25.67
-2026-12-11,MNC,25.39
+2026-12-11,MNC,25.17
 2026-10-01,Manufacturing,19.25
 2026-10-05,Manufacturing,19.32
 2026-10-06,Manufacturing,19.56
@@ -733,7 +733,7 @@ date,index,fpe
 2026-12-08,Manufacturing,20.68
 2026-12-09,Manufacturing,20.52
 2026-12-10,Manufacturing,20.37
-2026-12-11,Manufacturing,20.21
+2026-12-11,Manufacturing,20.16
 2026-10-01,Media,19.49
 2026-10-05,Media,19.82
 2026-10-06,Media,19.83
@@ -782,7 +782,7 @@ date,index,fpe
 2026-12-08,Media,21.74
 2026-12-09,Media,21.72
 2026-12-10,Media,21.43
-2026-12-11,Media,21.22
+2026-12-11,Media,21.07
 2026-10-01,Metal,11.37
 2026-10-05,Metal,11.37
 2026-10-06,Metal,11.46
@@ -831,7 +831,7 @@ date,index,fpe
 2026-12-08,Metal,10.73
 2026-12-09,Metal,10.61
 2026-12-10,Metal,10.49
-2026-12-11,Metal,10.3
+2026-12-11,Metal,10.29
 2026-10-01,Nifty 50,15.65
 2026-10-05,Nifty 50,15.72
 2026-10-06,Nifty 50,15.83
@@ -929,7 +929,7 @@ date,index,fpe
 2026-12-08,Nifty 500,18.72
 2026-12-09,Nifty 500,18.62
 2026-12-10,Nifty 500,18.53
-2026-12-11,Nifty 500,18.48
+2026-12-11,Nifty 500,18.43
 2026-10-01,Nifty Microcap 250,14.83
 2026-10-05,Nifty Microcap 250,14.87
 2026-10-06,Nifty Microcap 250,14.96
@@ -978,7 +978,7 @@ date,index,fpe
 2026-12-08,Nifty Microcap 250,14.63
 2026-12-09,Nifty Microcap 250,14.6
 2026-12-10,Nifty Microcap 250,14.44
-2026-12-11,Nifty Microcap 250,14.31
+2026-12-11,Nifty Microcap 250,14.21
 2026-10-01,Nifty Midcap 150,19.46
 2026-10-05,Nifty Midcap 150,19.57
 2026-10-06,Nifty Midcap 150,19.73
@@ -1027,7 +1027,7 @@ date,index,fpe
 2026-12-08,Nifty Midcap 150,21.02
 2026-12-09,Nifty Midcap 150,20.99
 2026-12-10,Nifty Midcap 150,20.87
-2026-12-11,Nifty Midcap 150,20.75
+2026-12-11,Nifty Midcap 150,20.66
 2026-10-01,Nifty Next 50,15.71
 2026-10-05,Nifty Next 50,15.8
 2026-10-06,Nifty Next 50,15.9
@@ -1076,7 +1076,7 @@ date,index,fpe
 2026-12-08,Nifty Next 50,16.84
 2026-12-09,Nifty Next 50,16.78
 2026-12-10,Nifty Next 50,16.79
-2026-12-11,Nifty Next 50,16.57
+2026-12-11,Nifty Next 50,16.48
 2026-10-01,Nifty Smallcap 250,19.27
 2026-10-05,Nifty Smallcap 250,19.37
 2026-10-06,Nifty Smallcap 250,19.55
@@ -1125,7 +1125,7 @@ date,index,fpe
 2026-12-08,Nifty Smallcap 250,19.96
 2026-12-09,Nifty Smallcap 250,19.96
 2026-12-10,Nifty Smallcap 250,19.87
-2026-12-11,Nifty Smallcap 250,19.74
+2026-12-11,Nifty Smallcap 250,19.62
 2026-10-01,Oil & Gas,11.64
 2026-10-05,Oil & Gas,11.73
 2026-10-06,Oil & Gas,11.94
@@ -1174,7 +1174,7 @@ date,index,fpe
 2026-12-08,Oil & Gas,12.9
 2026-12-09,Oil & Gas,12.83
 2026-12-10,Oil & Gas,12.7
-2026-12-11,Oil & Gas,12.61
+2026-12-11,Oil & Gas,12.54
 2026-10-01,PSE,9.3
 2026-10-05,PSE,9.37
 2026-10-06,PSE,9.4
@@ -1223,7 +1223,7 @@ date,index,fpe
 2026-12-08,PSE,9.83
 2026-12-09,PSE,9.79
 2026-12-10,PSE,9.74
-2026-12-11,PSE,9.72
+2026-12-11,PSE,9.7
 2026-10-01,PSU Bank,7.49
 2026-10-05,PSU Bank,7.56
 2026-10-06,PSU Bank,7.56
@@ -1272,7 +1272,7 @@ date,index,fpe
 2026-12-08,PSU Bank,8.94
 2026-12-09,PSU Bank,8.97
 2026-12-10,PSU Bank,9.03
-2026-12-11,PSU Bank,8.88
+2026-12-11,PSU Bank,8.83
 2026-10-01,Pharma,29.44
 2026-10-05,Pharma,29.23
 2026-10-06,Pharma,29.58
@@ -1321,7 +1321,7 @@ date,index,fpe
 2026-12-08,Pharma,34.25
 2026-12-09,Pharma,34.21
 2026-12-10,Pharma,34.1
-2026-12-11,Pharma,34.1
+2026-12-11,Pharma,34.03
 2026-10-01,Private Bank,12.55
 2026-10-05,Private Bank,12.51
 2026-10-06,Private Bank,12.66
@@ -1370,7 +1370,7 @@ date,index,fpe
 2026-12-08,Private Bank,15.16
 2026-12-09,Private Bank,15.05
 2026-12-10,Private Bank,14.99
-2026-12-11,Private Bank,14.9
+2026-12-11,Private Bank,14.93
 2026-10-01,Realty,19.58
 2026-10-05,Realty,19.68
 2026-10-06,Realty,19.64
@@ -1419,7 +1419,7 @@ date,index,fpe
 2026-12-08,Realty,25.15
 2026-12-09,Realty,24.94
 2026-12-10,Realty,24.65
-2026-12-11,Realty,24.53
+2026-12-11,Realty,24.38
 2026-10-01,Services Sector,14.76
 2026-10-05,Services Sector,14.79
 2026-10-06,Services Sector,14.89
@@ -1517,4 +1517,4 @@ date,index,fpe
 2026-12-08,Tourism,33.17
 2026-12-09,Tourism,33.09
 2026-12-10,Tourism,33.22
-2026-12-11,Tourism,33.33
+2026-12-11,Tourism,33.23
