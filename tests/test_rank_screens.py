@@ -21,12 +21,13 @@ def test_return_window_is_calendar():
     assert raw["ret"]["3M"] == pytest.approx((c.iloc[-1] / start3 - 1) * 100)
 
 
-def test_vol_is_log_std():
+def test_vol_is_simple_std_including_the_move_into_the_window():
     c = _series()
     raw = rk.raw_metrics(c)
-    seg = c.loc[c.index >= c.index[-1] - pd.DateOffset(months=12)]
-    lr = np.log(seg.values[1:] / seg.values[:-1])
-    assert raw["vol"]["12M"] == pytest.approx(np.std(lr, ddof=1) * math.sqrt(252) * 100)
+    first = c.index.get_loc(c.index[c.index >= c.index[-1] - pd.DateOffset(months=12)][0])
+    seg = c.iloc[first - 1:]                                   # one close before the window starts
+    r = seg.pct_change().dropna()
+    assert raw["vol"]["12M"] == pytest.approx(r.std(ddof=1) * math.sqrt(250) * 100)
 
 
 def test_sharpe_is_return_over_vol_and_guards_zero():
@@ -247,3 +248,36 @@ def test_page_sharpe_and_zero_vol_guard():
         "r[I.ret_12M]=50;r[I.vol_12M]=25;const z=r.slice();z[I.vol_12M]=0;console.log(JSON.stringify([rkSharpe(r,I,'12M'),rkSharpe(z,I,'12M'),rkSharpe(r,I,'6M')]))"
     out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert out == [2.0, None, None]
+
+
+def test_build_page_prefers_nse_prices_and_turnover_and_falls_back_to_yahoo():
+    c = _series()
+    y = c * 1.01                                              # Yahoo's series differs a little from NSE's
+    px_y = pd.DataFrame({"AAA.NS": y, "BBB.NS": y})
+    nse_px = pd.DataFrame({"AAA": c.tail(262)})
+    nse_val = pd.DataFrame({"AAA": 7.5}, index=nse_px.index)
+    stocks = [{"s": "AAA", "n": "Aaa", "i": "Auto", "mc": 100}, {"s": "BBB", "n": "Bbb", "i": "Auto", "mc": 100}]
+    page = rk.build_page(px_y, None, None, None, stocks, nse=(nse_px, nse_val))
+    ia, ib = page["rows"]["AAA"], page["rows"]["BBB"]
+    assert ia[rk.ROW_COLS.index("src")] == "NSE" and ib[rk.ROW_COLS.index("src")] == "Yahoo"
+    assert ia[rk.ROW_COLS.index("medval_cr")] == 7.5                       # NSE's own traded value, not close x volume
+    assert ia[0] == round(c.iloc[-1], 2) and ib[0] == round(y.iloc[-1], 2)
+    assert page["src"] == {"NSE": 1, "Yahoo": 1}
+
+
+def test_build_page_uses_the_long_yahoo_series_for_the_five_year_high():
+    c = _series(n=1250, seed=8)
+    px_y = pd.DataFrame({"AAA.NS": c})
+    nse_px = pd.DataFrame({"AAA": c.tail(262)})
+    nse_val = pd.DataFrame({"AAA": 5.0}, index=nse_px.index)
+    page = rk.build_page(px_y, None, None, None, [{"s": "AAA", "n": "Aaa", "i": "Auto", "mc": 1}], nse=(nse_px, nse_val))
+    row = page["rows"]["AAA"]
+    assert row[rk.ROW_COLS.index("below_hi5y")] == round((1 - c.iloc[-1] / c.max()) * 100, 2)
+    assert row[rk.ROW_COLS.index("ema200")] == round(c.ewm(span=200, adjust=False).mean().iloc[-1], 2)    # seeded from 5 years, not one
+
+
+def test_build_page_stale_nse_series_falls_back():
+    c = _series()
+    stale = pd.DataFrame({"AAA": c.iloc[:-10].tail(262)})
+    page = rk.build_page(pd.DataFrame({"AAA.NS": c}), None, None, None, [{"s": "AAA", "n": "A", "i": "x", "mc": 1}], nse=(stale, stale * 0 + 1))
+    assert page["rows"]["AAA"][rk.ROW_COLS.index("src")] == "Yahoo"
