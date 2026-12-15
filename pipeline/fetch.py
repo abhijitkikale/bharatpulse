@@ -199,9 +199,11 @@ def fetch_equity_list():
 
 
 def fetch_rank_extra(symbols, cached=False):
-    """Daily OHLCV for the BE-series stocks and ETFs (the rank screens), kept between runs in data/rank_extra_ohlcv.pkl:
-    the first run downloads 5 years, later runs the last 10 days. Returns (frame or None, status); never raises."""
-    cache = DATA / "rank_extra_ohlcv.pkl"
+    """Daily OHLCV for the BE-series stocks and ETFs (the rank screens), kept between runs in data/bhav/rank_extra_ohlcv.pkl:
+    the first run downloads 5 years, later runs the last 10 days. Returns (frame or None, status); never raises.
+    It lives in data/bhav on purpose: that folder is already in the Actions cache list, and changing the list would make GitHub treat the
+    saved cache as a different one (every run would start cold and NSE would throttle the full re-download)."""
+    cache = DATA / "bhav" / "rank_extra_ohlcv.pkl"
     try:
         old = pd.read_pickle(cache) if cache.exists() else None
         if cached or not symbols:

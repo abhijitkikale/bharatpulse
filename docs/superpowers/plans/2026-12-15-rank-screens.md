@@ -42,7 +42,7 @@
 - [ ] Implement; run `pytest tests/test_rank_screens.py -q`, expect all pass.
 
 ### Task 2: Universes and data (`fetch.py`, `rank_screens.py`)
-**Interfaces — Produces:** `fetch.fetch_rank_extra(be_syms, etf_syms) -> (ohlcv_frame|None, status)` cached in `data/rank_extra_ohlcv.pkl` (first run 5 years, later runs last 10 days); `rank_screens.extra_universes(bhav, equity_l) -> {"BE": [...], "ETF": [...]}` (BE = series BE on the newest day; ETF = EQ-series symbols in the price file that are not in NSE's equity list).
+**Interfaces — Produces:** `fetch.fetch_rank_extra(be_syms, etf_syms) -> (ohlcv_frame|None, status)` cached in `data/bhav/rank_extra_ohlcv.pkl` (first run 5 years, later runs last 10 days); `rank_screens.extra_universes(bhav, equity_l) -> {"BE": [...], "ETF": [...]}` (BE = series BE on the newest day; ETF = EQ-series symbols in the price file that are not in NSE's equity list).
 - [ ] Test `test_extra_universes` with small frames: BE picked, ETF = EQ not in equity list, symbols with no volume dropped.
 - [ ] Implement; EQUITY_L fetched from the NSE archive with a saved copy `data/cons/EQUITY_L.csv`.
 

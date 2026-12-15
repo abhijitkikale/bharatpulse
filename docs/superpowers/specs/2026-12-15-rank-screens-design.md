@@ -115,4 +115,4 @@ Names "Sharpe Momentum", "Blended Momentum", "Trade-to-Trade (BE) stocks"; the t
 * **Left out on purpose:** circuit-count filter and "one ETF per underlying index" (no data). All-time high is a 5-year high.
 * **Added by me:** a "Leave out liquid, overnight and gilt funds" box on the ETF screen (on by default), because those funds top any Sharpe ranking.
 * Tests: 304 pass (17 new, including the page's JavaScript against a Python reference). Page 12.4 -> 12.7 MB.
-* `refresh.yml` gains the cache path `data/rank_extra_ohlcv.pkl` (the first cloud run downloads about 440 symbols x 5 years once). It is not pushed; reviewed with the owner first.
+* `refresh.yml` gains the cache path `data/bhav/rank_extra_ohlcv.pkl` (the first cloud run downloads about 440 symbols x 5 years once). It is not pushed; reviewed with the owner first.
