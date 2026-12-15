@@ -4,7 +4,7 @@ import pandas as pd
 warnings.filterwarnings("ignore")
 sys.path.insert(0, ".")
 from config import *
-import fetch, compute, build, fetch_fo, compute_options, fetch_bhav, compute_activity, fetch_fyers
+import fetch, compute, build, fetch_fo, compute_options, fetch_bhav, compute_activity, fetch_fyers, rank_screens
 
 DATA.mkdir(exist_ok=True)
 
@@ -81,7 +81,17 @@ def main(cached=False):
     idx_dates_all = sorted(allx["date"].dt.normalize().unique()) if allx is not None else []
     bhav, status["Market activity (NSE price/volume file)"] = fetch_bhav.fetch_bhav(idx_dates_all, download=not cached)
     activity = compute_activity.build_activity(bhav)
-    payload = compute.assemble(allx, cons, px, mc, gpx, fii, status, feps, credit=credit, options=options, activity=activity, ohlcv=ohlcv)
+    try:                                                     # rank screens: the BE-series and ETF lists come from NSE's own files; any failure only greys those tiles
+        equity_l, status["NSE equity list (rank screens)"] = fetch.fetch_equity_list() if not cached else (None, "cached")
+        if equity_l is None and (DATA / "cons" / "EQUITY_L.csv").exists():
+            equity_l = pd.read_csv(DATA / "cons" / "EQUITY_L.csv"); equity_l.columns = [c.strip() for c in equity_l.columns]
+        lists = rank_screens.extra_universes(bhav, equity_l)
+        extra, status["BE-series stocks and ETFs (rank screens)"] = fetch.fetch_rank_extra([s + ".NS" for s in lists["BE"] + lists["ETF"]], cached=cached)
+    except Exception as e:
+        equity_l, extra = None, None
+        status["BE-series stocks and ETFs (rank screens)"] = f"failed ({type(e).__name__})"
+    payload = compute.assemble(allx, cons, px, mc, gpx, fii, status, feps, credit=credit, options=options, activity=activity, ohlcv=ohlcv,
+                               rank_inputs=(extra, bhav, equity_l))
     today_vals = {ix["label"]: ix["fpe"]["now"] for ix in payload["indices"] if "fpe" in ix}
     fwd_file = DATA / "fwd_pe.csv"
     if not cached and today_vals:

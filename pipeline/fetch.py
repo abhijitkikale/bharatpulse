@@ -175,6 +175,58 @@ def fetch_stock_ohlcv(symbols):
         return old, f"failed ({type(e).__name__})" + ("; using cached" if old is not None else "")
 
 
+EQUITY_LIST_URL = "https://archives.nseindia.com/content/equities/EQUITY_L.csv"
+
+
+def fetch_equity_list():
+    """NSE's list of listed equities (symbol, name, series). ETFs are not in it, which is how the ETF list is told apart.
+    Keeps the last good copy in data/cons/. Returns (frame or None, status); never raises."""
+    cache = DATA / "cons" / "EQUITY_L.csv"
+    try:
+        r = _get(EQUITY_LIST_URL)
+        if r is not None and r.status_code == 200 and r.text.startswith("SYMBOL"):
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(r.text, encoding="utf-8")
+            df, note = pd.read_csv(io.StringIO(r.text)), "ok"
+        elif cache.exists():
+            df, note = pd.read_csv(cache), "NSE unreachable; saved copy"
+        else:
+            return None, "failed"
+        df.columns = [c.strip() for c in df.columns]
+        return df, f"{note} ({len(df)} equities)"
+    except Exception as e:
+        return None, f"failed ({type(e).__name__})"
+
+
+def fetch_rank_extra(symbols, cached=False):
+    """Daily OHLCV for the BE-series stocks and ETFs (the rank screens), kept between runs in data/rank_extra_ohlcv.pkl:
+    the first run downloads 5 years, later runs the last 10 days. Returns (frame or None, status); never raises."""
+    cache = DATA / "rank_extra_ohlcv.pkl"
+    try:
+        old = pd.read_pickle(cache) if cache.exists() else None
+        if cached or not symbols:
+            return old, "cached" if old is not None else "not available (no saved copy)"
+        have = set(old.columns.get_level_values(1)) if old is not None else set()
+        if old is not None and have:
+            new = _yf_ohlcv(symbols, start=(old.index.max() - pd.Timedelta(days=10)).strftime("%Y-%m-%d"))
+            fresh = [s for s in symbols if s not in have]                     # symbols new to the lists need their full history
+            if fresh:
+                full = _yf_ohlcv(fresh, period="5y")
+                new = full.combine_first(new) if not new.empty else full
+            frame = new.combine_first(old) if not new.empty else old
+        else:
+            frame = _yf_ohlcv(symbols, period="5y")
+        frame = frame.dropna(how="all").sort_index()
+        frame = frame[~frame.index.duplicated(keep="last")]
+        if frame.empty:
+            return old, "failed" + ("; using cached" if old is not None else "")
+        frame.to_pickle(cache)
+        return frame, f"ok ({frame.index.max():%d-%b-%Y}, {len(set(frame.columns.get_level_values(1)))} tickers)"
+    except Exception as e:
+        old = pd.read_pickle(cache) if cache.exists() else None
+        return old, f"failed ({type(e).__name__})" + ("; using cached" if old is not None else "")
+
+
 def fetch_float_mcap(symbols, prices):
     """Free-float market cap = Yahoo floatShares x last price; falls back to total marketCap (fast_info)."""
     cache = DATA / "mcap.json"

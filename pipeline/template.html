@@ -70,6 +70,16 @@ tbody tr.click:hover td{background:var(--card2)}
 .tile .k{color:var(--mut);font-size:11px}.tile .v{font-size:16px;font-weight:700}
 .btn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer;font:inherit;font-size:12px}
 .btn:hover{border-color:var(--acc)}
+.rk-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.rk-tile{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;display:block;width:100%}
+.rk-tile:hover{border-color:var(--acc)}.rk-tile h3{margin:0 0 10px;font-size:15px;color:var(--acc)}
+.rk-tile .ln{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0}.rk-tile .ln span:first-child{color:var(--mut)}.rk-tile .ln span:last-child{text-align:right}
+.rk-tile .ft{margin-top:8px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
+.rk-tile.off{opacity:.55;cursor:not-allowed}.rk-tile.off:hover{border-color:var(--line)}
+.rk-grp{margin:14px 0 8px;font-size:14px;font-weight:600}.rk-grp:first-child{margin-top:0}.rk-grp span{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
+.rk-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px 18px;padding:4px 0 10px}
+.rk-in label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mut)}.rk-in label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--txt);font-size:12px}
+.rk-in input.num,.rk-in select{width:100%}
   .rr-row{display:flex;align-items:center;gap:8px}.rr-row input[type=range]{flex:1;min-width:90px}.rr-val{min-width:84px;font-variant-numeric:tabular-nums;font-size:12px}
 input.num{width:64px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 7px;font:inherit}
 select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit}
@@ -141,6 +151,7 @@ footer th{background:none;position:static}
   <button data-tab="vprofile">Volume Profile</button>
   <button data-tab="surface3d">3D Surface</button>
   <button data-tab="momentum">Momentum Stocks</button>
+  <button data-tab="scanners">Scanners</button>
 </nav>
 <div class="notice" role="note">⚠ <b>Data under validation / testing</b> — figures and calculations are still being verified and may contain errors. For information only; not investment advice.</div>
 <main>
@@ -198,6 +209,22 @@ footer th{background:none;position:static}
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ch-tier"><option value="3">Tier 1-3 (score 4+)</option><option value="2">Tier 1-2 (score 6+)</option><option value="1">Tier 1 (score 8+)</option></select><select id="ch-sec"></select></div></div>
         <div id="ch-chips" style="display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 10px"></div>
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-ch"></table></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-scanners">
+    <div class="grid" id="sc-home">
+      <div class="card c12"><div class="hd"><div><h2>Scanners</h2><div class="sub" id="sc-sub"></div></div></div>
+        <div class="rk-grp">Our scanners <span>what we built; a tile opens its page</span></div><div class="rk-tiles" id="sc-own"></div>
+        <div class="rk-grp" style="margin-top:20px">Rank screens <span>a list of stocks, one ranking factor, a few filters <button class="info" data-info="rankscr" title="How do these screens work?">ⓘ</button></span></div><div class="rk-tiles" id="sc-rank"></div></div>
+    </div>
+    <div class="grid" id="sc-page" style="display:none">
+      <div class="card c12"><div class="hd"><div><div style="margin-bottom:6px"><button class="btn" id="sc-back">← All scanners</button></div><h2 id="sc-title"></h2><div class="sub" id="sc-psub"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="sc-reset" title="Back to this screen's starting values">Reset inputs</button><button class="btn" id="sc-csv">Export CSV</button></div></div>
+        <div class="rk-grp" style="margin-top:6px">Inputs</div><div class="rk-in" id="sc-in"></div>
+        <div class="rk-grp">Results <span id="sc-count"></span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:8px"><input class="search" id="sc-q" placeholder="Find symbol or name" style="max-width:240px"><select id="sc-sec"></select></div>
+        <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-sc"></table></div></div>
     </div>
   </section>
 
@@ -708,6 +735,13 @@ const INFO={
   <p><b>Weights.</b> "My saved run" are the weights stored in your 26 Sep 2026 run (periods 2W 0.08, 1M 0.16, 2M 0.12, 3M 0.32, 6M 0.32; score 0.2 / 0.6 / 0.2). "Rev 16 built-in" uses its default periods (3M 0.30, 6M 0.30, 12M 0.40). Your edits are saved in this browser only.</p>
   <p><b>Differences from the desktop tool.</b> The closes here are adjusted for splits and dividends; months are matched by calendar month; the stock list is this dashboard's 750 stocks, so ranks can differ slightly from a run on another list.</p>
   <p class="hint">Past returns only. Not investment advice.</p>`},
+ rankscr:{t:'Rank screens: how they work',h:`<p><b>One shape for every screen.</b> Take a list of stocks, drop the ones that fail the filters, then rank what is left on one factor. Change any input and the table re-ranks at once; your inputs are kept in this browser, and "Reset inputs" returns to the starting values.</p>
+  <p><b>Returns and Sharpe.</b> The 12M return is the move since the same date a year ago (3M, 6M and so on likewise). Volatility is the yearly size of the daily moves (log returns). Sharpe here is the return divided by the volatility, with no risk-free rate; "average Sharpe" is the mean of the Sharpe for each period listed.</p>
+  <p><b>Moving averages and highs.</b> "Above 200-day" uses the simple (or exponential) average of the last 200 closes. "Below 1-year high" and "below 5-year high" are measured from the highest close in that window; five years is all the history this dashboard holds, so it is not a true all-time high.</p>
+  <p><b>Traded value</b> is the median over the last year of the daily close times shares traded (Yahoo data, in Rs crore), so it is a close estimate, not NSE's own figure. Market cap is the free-float figure used elsewhere on this page.</p>
+  <p><b>Lists.</b> The main list is this dashboard's 750 stocks (Nifty 500 plus Nifty Microcap 250, the same stocks as NSE's Nifty Total Market). Trade-to-Trade (BE) stocks and ETFs come from NSE's daily price file; ETFs are the funds that trade in the EQ series. Beta is against the Nifty 50 over the last year.</p>
+  <p><b>Not included.</b> The circuit-count filter (needs NSE price-band data) and "one ETF per underlying index" are not available here.</p>
+  <p class="hint">A ranked list of facts, not a recommendation to buy or sell. Past returns do not predict future returns. Not investment advice.</p>`},
  pcr:{t:'Put-call ratio (PCR)',h:`<p><b>What it is.</b> Open interest in put options divided by open interest in call options, across all expiries. The dotted line uses traded volume instead. The bold line is a 5-day average, which smooths the jumps that happen around weekly expiries.</p>
   <p><b>How to read it.</b></p><ul><li><b>Above 1</b> – more puts than calls: traders are hedging or positioned for a fall.</li><li><b>Below 1</b> – more calls than puts: positioning is leaning bullish.</li><li>Nifty's open-interest PCR usually moves between about 0.7 and 1.3.</li></ul>
   <p><b>What you can get from it.</b> A quick read of crowd positioning and sentiment. Extreme readings are often watched as contrarian warnings (very low = complacency, very high = fear), but this dashboard has not tested that.</p>
@@ -1502,11 +1536,154 @@ function renderChampion(){
   $('#tb-ch').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
 })();
 
+/* ---------- Rank screens (Scanners tab) ---------- */
+/*RK-BEGIN*/
+function rkIdx(cols){const m={};cols.forEach((c,i)=>{m[c]=i});return m}
+const rkNum=v=>(v===''||v==null||!isFinite(+v))?null:+v;            // blank or non-numeric input means "no filter"
+function rkSharpe(r,I,w){const a=r[I['ret_'+w]],v=r[I['vol_'+w]];return(a==null||v==null||v<=1e-9)?null:a/v}
+function rkValue(r,I,fac){
+  if(fac.kind==='sharpe')return rkSharpe(r,I,fac.wins[0]);
+  if(fac.kind==='sharpeavg'){let t=0;for(const w of fac.wins){const x=rkSharpe(r,I,w);if(x==null)return null;t+=x}return t/fac.wins.length}
+  if(fac.kind==='vol')return r[I['vol_'+fac.wins[0]]];
+  if(fac.kind==='ret')return r[I['ret_'+fac.wins[0]]];
+  if(fac.kind==='beta')return r[I.beta];
+  return null;
+}
+const RK_LIQ=/LIQ|CASH|GSEC|GILT|BOND|OVERNIGHT|10YEAR/;
+function rkPass(sym,r,I,f){
+  const n=k=>rkNum(f[k]);let x;
+  if((x=n('minRet12'))!=null&&!(r[I.ret_12M]!=null&&r[I.ret_12M]>=x))return false;
+  if((x=n('minMedval'))!=null&&!(r[I.medval_cr]!=null&&r[I.medval_cr]>=x))return false;
+  if(f.aboveMA200&&!(r[I.ma200]!=null&&r[I.price]>r[I.ma200]))return false;
+  if(f.aboveEMA200&&!(r[I.ema200]!=null&&r[I.price]>r[I.ema200]))return false;
+  if((x=n('maxBelowHi1y'))!=null&&!(r[I.below_hi1y]!=null&&r[I.below_hi1y]<=x))return false;
+  if((x=n('maxBelowHi5y'))!=null&&!(r[I.below_hi5y]!=null&&r[I.below_hi5y]<=x))return false;
+  if((x=n('minMcap'))!=null&&!(r[I.mcap_cr]!=null&&r[I.mcap_cr]>=x))return false;
+  if((x=n('maxMcap'))!=null&&!(r[I.mcap_cr]!=null&&r[I.mcap_cr]<=x))return false;
+  if((x=n('minPrice'))!=null&&!(r[I.price]!=null&&r[I.price]>=x))return false;
+  if((x=n('maxPrice'))!=null&&!(r[I.price]!=null&&r[I.price]<=x))return false;
+  if((x=n('maxBeta'))!=null&&!(r[I.beta]!=null&&r[I.beta]<=x))return false;
+  for(const w of ['12M','9M','6M','3M','1M']){if((x=n('minPos'+w))!=null&&!(r[I['pos_'+w]]!=null&&r[I['pos_'+w]]>=x))return false}
+  if(f.series&&f.series.length&&!f.series.includes(r[I.series]))return false;
+  if(f.noLiquid&&RK_LIQ.test(sym))return false;
+  return true;
+}
+function rkRun(rows,I,uni,cfg){
+  const out=[];
+  for(const s of (uni[cfg.list]||[])){const r=rows[s];if(!r||!rkPass(s,r,I,cfg.f))continue;const v=rkValue(r,I,cfg.factor);if(v==null||!isFinite(v))continue;out.push({k:s,v})}
+  const d=cfg.order==='asc'?1:-1;
+  out.sort((a,b)=>d*(a.v-b.v)||(a.k<b.k?-1:a.k>b.k?1:0));
+  out.forEach((o,i)=>{o.rank=i+1});
+  return out;
+}
+const RK_NOF={minRet12:null,minMedval:null,aboveMA200:false,aboveEMA200:false,maxBelowHi1y:null,maxBelowHi5y:null,minMcap:null,maxMcap:null,minPrice:null,maxPrice:null,maxBeta:null,minPos12M:null,minPos9M:null,minPos6M:null,minPos3M:null,minPos1M:null,series:[],noLiquid:false};
+const RK_PRESETS=[
+ {id:'sharpe',title:'Sharpe Momentum',cfg:{list:'core',factor:{kind:'sharpe',wins:['12M']},order:'desc',f:{...RK_NOF,minRet12:6.5,minMedval:1,aboveMA200:true,maxBelowHi1y:25,series:['EQ','BE']}}},
+ {id:'lowvol',title:'Low Volatility',cfg:{list:'core',factor:{kind:'vol',wins:['12M']},order:'asc',f:{...RK_NOF,minMedval:1,series:['EQ','BE']}}},
+ {id:'lowbeta',title:'Low Beta',cfg:{list:'core',factor:{kind:'beta',wins:[]},order:'asc',f:{...RK_NOF,minMedval:1,aboveMA200:true,series:['EQ']}}},
+ {id:'blend',title:'Blended Momentum',cfg:{list:'core',factor:{kind:'sharpeavg',wins:['12M','6M','3M']},order:'desc',f:{...RK_NOF,minRet12:6,minMedval:1,aboveEMA200:true,maxBelowHi5y:25,minMcap:900,minPrice:90,maxBeta:1.25,series:['EQ']}}},
+ {id:'be',title:'Trade-to-Trade (BE) stocks',cfg:{list:'BE',factor:{kind:'ret',wins:['12M']},order:'desc',f:{...RK_NOF,minMedval:0.01,series:['BE']}}},
+ {id:'etf',title:'ETF Momentum',cfg:{list:'ETF',factor:{kind:'sharpeavg',wins:['12M','9M','6M','3M']},order:'desc',f:{...RK_NOF,minRet12:6,minMedval:2,maxBelowHi5y:25,noLiquid:true}}},
+];
+/*RK-END*/
+const RK={view:'home',cfg:{},sec:'',q:'',formFor:''};
+const RK_LISTS={core:'Our 750 stocks (Nifty Total Market)',BE:'Trade-to-Trade (BE) stocks',ETF:'ETFs'};
+const RK_FAC=[['sharpe:12M','Sharpe 12M'],['sharpe:6M','Sharpe 6M'],['sharpe:3M','Sharpe 3M'],['sharpeavg:12M,6M,3M','Average Sharpe 12M, 6M, 3M'],['sharpeavg:12M,9M,6M,3M','Average Sharpe 12M, 9M, 6M, 3M'],['ret:12M','Return 12M'],['ret:6M','Return 6M'],['ret:3M','Return 3M'],['vol:12M','Volatility 12M'],['beta:','Beta']];
+const facKey=f=>f.kind+':'+f.wins.join(',');
+const facName=f=>(RK_FAC.find(x=>x[0]===facKey(f))||[0,facKey(f)])[1];
+const rkDefault=id=>JSON.parse(JSON.stringify(RK_PRESETS.find(p=>p.id===id).cfg));
+try{const m=JSON.parse(localStorage.getItem('bp_rk')||'null');if(m&&m.cfg)RK.cfg=m.cfg}catch(e){}
+const rkSave=()=>{try{localStorage.setItem('bp_rk',JSON.stringify({cfg:RK.cfg}))}catch(e){}};
+const rkCfg=id=>{const c=RK.cfg[id],d=rkDefault(id);if(!c||!c.f||!c.factor||!c.list)RK.cfg[id]=d;else RK.cfg[id]={...d,...c,f:{...d.f,...c.f}};return RK.cfg[id]};
+const RK_FIELDS=[['minRet12','Minimum 12M return (%)'],['minMedval','Minimum daily traded value (Rs crore)'],['maxBelowHi1y','Within (%) of the 1-year high'],['maxBelowHi5y','Within (%) of the 5-year high'],
+  ['minMcap','Minimum market cap (Rs crore)'],['maxMcap','Maximum market cap (Rs crore)'],['minPrice','Minimum price (Rs)'],['maxPrice','Maximum price (Rs)'],['maxBeta','Maximum beta'],
+  ['minPos12M','Up days, 12M, at least (%)'],['minPos6M','Up days, 6M, at least (%)'],['minPos3M','Up days, 3M, at least (%)'],['minPos1M','Up days, 1M, at least (%)']];
+function rkAvail(id){const R=D.rank;if(!R)return 'not available in this build';const c=rkCfg(id);return (R.uni[c.list]||[]).length?'':(c.list==='core'?'no stock data today':'its price data is not loaded in this build')}
+function renderScanners(){
+  const home=RK.view==='home';$('#sc-home').style.display=home?'':'none';$('#sc-page').style.display=home?'none':'';
+  if(home)rkHome();else rkPage(RK.view);
+}
+function rkTile(id,title,lines,foot,attr,off){return `<button class="rk-tile${off?' off':''}" ${attr}><h3>${esc(title)}</h3>${lines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><span>${esc(l[1])}</span></div>`).join('')}<div class="ft">${esc(foot)}</div></button>`}
+function rkHome(){
+  const R=D.rank,I=R?rkIdx(R.cols):null;
+  $('#sc-sub').textContent=R?`Rank screens as of ${R.asof}`:'Rank screens are not available in this build';
+  const own=[];
+  own.push(rkTile('sa','Stand-alone momentum',[['List','Our 750 stocks'],['Ranked by','Momentum score'],['Order','Highest to Lowest']],D.momsa?`${Object.keys(D.momsa.rows).length} stocks scored · as of ${D.momsa.asof}`:'not available in this build','data-go="sa"',!D.momsa));
+  own.push(rkTile('ch','Champion patterns',[['List','Our 750 stocks'],['Ranked by','Pattern score'],['Order','Highest to Lowest']],D.champion?`${Object.keys(D.champion.rows).length} setups · as of ${D.champion.asof}`:'not available in this build','data-go="ch"',!D.champion));
+  own.push(rkTile('rrg','Relative rotation (RRG)',[['List','Sectors and their stocks'],['Shows','RS-Ratio and momentum'],['Frequency','Weekly']],D.rrg?'Open the weekly rotation chart':'not available in this build','data-go="rrg"',!D.rrg));
+  $('#sc-own').innerHTML=own.join('');
+  $('#sc-rank').innerHTML=RK_PRESETS.map(p=>{const c=rkCfg(p.id),why=rkAvail(p.id);
+    const n=why?null:rkRun(R.rows,I,R.uni,c).length;
+    return rkTile(p.id,p.title,[['List',RK_LISTS[c.list]],['Ranked by',facName(c.factor)],['Order',c.order==='asc'?'Lowest to Highest':'Highest to Lowest']],why?`Not shown: ${why}`:`${n} pass today · as of ${R.asof}`,`data-rk="${p.id}"`,!!why)}).join('');
+}
+function rkGo(tab,after){const b=document.querySelector(`#nav button[data-tab="${tab}"]`);if(b)b.click();if(after)setTimeout(after,60)}
+function rkForm(id){
+  const c=rkCfg(id),f=c.f;
+  const inp=(k,l)=>`<label>${esc(l)}<input class="num" data-f="${k}" type="number" step="any" placeholder="no filter" value="${f[k]==null?'':f[k]}"></label>`;
+  const chk=(k,l)=>`<label class="chk"><input type="checkbox" data-f="${k}"${f[k]?' checked':''}> ${esc(l)}</label>`;
+  $('#sc-in').innerHTML=`<label>List<select data-c="list">${Object.entries(RK_LISTS).map(([k,v])=>`<option value="${k}"${c.list===k?' selected':''}>${esc(v)}</option>`).join('')}</select></label>`+
+    `<label>Ranked by<select data-c="factor">${RK_FAC.map(x=>`<option value="${x[0]}"${facKey(c.factor)===x[0]?' selected':''}>${esc(x[1])}</option>`).join('')}</select></label>`+
+    `<label>Order<select data-c="order"><option value="desc"${c.order==='desc'?' selected':''}>Highest to Lowest</option><option value="asc"${c.order==='asc'?' selected':''}>Lowest to Highest</option></select></label>`+
+    RK_FIELDS.map(x=>inp(x[0],x[1])).join('')+
+    `<label>Series (EQ, BE)<select data-c="series"><option value=""${!f.series.length?' selected':''}>Any</option><option value="EQ"${f.series.join()==='EQ'?' selected':''}>EQ only</option><option value="BE"${f.series.join()==='BE'?' selected':''}>BE only</option><option value="EQ,BE"${f.series.join()==='EQ,BE'?' selected':''}>EQ and BE</option></select></label>`+
+    chk('aboveMA200','Price above the 200-day average')+chk('aboveEMA200','Price above the 200-day exponential average')+chk('noLiquid','Leave out liquid, overnight and gilt funds')+
+    `<div class="hint" style="grid-column:1/-1">Not available here: the circuit-count filter (no price-band data) and "one ETF per underlying index". A blank box means no filter.</div>`;
+  RK.formFor=id;
+}
+function rkPage(id){
+  const P=RK_PRESETS.find(p=>p.id===id),c=rkCfg(id),R=D.rank;
+  $('#sc-title').textContent=P.title;
+  if(RK.formFor!==id||!$('#sc-in').children.length)rkForm(id);
+  const I=rkIdx(R.cols),res=rkRun(R.rows,I,R.uni,c),ind=r=>r[I.industry]||'';
+  const secs=[...new Set(res.map(x=>ind(R.rows[x.k])))].filter(Boolean).sort();if(RK.sec&&!secs.includes(RK.sec))RK.sec='';
+  $('#sc-sec').style.display=secs.length>1?'':'none';
+  $('#sc-sec').innerHTML='<option value="">All industries</option>'+secs.map(x=>`<option value="${esc(x)}"${x===RK.sec?' selected':''}>${esc(x)}</option>`).join('');
+  const q=RK.q.trim().toLowerCase();
+  let shown=res.filter(x=>(!RK.sec||ind(R.rows[x.k])===RK.sec)&&(!q||x.k.toLowerCase().includes(q)||String(R.rows[x.k][I.name]||'').toLowerCase().includes(q)));
+  const listN=(R.uni[c.list]||[]).length;
+  $('#sc-psub').textContent=`${R.asof} · ${RK_LISTS[c.list]} · ranked by ${facName(c.factor)}, ${c.order==='asc'?'lowest':'highest'} first`;
+  $('#sc-count').textContent=`${res.length} of ${listN} stocks pass${shown.length!==res.length?` · ${shown.length} shown`:''}`;
+  const f2=(v,d=2)=>v==null?'–':Number(v).toFixed(d),pc=(v)=>v==null?'–':`<span style="color:var(${v>=0?'--pos':'--neg'})">${v>0?'+':''}${v.toFixed(1)}%</span>`;
+  const fnum=(v)=>v==null?'–':Number(v).toLocaleString('en-IN',{maximumFractionDigits:v>=100?0:2});
+  const th=(t,l)=>`<th style="text-align:${l?'left':'right'}">${t}</th>`;
+  const stk=STK;
+  $('#tb-sc').innerHTML=`<thead><tr>${th('#',1)}${th('Stock',1)}${th('Industry',1)}${th(facName(c.factor).replace(/ /g,'<br>'))}${th('12M<br>return')}${th('12M<br>volatility')}${th('Sharpe<br>12M')}${th('Beta')}${th('Below<br>1Y high')}${th('Below<br>5Y high')}${th('Value<br>Rs cr')}${th('Mcap<br>Rs cr')}${th('Price')}</tr></thead><tbody>`+
+    shown.map(x=>{const r=R.rows[x.k],core=!!stk[x.k];return `<tr${core?` class="click" data-s="${esc(x.k)}"`:''}><td style="text-align:left">${x.rank}</td><td style="text-align:left" title="${esc(r[I.name]||'')}"><b>${esc(x.k)}</b> <span class="hint">${esc(r[I.name]||'')}</span></td><td style="text-align:left">${esc(ind(r))}</td><td><b>${f2(x.v)}</b></td><td>${pc(r[I.ret_12M])}</td><td>${f2(r[I.vol_12M],1)}</td><td>${f2(rkSharpe(r,I,'12M'))}</td><td>${f2(r[I.beta])}</td><td>${f2(r[I.below_hi1y],1)}%</td><td>${f2(r[I.below_hi5y],1)}%</td><td>${fnum(r[I.medval_cr])}</td><td>${fnum(r[I.mcap_cr])}</td><td>${fnum(r[I.price])}</td></tr>`}).join('')+'</tbody>';
+  if(!shown.length)$('#tb-sc').innerHTML+='<tbody><tr><td colspan="13" style="text-align:left;color:var(--mut)">No stocks pass these inputs. Loosen a filter or press Reset inputs.</td></tr></tbody>';
+}
+function rkCsv(){
+  const id=RK.view,c=rkCfg(id),R=D.rank,I=rkIdx(R.cols),res=rkRun(R.rows,I,R.uni,c);
+  const head=['rank','symbol','name','industry','factor','ret_12M','vol_12M','sharpe_12M','beta','below_hi1y','below_hi5y','value_cr','mcap_cr','price'];
+  const q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;
+  const lines=[head.join(',')].concat(res.map(x=>{const r=R.rows[x.k];return [x.rank,x.k,r[I.name],r[I.industry],x.v,r[I.ret_12M],r[I.vol_12M],rkSharpe(r,I,'12M'),r[I.beta],r[I.below_hi1y],r[I.below_hi5y],r[I.medval_cr],r[I.mcap_cr],r[I.price]].map(q).join(',')}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=`bharatpulse_${id}_${(R.asof||'').replace(/ /g,'')}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+(function(){
+  $('#sc-own').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||b.classList.contains('off'))return;const g=b.dataset.go;
+    if(g==='sa')rkGo('momentum',()=>{SA.method='sa';saSave();renderMomentum()});
+    else if(g==='ch')rkGo('momentum',()=>{const el=$('#mom-ch');if(el)el.scrollIntoView({behavior:'smooth'})});
+    else rkGo('sectors',()=>{const el=$('#rrg-card');if(el)el.scrollIntoView({behavior:'smooth'})})};
+  $('#sc-rank').onclick=e=>{const b=e.target.closest('[data-rk]');if(!b||b.classList.contains('off'))return;RK.view=b.dataset.rk;RK.sec='';RK.q='';$('#sc-q').value='';RK.formFor='';renderScanners();window.scrollTo(0,0)};
+  $('#sc-back').onclick=()=>{RK.view='home';renderScanners()};
+  $('#sc-reset').onclick=()=>{RK.cfg[RK.view]=rkDefault(RK.view);rkSave();RK.formFor='';renderScanners()};
+  $('#sc-csv').onclick=rkCsv;
+  $('#sc-q').oninput=e=>{RK.q=e.target.value;rkPage(RK.view)};
+  $('#sc-sec').onchange=e=>{RK.sec=e.target.value;rkPage(RK.view)};
+  $('#sc-in').addEventListener('change',e=>{const t=e.target,c=rkCfg(RK.view);
+    if(t.dataset.f){const k=t.dataset.f;c.f[k]=t.type==='checkbox'?t.checked:rkNum(t.value)}
+    else if(t.dataset.c==='list'){c.list=t.value}
+    else if(t.dataset.c==='order'){c.order=t.value}
+    else if(t.dataset.c==='series'){c.f.series=t.value?t.value.split(','):[]}
+    else if(t.dataset.c==='factor'){const [kind,w]=t.value.split(':');c.factor={kind,wins:w?w.split(','):[]}}
+    rkSave();rkPage(RK.view)});
+  $('#tb-sc').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
+})();
+
 /* ---------- status footer ---------- */
 $('#status').innerHTML='<table>'+Object.entries(D.status).map(([k,v])=>`<tr><td>${k}</td><td class="${/^(ok|cached)/.test(v)?'':'warn'}">${/^(ok|cached)/.test(v)?'✓':'⚠'} ${esc(v)}</td></tr>`).join('')+'</table><div style="margin-top:6px">'+esc(D.mcap_note)+'</div>';
 
 /* ---------- boot ---------- */
-function renderTab(){({overview:renderOverview,sectors:renderSectors,breadth:renderBreadth,flows:()=>{renderFlows();renderVal()},risk:renderRisk,options:renderOptions,vprofile:renderVProfile,surface3d:renderSurface3D,momentum:renderMomentum,activity:renderActivity})[S.tab]()}
+function renderTab(){({overview:renderOverview,sectors:renderSectors,breadth:renderBreadth,flows:()=>{renderFlows();renderVal()},risk:renderRisk,options:renderOptions,vprofile:renderVProfile,surface3d:renderSurface3D,momentum:renderMomentum,scanners:renderScanners,activity:renderActivity})[S.tab]()}
 renderPsegs();renderMovers();renderTab();
 pollLive();setInterval(()=>{if(!document.hidden)pollLive()},120000);
 window.__ready=true;
