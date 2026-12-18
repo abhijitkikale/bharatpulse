@@ -3,6 +3,12 @@ import json
 from pathlib import Path
 from PIL import Image
 
+def png_size(f):
+    b = f.read_bytes()
+    assert b[:8] == b'\x89PNG\r\n\x1a\n'
+    return struct.unpack('>II', b[16:24])
+
+
 ROOT = Path(__file__).resolve().parents[1]
 PWA = ROOT / "pipeline" / "assets" / "pwa"
 
@@ -14,7 +20,7 @@ def test_manifest_is_installable():
     assert {"192x192", "512x512"} <= set(sizes)
     assert any(i.get("purpose") == "maskable" for i in m["icons"])
     for i in m["icons"]:
-        w, h = Image.open(PWA / i["src"]).size
+        w, h = png_size(PWA / i["src"])
         assert f"{w}x{h}" == i["sizes"]
 
 
