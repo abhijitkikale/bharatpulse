@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/*__FAVICON__*/">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>BharatPulse — India Markets Dashboard</title>
 <style>
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url(/*__FONT_BRICOLAGE__*/) format("woff2")}
@@ -132,6 +134,9 @@ tbody tr.click:hover td{background:var(--card2)}
 #d-tbl td:nth-child(2){max-width:170px;overflow:hidden;text-overflow:ellipsis}
 #d-tbl td:first-child,#d-tbl th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
 .bcell{position:relative;height:22px;min-width:150px}
+#tb-strength th:not(:first-child){text-align:left}
+.ab-top{border-top:0!important;padding:0!important}
+@media(max-width:700px){#tb-strength .bcell{min-width:104px}}
 .bcell .b{position:absolute;top:3px;height:16px;border-radius:3px}
 .bcell .v{position:absolute;top:2px;font-size:var(--fs-6);color:#fff;padding:0 4px;text-shadow:0 0 3px #000}
 .pbar{display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;position:relative;vertical-align:middle}
@@ -228,7 +233,8 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 
 /* ---- phone: bottom navigation, compact header, sheets ---- */
 @media(max-width:700px){
-  :root{--pad:12px;--gap:12px}
+  html{font-size:15px}
+  :root{--pad:12px;--gap:12px;--fs-4:.975rem;--fs-5:.875rem;--fs-6:.8rem}     /* the smallest text is 12px on a phone, was 10.5px */
   header{position:static;padding-bottom:8px;gap:6px 10px}
   .logo{height:42px}
   .meta{flex:1}.meta .asof:nth-child(2){display:none}
@@ -281,7 +287,7 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 @media(max-width:1100px){.pulse{grid-template-columns:1fr;gap:14px}.p-line{height:64px}.p-stats{flex-wrap:wrap;row-gap:14px}.p-st{padding:0 18px 0 0;border-left:0;min-width:46%}}
 .tmap{position:relative;width:100%;aspect-ratio:100/50;margin-top:6px}
 @media(max-width:700px){.tmap{aspect-ratio:100/118}}
-.tm{position:absolute;box-sizing:border-box;border:2px solid var(--bg);border-radius:8px;color:#fff;text-align:left;padding:9px 11px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;font:inherit;transition:background-color .35s var(--ease-out),transform .16s var(--ease-out),filter .16s var(--ease-out)}
+.tm{position:absolute;box-sizing:border-box;border:2px solid var(--bg);border-radius:8px;color:#fff;text-align:left;padding:7px 7px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;gap:2px;font:inherit;transition:background-color .35s var(--ease-out),transform .16s var(--ease-out),filter .16s var(--ease-out)}
 .tm b{font-family:var(--display);font-weight:600;line-height:1.1;letter-spacing:-.005em}
 .tm span{font-variant-numeric:tabular-nums;font-weight:500;opacity:.92}
 .tm:active{transform:scale(.985)}
@@ -366,7 +372,7 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
       <div class="card c12" id="rrg-card"><div class="hd"><div><h2>Relative Rotation Graph (RRG) <button class="info" data-info="rrg" title="How to read this chart">ⓘ</button></h2><div class="sub" id="rr-sub"></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="hint">Benchmark</span><div class="seg" id="rr-bm"></div></div></div>
         <div id="rr-ctl" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;padding:4px 0 10px">
-          <div class="rr-row"><button class="btn" id="rr-play">▶ Play</button><button class="btn" id="rr-reset">Reset</button><select id="rr-speed"><option value="1500">Slow</option><option value="800" selected>Medium</option><option value="350">Fast</option></select></div>
+          <div class="rr-row"><button class="btn" id="rr-play">▶ Play</button><button class="btn" id="rr-reset">Reset</button><select id="rr-speed" title="How long one week takes"><option value="4500">Very slow</option><option value="2800">Slow</option><option value="1400" selected>Medium</option><option value="600">Fast</option><option value="250">Very fast</option></select></div>
           <div class="rr-row"><span class="hint">Week</span><input type="range" id="rr-frame" step="1"><b id="rr-frame-label" class="rr-val"></b></div>
           <div class="rr-row"><span class="hint">From</span><input type="range" id="rr-start" step="1"><b id="rr-start-label" class="rr-val"></b></div>
           <div class="rr-row"><span class="hint">To</span><input type="range" id="rr-end" step="1"><b id="rr-end-label" class="rr-val"></b></div>
@@ -544,7 +550,7 @@ const cls = v=> v==null?'':v>0?'up':v<0?'dn':'';
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const annNote = p=> (p==='3Y'||p==='5Y')?' · annualised':'';
 function merge(a,b){for(const k in b){a[k]=(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')?merge(a[k],b[k]):b[k]}return a}
-function layout(o){return merge({datarevision:Math.random(),paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c3d0c6',family:'system-ui,-apple-system,Segoe UI,Roboto,sans-serif',size:12},transition:{duration:450,easing:'cubic-in-out'},
+function layout(o){return merge({datarevision:Math.random(),paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:'#c3d0c6',family:'system-ui,-apple-system,Segoe UI,Roboto,sans-serif',size:matchMedia('(max-width:700px)').matches?13.5:12},transition:{duration:450,easing:'cubic-in-out'},
   margin:{l:50,r:16,t:16,b:100},xaxis:{tickangle:-55,gridcolor:'#1a261f',automargin:true,fixedrange:true},
   yaxis:{gridcolor:'#25352b',zerolinecolor:'#5d7064',ticksuffix:'%',fixedrange:true},hoverlabel:{bgcolor:'#17221b',bordercolor:'#4a6354',font:{color:'#f0f5f0',size:13}},showlegend:false},o||{})}
 function onClick(el,fn){const d=typeof el==='string'?$(el):el;d.removeAllListeners&&d.removeAllListeners('plotly_click');d.on('plotly_click',e=>{const p=e.points[0];fn(p.customdata??p.x??p.y)})}
@@ -579,7 +585,7 @@ function renderPsegs(){
   $('#periods').innerHTML=PERIODS.map(p=>`<button data-p="${p}" class="${same&&p===vals[0]?'on':''}">${p}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('.pseg button');if(!b)return;S.pp[b.parentElement.dataset.k]=b.dataset.p;renderTab();if(isOpen())renderDrawer()});
 $('#periods').onclick = e=>{const p=e.target.dataset.p;if(!p)return;Object.keys(S.pp).forEach(k=>S.pp[k]=p);renderTab();if(isOpen())renderDrawer()};
-function goTab(t){const navT=(t==='momentum'||t==='rs')?'scanners':t;if(t!=='about')S.prev=t;S.tab=t;[...$('#nav').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===navT));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));$('#gear').classList.toggle('on',t==='about');renderTab();navInd();window.scrollTo({top:0,behavior:'instant'});countUps($('#tab-'+t))}
+function goTab(t,np){if(!np&&(t==='about'||t==='momentum'||t==='rs')&&S.tab!==t)hpush();const navT=(t==='momentum'||t==='rs')?'scanners':t;if(t!=='about')S.prev=t;S.tab=t;[...$('#nav').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===navT));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));$('#gear').classList.toggle('on',t==='about');renderTab();navInd();window.scrollTo({top:0,behavior:'instant'});countUps($('#tab-'+t))}
 /* sliding marker under (top of, on phones) the current tab, and the tab brought into view in the scrolling bar */
 function navInd(){const nav=$('#nav'),b=nav.querySelector('button.on'),i=$('#navind');if(!b){i.style.width='0';return}i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)';
   const L=b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2;if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:Math.max(0,L),behavior:'smooth'})}
@@ -650,14 +656,18 @@ function tmapRender(){
   const p=S.pp.sec,narrow=matchMedia('(max-width:700px)').matches,cw=el.clientWidth,key=(narrow?'n':'w')+Math.round(cw/40);
   const vals=SECT.map(i=>Math.abs(i.ret[p]??0)).sort((a,b)=>a-b),sc=Math.max(1,vals[Math.floor(vals.length*.85)]||1);
   if(el.dataset.k!==key){
-    const W=100,H=narrow?118:50,items=SECT.map(i=>({l:i.label,v:SECW[i.label]})).sort((a,b)=>b.v-a.v);
+    const W=100,H=narrow?118:50,raw=SECT.map(i=>({l:i.label,v:SECW[i.label]})),tot0=raw.reduce((a,i)=>a+i.v,0),floor=tot0*(narrow?.03:.017),
+      items=raw.map(i=>({l:i.l,v:Math.max(i.v,floor)})).sort((a,b)=>b.v-a.v);     // small sectors are lifted to a minimum size so every tile can carry its name
     const first=!el.dataset.k&&!SEEN.has('tmap');SEEN.add('tmap');
-    el.innerHTML=squarify(items,W,H).map((r,n)=>{const pw=r.w/100*cw,ph=r.h/H*el.clientHeight,nm=r.it.l,fs=Math.max(10,Math.min(26,Math.sqrt(pw*ph)*.14,(pw-24)/(Math.max(...nm.split(' ').map(x=>x.length))*.62))),show=pw>64&&ph>34;
-      return`<button class="tm" data-l="${esc(r.it.l)}" style="left:${r.x}%;top:${r.y/H*100}%;width:${r.w}%;height:${r.h/H*100}%;--i:${n};font-size:${fs.toFixed(1)}px"><b>${show?esc(r.it.l):''}</b><span></span></button>`}).join('');
+    const need=(nm,fs,pw)=>{let ln=1,cur=0;const cap=Math.max(1,pw-14);for(const w of nm.split(' ')){const wl=w.length*.58*fs;if(cur&&cur+wl+.3*fs>cap){ln++;cur=wl}else cur+=(cur?.3*fs:0)+wl}return ln};
+    el.innerHTML=squarify(items,W,H).map((r,n)=>{const pw=r.w/100*cw,ph=r.h/H*el.clientHeight,nm=r.it.l,
+      fs=Math.max(narrow?11:10.5,Math.min(26,Math.sqrt(pw*ph)*.14,(pw-14)/(Math.max(...nm.split(' ').map(x=>x.length))*.6))),
+      showV=ph>need(nm,fs,pw)*fs*1.15+fs*1.25+16;
+      return`<button class="tm" data-sv="${showV?1:0}" data-l="${esc(r.it.l)}" style="left:${r.x}%;top:${r.y/H*100}%;width:${r.w}%;height:${r.h/H*100}%;--i:${n};font-size:${fs.toFixed(1)}px"><b>${esc(r.it.l)}</b><span></span></button>`}).join('');
     el.dataset.k=key;el.classList.toggle('in',first);
     if(first)setTimeout(()=>el.classList.remove('in'),1400)}
   const byL=Object.fromEntries(SECT.map(i=>[i.label,i]));
-  el.querySelectorAll('.tm').forEach(t=>{const i=byL[t.dataset.l],v=i.ret[p],big=t.clientHeight>46&&t.clientWidth>58;
+  el.querySelectorAll('.tm').forEach(t=>{const i=byL[t.dataset.l],v=i.ret[p],big=t.dataset.sv==='1';
     t.style.backgroundColor=tmHeat(v,sc);t.lastChild.textContent=big?tmFmt(v):'';t.title=`${i.label} · ${p} ${tmFmt(v)}`;t.setAttribute('aria-label',t.title)});
   el.onclick=e=>{const t=e.target.closest('.tm');if(t)from('sec')(t.dataset.l)}}
 let _tmW=0;new ResizeObserver(en=>{const w=en[0].contentRect.width;if(Math.abs(w-_tmW)>8){_tmW=w;if(S.tab==='sectors'&&S.secView!=='bars')tmapRender()}}).observe($('#tmap'));
@@ -715,7 +725,7 @@ function renderSectors(){
   renderPsegs();
   const p=S.pp.sec;
   const bars=S.secView==='bars';
-  $('#sec-sub').textContent=bars?`Sector index return over ${p}${annNote(p)} · click a bar to see its stocks`:`Tile size = market value of the sector's stocks (sectors overlap, e.g. Bank sits inside Financial Services) · colour = ${p} return${annNote(p)} · click a tile`;
+  $('#sec-sub').textContent=bars?`Sector index return over ${p}${annNote(p)} · click a bar to see its stocks`:`Tile size = market value of the sector's stocks (sectors overlap, e.g. Bank sits inside Financial Services; the smallest are enlarged a little so their names fit) · colour = ${p} return${annNote(p)} · click a tile`;
   $('#tmap').hidden=bars;$('#ch-sec').hidden=!bars;
   document.querySelectorAll('#secView button').forEach(b=>b.classList.toggle('on',b.dataset.v===(bars?'bars':'map')));
   if(bars){const s=SECT.filter(i=>i.ret[p]!=null).sort((x,y)=>y.ret[p]-x.ret[p]);bar('#ch-sec',s.map(i=>i.label),s.map(i=>i.ret[p]),from('sec'))}
@@ -830,9 +840,14 @@ function renderFwd(ix){
   Plotly.react($('#ch-pe'),traces,layout({showlegend:true,legend:{orientation:'h',y:1.12},xaxis:{tickangle:0,type:'date',range:[tr.length?tr[0][0]:est[0][0],est.at(-1)[0]]},yaxis:{ticksuffix:''},margin:{b:50}}),CFG)}
 
 /* ---------- drawer ---------- */
+/* the phone's Back button: closes the pop-up or leaves the About / scanner page instead of leaving the site */
+let _hd=false;
+function backTo(t){if(history.state&&history.state.bp)history.back();else goTab(t)}      // uses the browser history when this page was entered through it, so no stale entry is left
+function hpush(){try{history.pushState({bp:1},'')}catch(e){}}
+addEventListener('popstate',()=>{if(isOpen()){_hd=false;closeDrawer();return}if(S.tab==='about')goTab(S.prev||'overview',true);else if(S.tab==='momentum'||S.tab==='rs')goTab('scanners',true)});
 const isOpen=()=>$('#drawer').classList.contains('open');
-function openDrawer(){$('#drawer').classList.add('open');$('#scrim').style.display='block'}
-function closeDrawer(){$('#drawer').classList.remove('open','wide');$('#dwide').textContent='⤢ Expand';$('#scrim').style.display='none';S.stack=[]}
+function openDrawer(){if(!isOpen()){hpush();_hd=true}$('#drawer').classList.add('open');$('#scrim').style.display='block'}
+function closeDrawer(){$('#drawer').classList.remove('open','wide');$('#dwide').textContent='⤢ Expand';$('#scrim').style.display='none';S.stack=[];if(_hd){_hd=false;try{history.back()}catch(e){}}}
 $('#dwide').onclick=()=>{const w=$('#drawer').classList.toggle('wide');$('#dwide').textContent=w?'⤡ Shrink':'⤢ Expand';setTimeout(()=>window.dispatchEvent(new Event('resize')),260)};
 $('#dclose').onclick=closeDrawer;$('#scrim').onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 $('#dback').onclick=()=>{S.stack.pop();S.stack.length?renderDrawer():closeDrawer()};
@@ -1479,12 +1494,28 @@ function rrGet(g){
   const res={tickers,rsr,rsm};RR.cache.set(key,res);return res;
 }
 const rrHidden=g=>RR.hidden[g]||(RR.hidden[g]=new Set());
+/* A smooth path through the weekly points (Catmull-Rom). The head, the tail line and the tail dots all sit on this one path, so they glide together. */
+function rrAt(a,p){
+  const N=a.length;if(p<=0)return a[0];if(p>=N-1)return a[N-1];
+  const i=Math.floor(p),t=p-i,p1=a[i],p2=a[i+1];
+  if(p1==null||p2==null)return null;
+  if(t===0)return p1;
+  const p0=(i>0&&a[i-1]!=null)?a[i-1]:p1,p3=(i+2<N&&a[i+2]!=null)?a[i+2]:p2,t2=t*t,t3=t2*t;
+  return 0.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t2+(3*p1-p0-3*p2+p3)*t3);
+}
+function rrPath(xs,ys,pos,tail){          // the tail as a line from (pos - tail + 1) weeks to pos; its old end shrinks smoothly, no jumps
+  const p0=Math.max(0,pos-(tail-1)),n=Math.max(1,Math.ceil((pos-p0)/0.25)),X=[],Y=[];
+  for(let k=0;k<=n;k++){const p=k===n?pos:p0+k*(pos-p0)/n,x=rrAt(xs,p),y=rrAt(ys,p);
+    if(x!=null&&y!=null){X.push(x);Y.push(y)}else if(X.length&&X[X.length-1]!=null){X.push(null);Y.push(null)}}
+  while(X.length&&X[X.length-1]==null){X.pop();Y.pop()}
+  return {X,Y};
+}
 function rrBuildTraces(P,pos,tail,hid){
-  const N=D.rrg.dates.length,lo=Math.max(0,Math.min(N-1,Math.floor(pos))),hi=Math.min(N-1,lo+1),frac=Math.max(0,Math.min(1,pos-lo)),T=[];
+  const N=D.rrg.dates.length;pos=Math.max(0,Math.min(N-1,pos));const T=[];
   if(P.tickers.length>40){            // a big group: every stock is drawn as a dot, tails off, the 12 strongest are labelled
     const hx=[],hy=[],hc=[],hn=[],sc=[];
-    for(const t of P.tickers){if(hid.has(t))continue;const xs=P.rsr[t],ys=P.rsm[t];if(!xs||xs[lo]==null||ys[lo]==null)continue;
-      let x=xs[lo],y=ys[lo];if(frac>0&&xs[hi]!=null&&ys[hi]!=null){x+=frac*(xs[hi]-xs[lo]);y+=frac*(ys[hi]-ys[lo])}
+    for(const t of P.tickers){if(hid.has(t))continue;const xs=P.rsr[t],ys=P.rsm[t];if(!xs||!ys)continue;
+      const x=rrAt(xs,pos),y=rrAt(ys,pos);if(x==null||y==null)continue;
       hx.push(x);hy.push(y);hc.push(RQC[rrQuad(x,y)]);hn.push(t);sc.push((x-100)+(y-100))}
     const top=new Set(sc.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(a=>a[1]));
     T.push({x:hx,y:hy,mode:'markers+text',marker:{color:hc,size:9,line:{color:'#0a0f0c',width:1}},text:hn.map((n,i)=>top.has(i)?n:''),textposition:'top right',textfont:{size:10,color:'#f0f5f0'},
@@ -1492,35 +1523,44 @@ function rrBuildTraces(P,pos,tail,hid){
     return T;
   }
   // few traces however many names: tails grouped by quadrant colour (gaps between names), all dots in one trace, all heads in one trace
-  const lines={},dx=[],dy=[],dc=[],ds=[],dop=[],hx=[],hy=[],hc=[],hn=[];
+  const lines={},dx=[],dy=[],dc=[],ds=[],dop=[],hx=[],hy=[],hc=[],hn=[],span=Math.max(1,tail-1);
   for(const t of P.tickers){
     if(hid.has(t))continue;
     const xs=P.rsr[t],ys=P.rsm[t];if(!xs||!ys)continue;
-    const xw=[],yw=[];for(let i=Math.max(0,lo-tail+1);i<=lo;i++)if(xs[i]!=null&&ys[i]!=null){xw.push(xs[i]);yw.push(ys[i])}
-    if(!xw.length)continue;
-    let xh,yh;const beyond=frac>0&&hi>lo&&xs[lo]!=null&&ys[lo]!=null&&xs[hi]!=null&&ys[hi]!=null;
-    if(beyond){xh=xs[lo]+frac*(xs[hi]-xs[lo]);yh=ys[lo]+frac*(ys[hi]-ys[lo])}else{xh=xw[xw.length-1];yh=yw[yw.length-1]}
-    const color=RQC[rrQuad(xh,yh)],xl=xw.slice(),yl=yw.slice();if(beyond){xl.push(xh);yl.push(yh)}
-    if(xl.length>1){const L=lines[color]||(lines[color]={x:[],y:[]});L.x.push(...xl,null);L.y.push(...yl,null)}
-    const dots=beyond?xw.length:xw.length-1;
-    for(let i=0;i<dots;i++){const f=(i+1)/xw.length;dx.push(xw[i]);dy.push(yw[i]);dc.push(color);ds.push(2+6*f);dop.push(0.15+0.55*f)}
+    const xh=rrAt(xs,pos),yh=rrAt(ys,pos);if(xh==null||yh==null)continue;
+    const color=RQC[rrQuad(xh,yh)],pa=rrPath(xs,ys,pos,tail);
+    if(pa.X.length>1){const L=lines[color]||(lines[color]={x:[],y:[]});L.x.push(...pa.X,null);L.y.push(...pa.Y,null)}
+    for(let i=Math.ceil(Math.max(0,pos-(tail-1)));i<=Math.floor(pos);i++){      // a dot on each past weekly close; it fades and shrinks with its age, which changes smoothly
+      const age=pos-i;if(age<0.1||xs[i]==null||ys[i]==null)continue;
+      const f=Math.max(0,1-age/span),g=Math.min(1,(age-0.1)/0.9);dx.push(xs[i]);dy.push(ys[i]);dc.push(color);ds.push((2+6*f)*(0.4+0.6*g));dop.push((0.15+0.55*f)*g)}   // g: a new dot fades in as the head leaves it
     hx.push(xh);hy.push(yh);hc.push(color);hn.push(t);
   }
-  for(const c in lines)T.push({x:lines[c].x,y:lines[c].y,mode:'lines',line:{color:c,width:2.5,shape:'spline',smoothing:1.3},opacity:0.45,showlegend:false,hoverinfo:'skip'});
+  for(const c in lines)T.push({x:lines[c].x,y:lines[c].y,mode:'lines',line:{color:c,width:2.5,shape:'linear'},opacity:0.45,showlegend:false,hoverinfo:'skip'});
   if(dx.length)T.push({x:dx,y:dy,mode:'markers',marker:{color:dc,size:ds,opacity:dop,line:{width:0}},showlegend:false,hoverinfo:'skip'});
   if(hx.length)T.push({x:hx,y:hy,mode:'markers+text',marker:{color:hc,size:15,line:{color:'#0a0f0c',width:2}},text:hn,textposition:'top right',textfont:{size:11,color:'#f0f5f0'},customdata:hn,
     hovertemplate:'<b>%{customdata}</b><br>RS-Ratio %{x:.2f}<br>RS-Momentum %{y:.2f}<extra></extra>',showlegend:false});
   return T;
 }
-function rrLayout(P,pos,tail,hid,title){
+/* Axis range for the whole play window (From..To plus the tail before it), not for the current frame, so the picture does not zoom in and out while it plays. */
+function rrRange(P,pos,tail,hid){
   if(P.tickers.length>40)tail=1;
-  const N=D.rrg.dates.length,end=Math.min(N-1,Math.ceil(pos));let x0=99,x1=101,y0=99,y1=101;
+  const N=D.rrg.dates.length,a=+$('#rr-start').value,b=+$('#rr-end').value;
+  const lo=Math.max(0,Math.min(a,Math.floor(pos))-tail+1),hi=Math.min(N-1,Math.max(b,Math.ceil(pos)));
+  const X=[],Y=[];
   for(const t of P.tickers){if(hid.has(t))continue;const xs=P.rsr[t],ys=P.rsm[t];if(!xs)continue;
-    for(let i=Math.max(0,end-tail+1);i<=end;i++){if(xs[i]!=null){x0=Math.min(x0,xs[i]);x1=Math.max(x1,xs[i])}if(ys[i]!=null){y0=Math.min(y0,ys[i]);y1=Math.max(y1,ys[i])}}}
-  const xp=Math.max(0.5,(x1-x0)*0.12),yp=Math.max(0.5,(y1-y0)*0.12);x0-=xp;x1+=xp;y0-=yp;y1+=yp;
+    for(let i=lo;i<=hi;i++){if(xs[i]!=null)X.push(xs[i]);if(ys[i]!=null)Y.push(ys[i])}}
+  const ext=(v,big)=>{if(!v.length)return [99,101];v.sort((p,q)=>p-q);
+    let l=v[0],h=v[v.length-1];if(big&&v.length>50){l=v[Math.floor(v.length*0.01)];h=v[Math.ceil(v.length*0.99)-1]}   // a big group: ignore the 1% most extreme points
+    return [Math.min(l,99),Math.max(h,101)]};
+  const big=P.tickers.length>40,[x0,x1]=ext(X,big),[y0,y1]=ext(Y,big);
+  const xp=Math.max(0.5,(x1-x0)*0.12),yp=Math.max(0.5,(y1-y0)*0.12);
+  return [x0-xp,x1+xp,y0-yp,y1+yp];
+}
+function rrLayout(P,pos,tail,hid,title){
+  const [x0,x1,y0,y1]=rrRange(P,pos,tail,hid);
   const ln={color:'#5d7064',width:1,dash:'dot'},q=(xa,ya,xb,yb,c)=>({type:'rect',x0:xa,y0:ya,x1:xb,y1:yb,fillcolor:c,line:{width:0},layer:'below'});
   const an=(x,y,t,c,xa,ya)=>({x,y,text:'<b>'+t+'</b>',showarrow:false,font:{size:11,color:c},xanchor:xa,yanchor:ya,opacity:0.8});
-  return layout({title:{text:title,font:{size:13,color:'#c3d0c6'}},xaxis:{title:{text:'RS-Ratio →'},range:[x0,x1],zeroline:false},yaxis:{title:{text:'RS-Momentum →'},range:[y0,y1],zeroline:false},
+  return layout({transition:{duration:0},title:{text:title,font:{size:13,color:'#c3d0c6'}},xaxis:{title:{text:'RS-Ratio →'},range:[x0,x1],zeroline:false},yaxis:{title:{text:'RS-Momentum →'},range:[y0,y1],zeroline:false,ticksuffix:''},
     margin:{l:55,r:20,t:40,b:46},showlegend:false,hovermode:'closest',
     shapes:[q(x0,100,100,y1,'rgba(91,180,255,0.10)'),q(100,100,x1,y1,'rgba(34,211,238,0.10)'),q(x0,y0,100,100,'rgba(251,113,133,0.10)'),q(100,y0,x1,100,'rgba(242,201,76,0.10)'),
       {type:'line',x0:100,y0,x1:100,y1,line:ln},{type:'line',x0,y0:100,x1,y1:100,line:ln}],
@@ -1565,9 +1605,11 @@ function rrPlay(){
   const a=+$('#rr-start').value,b=+$('#rr-end').value,ms=+$('#rr-speed').value;
   if(RR.pos<a||RR.pos>=b)RR.pos=a;
   $('#rr-play').textContent='⏸ Pause';let last=performance.now();
+  let drawn=0;
   const tick=now=>{RR.pos+=(now-last)/ms;last=now;
     if(RR.pos>=b){RR.pos=b;rrUpdate();RR.raf=null;$('#rr-play').textContent='▶ Play';return}
-    rrUpdate();RR.raf=requestAnimationFrame(tick)};
+    if(now-drawn>=28){drawn=now;rrUpdate()}     // about 35 redraws a second is plenty and keeps the page light
+    RR.raf=requestAnimationFrame(tick)};
   RR.raf=requestAnimationFrame(tick);
 }
 function rrConfigure(){
@@ -1941,11 +1983,13 @@ function rkCsv(){
 const MOTION_KEY='bp_motion';
 function motionOn(){try{return localStorage.getItem(MOTION_KEY)!=='off'}catch(e){return true}}
 function applyMotion(){document.documentElement.classList.toggle('nomotion',!motionOn())}applyMotion();
+let _ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e;if(S.tab==='about')renderAbout()});addEventListener('appinstalled',()=>{_ip=null});
 function renderAbout(){
   const st=Object.entries(D.status||{}),isOk=v=>/^(ok|cached)/.test(v),ok=st.filter(([k,v])=>isOk(v)),bad=st.filter(([k,v])=>!isOk(v));
   const rows=[...bad,...ok].map(([k,v])=>`<div class="hrow ${isOk(v)?'':'bad'}"><i class="dot"></i><b>${esc(k)}</b><span>${isOk(v)?'✓ ':''}${esc(v)}</span></div>`).join('');
   const built=D.built?new Date(D.built).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' IST':'–';
   $('#about-body').innerHTML=`
+  <div class="card wide ab-top"><button class="btn" id="ab-back">← Back</button></div>
   <div class="card wide"><div class="hd"><div><h2>Data health</h2><div class="sub">Checked each evening when the page is rebuilt. A warning means that source was late or missing, so the last good copy may be showing.</div></div></div>
     <div class="health-top"><div class="health-n">${ok.length}<span style="color:var(--mut);font-weight:600"> / ${st.length}</span></div><div style="color:var(--txt2);font-size:var(--fs-4)">sources up to date${bad.length?` · <span class="warn">${bad.length} need${bad.length===1?'s':''} a look</span>`:''}</div>
       <div class="health-bar" aria-hidden="true"><i class="ok" style="width:${st.length?ok.length/st.length*100:0}%"></i><i class="bad" style="width:${st.length?bad.length/st.length*100:0}%;animation-delay:.15s"></i></div></div>
@@ -1958,12 +2002,17 @@ function renderAbout(){
   <div class="card"><div class="hd"><h2>Display</h2></div>
     <div class="row2"><div><b>Motion</b><small>Charts draw in, numbers count up, panels slide. Switch off for a calmer, lighter page.</small></div><button class="sw" id="sw-motion" role="switch" aria-checked="${motionOn()}" aria-label="Motion"></button></div>
     <div class="row2"><div><b>Saved choices</b><small>Hidden fund groups, scanner weights and similar settings kept in this browser.</small></div><button class="btn" id="clr-saved">Clear</button></div></div>
+  <div class="card" id="inst-card"><div class="hd"><h2>Install the app</h2></div>
+    <div class="row2"><div><b>Add to home screen</b><small id="inst-note">Opens full screen like an app. On Android: browser menu (⋮) → Install app. On iPhone: Share → Add to Home Screen.</small></div><button class="btn" id="inst-btn" style="display:none">Install</button></div></div>
   <div class="card wide"><div class="hd"><h2>Read this first</h2></div>
     <p><b style="color:var(--warn)">Data under validation / testing.</b> Figures and calculations are still being verified and may contain errors. Everything here is end-of-day data for information only and is not investment advice.</p>
     <p>Sources: NSE (index closes, constituents, FII/DII, futures and options files, market-activity file), Yahoo Finance (stocks, global indices, FX), AMFI and mfapi.in (mutual fund NAVs).</p>
     <p>BharatPulse · built by Abhijit Kikale</p></div>`;
+  $('#ab-back').onclick=()=>backTo(S.prev||'overview');
+  const ib=$('#inst-btn');if(matchMedia('(display-mode:standalone)').matches)$('#inst-card').style.display='none';else if(_ip){ib.style.display='';ib.onclick=()=>{_ip.prompt();_ip.userChoice.finally(()=>{_ip=null;ib.style.display='none'})}}
   $('#sw-motion').onclick=e=>{const on=!motionOn();try{localStorage.setItem(MOTION_KEY,on?'on':'off')}catch(x){}applyMotion();e.currentTarget.setAttribute('aria-checked',on)};
   $('#clr-saved').onclick=e=>{try{Object.keys(localStorage).filter(k=>k.startsWith('bp_')&&k!==MOTION_KEY).forEach(k=>localStorage.removeItem(k))}catch(x){}e.currentTarget.textContent='Cleared ✓'}}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 $('#gear').onclick=()=>goTab(S.tab==='about'?(S.prev||'overview'):'about');
 $('#vpill').onclick=()=>goTab('about');
 
@@ -1978,7 +2027,7 @@ function lzLoad(k){const z=LZ[k];if(!z)return;z.done=true;try{z.fn()}catch(e){co
 function lzRefresh(host){for(const k in LZ){const z=LZ[k];if(z.host===host&&z.done)lzLoad(k)}}
 const lzIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=e.target.dataset.lz;if(LZ[k]&&!LZ[k].done)lzLoad(k)}),{rootMargin:'300px'}):null;
 document.querySelectorAll('[data-lz]').forEach(el=>{const z=LZ[el.dataset.lz];if(z&&!z.manual&&lzIO)lzIO.observe(el)});
-$('#mom-back').onclick=()=>{RK.view='home';goTab('scanners')};
+$('#mom-back').onclick=()=>{RK.view='home';backTo('scanners')};
 /*MF-BEGIN*/
 /* ---------- Mutual Funds (data loaded from mf/*.json when the tab opens; scoring done here so the weights can be changed) ---------- */
 /*MF-PURE-BEGIN*/
@@ -2226,7 +2275,7 @@ function renderRS(){
           <td class="${cls(r.srs)}"><b>${r.srs==null?'–':r.srs.toFixed(1)}</b></td><td class="${cls(r.ars)}">${r.ars==null?'–':r.ars.toFixed(1)}</td><td>${mv(r.srs_prev,r.srs)}</td><td>${mv(r.ars_prev,r.ars)}</td>
           <td>${r.since==null?R.lookback+'+':r.since}</td></tr>`}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">No stock matches today.</td></tr>'}</tbody></table></div>
     <div class="sub" style="margin-top:10px;line-height:1.5">Built from the public description of StockEdge's Adaptive Relative Strength scans. Their exact anchor rule is not published, so the ARS here uses our own rule (last Nifty 50 turning point after a 10% move) and the numbers will not match theirs. Not a recommendation.</div></div>`;
-  $('#rs-back').onclick=()=>{RK.view='home';goTab('scanners')};
+  $('#rs-back').onclick=()=>{RK.view='home';backTo('scanners')};
   $('#rs-pre').onclick=e=>{const k=e.target.dataset.pre;if(!k)return;RSS.pre=k;renderRS()};
   $('#rs-q').oninput=e=>{RSS.q=e.target.value;const pos=e.target.selectionStart;renderRS();const n=$('#rs-q');n.focus();n.setSelectionRange(pos,pos)};
   el.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th||!th.dataset.k)return;if(RSS.sort===th.dataset.k)RSS.dir=-RSS.dir;else{RSS.sort=th.dataset.k;RSS.dir=th.dataset.k==='sym'?1:-1}renderRS()};

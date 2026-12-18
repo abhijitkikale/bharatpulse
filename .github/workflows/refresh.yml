@@ -62,6 +62,8 @@ jobs:
         run: |
           mkdir _site
           cp dashboard.html _site/index.html
+          # installable app (Android / iPhone home screen): manifest, icons and a small service worker, kept in pipeline/assets/pwa
+          cp pipeline/assets/pwa/* _site/
           # the simple trading journal (written to the repository by tools/publish_journal.py on the owner's PC after each session)
           if [ -f journal.html ]; then cp journal.html _site/journal.html; fi
           # Mutual Funds tab: small data files the page loads when the tab opens (written by pipeline/mf_site.py inside the cached data/bhav folder)

@@ -1,0 +1,16 @@
+{
+  "name": "BharatPulse — India Markets Dashboard",
+  "short_name": "BharatPulse",
+  "description": "End-of-day India markets dashboard: sectors, breadth, scanners, mutual funds, risk and options.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0f0c",
+  "theme_color": "#0a0f0c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
