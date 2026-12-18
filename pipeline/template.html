@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/*__FAVICON__*/">
 <title>BharatPulse — India Markets Dashboard</title>
@@ -64,6 +64,12 @@ tbody tr.click:hover td{background:var(--card2)}
 .pbar{display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;position:relative;vertical-align:middle}
 .pbar i{position:absolute;top:-2px;width:3px;height:12px;background:var(--acc);border-radius:1px}
 .badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;margin-left:4px;border:1px solid}
+.b-a{color:var(--fii);border-color:#7a5a1c}
+.mf-par{padding:4px 2px}.mf-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-top:8px}.mf-row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.mf-in{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 8px;width:110px;font:inherit}
+#nav button[hidden]{display:none}
+.mf-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px;margin-top:6px;font-size:13px}
+#mf-body .chip:not(.on),#rs-body .chip:not(.on){color:var(--txt)}
 .b-g{color:var(--pos);border-color:#1f6b52}.b-r{color:var(--neg);border-color:#7a3030}.b-n{color:var(--mut);border-color:var(--line)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
 .tile{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -76,6 +82,9 @@ tbody tr.click:hover td{background:var(--card2)}
 .rk-tile .ln{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0}.rk-tile .ln span:first-child{color:var(--mut)}.rk-tile .ln span:last-child{text-align:right}
 .rk-tile .ft{margin-top:8px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
 .rk-tile.off{opacity:.55;cursor:not-allowed}.rk-tile.off:hover{border-color:var(--line)}
+.lz{min-height:120px}
+.sectl{margin:24px 2px 12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.gate{display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .rk-grp{margin:14px 0 8px;font-size:14px;font-weight:600}.rk-grp:first-child{margin-top:0}.rk-grp span{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
 .rk-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:8px 18px;padding:4px 0 10px}
 .rk-in label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mut)}.rk-in label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--txt);font-size:12px}
@@ -143,15 +152,11 @@ footer th{background:none;position:static}
 <nav id="nav">
   <button data-tab="overview" class="on">Overview</button>
   <button data-tab="sectors">Sectors</button>
-  <button data-tab="breadth">Breadth &amp; Trend</button>
   <button data-tab="activity">Market Activity</button>
-  <button data-tab="flows">Flows &amp; Valuation</button>
+  <button data-tab="scanners">Stock Scanners</button>
+  <button data-tab="mf" id="nav-mf" hidden>Mutual Funds</button>
   <button data-tab="risk">Risk Monitor</button>
   <button data-tab="options">Options</button>
-  <button data-tab="vprofile">Volume Profile</button>
-  <button data-tab="surface3d">3D Surface</button>
-  <button data-tab="momentum">Momentum Stocks</button>
-  <button data-tab="scanners">Scanners</button>
 </nav>
 <div class="notice" role="note">⚠ <b>Data under validation / testing</b> — figures and calculations are still being verified and may contain errors. For information only; not investment advice.</div>
 <main>
@@ -159,6 +164,25 @@ footer th{background:none;position:static}
     <div class="strip" id="movers"></div>
     <div class="grid">
       <div class="card c12"><div class="hd"><div><h2>Benchmark Indices Overview</h2><div class="sub" id="bench-sub"></div></div><div class="pseg seg" data-k="bench"></div></div><div id="ch-bench" class="chart" style="height:340px"></div></div>
+      <div class="c12 lz" id="lz-breadth" data-lz="breadth"><div class="sectl">Breadth &amp; Trend</div>
+    <div class="grid">
+      <div class="card c12"><div class="hd"><div><h2>Advance / Decline</h2><div class="sub" id="ad-sub"></div></div><div class="pseg seg" data-k="ad"></div></div><div id="ch-ad" class="chart" style="height:340px"></div></div>
+      <div class="card c12"><div class="hd"><div><h2>Brutal Strength &amp; Brutal Weakness <button class="info" data-info="trend" title="What do these terms mean?">ⓘ</button></h2><div class="sub">Golden cross: 50 &gt; 200 DMA · Brutal strength: Price &gt; 25 &gt; 50 &gt; 200 DMA · Brutal weakness: Price &lt; 25 &lt; 50 &lt; 200 DMA</div></div></div><table id="tb-strength"></table></div>
+      <div class="card c12"><div class="hd"><div><h2>Market Breadth Analysis</h2><div class="sub" id="band-sub"></div></div><span class="hint">Click a band to see its stocks</span></div><div class="scroll" style="max-height:none"><table id="tb-bands"></table></div></div>
+    </div>
+      </div>
+      <div class="c12 lz" id="lz-flows" data-lz="flows"><div class="sectl">Flows &amp; Valuation</div>
+    <div class="grid">
+      <div class="card c12"><div class="hd"><div><h2>FII / DII Stats <button class="info" data-info="flows" title="What is this chart?">ⓘ</button></h2><div class="sub">Net cash-market buying (+) / selling (–), ₹ crore, NSE provisional</div></div>
+        <div class="seg" id="flowSel"><button data-v="FII" class="on">FII Cash (Cr.)</button><button data-v="DII">DII Cash (Cr.)</button><button data-v="both">Both</button></div></div>
+        <div class="tiles" id="flow-tiles"></div><div id="ch-flow" class="chart" style="height:340px"></div></div>
+      <div class="card c12"><div class="hd"><div><h2>Index Valuation</h2><div class="sub" id="val-sub"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="peIdx"></select>
+        <div class="seg" id="peMetric"><button data-v="pe" class="on">P/E</button><button data-v="fpe" title="Forward P/E from analyst consensus">Fwd P/E</button><button data-v="pb">P/B</button><button data-v="dy">Div Yield</button></div>
+        <div class="seg" id="peRange"><button data-v="1">1Y</button><button data-v="3">3Y</button><button data-v="5">5Y</button><button data-v="99" class="on">All</button></div></div></div>
+        <div class="tiles" id="val-tiles" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div><div id="ch-pe" class="chart"></div></div>
+    </div>
+      </div>
       <div class="card c12"><div class="hd"><div><h2>Global Indices Overview</h2><div class="sub" id="glob-sub"></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="pseg seg" data-k="glob"></div><div class="seg" id="ccy"><button data-v="usd" class="on">In $ terms</button><button data-v="local">Local currency</button></div></div></div>
         <div id="ch-glob" class="chart"></div></div>
@@ -191,6 +215,7 @@ footer th{background:none;position:static}
 
   <section class="tab" id="tab-momentum">
     <div class="grid">
+      <div class="c12"><button class="btn" id="mom-back">← All scanners</button></div>
       <div class="c12" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint">Method</span>
         <div class="seg" id="mom-sw"><button data-v="sector">Sector + stock</button><button data-v="sa">Stand-alone (Rev 16)</button></div>
         <span class="hint" id="mom-sw-note"></span></div>
@@ -202,10 +227,10 @@ footer th{background:none;position:static}
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-mom"></table></div></div>
       <div class="card c12" id="mom-sa" style="display:none"><div class="hd"><div><h2>Stand-alone momentum <button class="info" data-info="momsa" title="How is the score worked out?">ⓘ</button></h2><div class="sub" id="sa-sub"></div></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint">Weights</span><select id="sa-preset"><option value="mine">My saved run</option><option value="code">Rev 16 built-in</option><option value="custom" disabled>Custom</option></select>
-          <button class="btn" id="sa-reset" title="Back to the selected weights">Reset</button><select id="sa-sec"></select><select id="sa-pat" title="Show only stocks with this Champion pattern"></select></div></div>
+          <button class="btn" id="sa-reset" title="Back to the selected weights">Reset</button><select id="sa-sec"></select><select id="sa-pat" title="Show only stocks with this chart pattern"></select></div></div>
         <div id="sa-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px"></div>
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-sa"></table></div></div>
-      <div class="card c12" id="mom-ch"><div class="hd"><div><h2>Champion setups <button class="info" data-info="champ" title="What do these patterns mean?">ⓘ</button></h2><div class="sub" id="ch-sub"></div></div>
+      <div class="card c12" id="mom-ch"><div class="hd"><div><h2>Chart pattern setups <button class="info" data-info="champ" title="What do these patterns mean?">ⓘ</button></h2><div class="sub" id="ch-sub"></div></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ch-tier"><option value="3">Tier 1-3 (score 4+)</option><option value="2">Tier 1-2 (score 6+)</option><option value="1">Tier 1 (score 8+)</option></select><select id="ch-sec"></select></div></div>
         <div id="ch-chips" style="display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 10px"></div>
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-ch"></table></div></div>
@@ -214,9 +239,9 @@ footer th{background:none;position:static}
 
   <section class="tab" id="tab-scanners">
     <div class="grid" id="sc-home">
-      <div class="card c12"><div class="hd"><div><h2>Scanners</h2><div class="sub" id="sc-sub"></div></div></div>
-        <div class="rk-grp">Our scanners <span>what we built; a tile opens its page</span></div><div class="rk-tiles" id="sc-own"></div>
-        <div class="rk-grp" style="margin-top:20px">Rank screens <span>a list of stocks, one ranking factor, a few filters <button class="info" data-info="rankscr" title="How do these screens work?">ⓘ</button></span></div><div class="rk-tiles" id="sc-rank"></div></div>
+      <div class="card c12"><div class="hd"><div><h2>Stock Scanners</h2><div class="sub" id="sc-sub"></div></div></div>
+        <div class="rk-grp">Rank screens <span>a list of stocks, one ranking factor, a few filters <button class="info" data-info="rankscr" title="How do these screens work?">ⓘ</button></span></div><div class="rk-tiles" id="sc-rank"></div>
+        <div class="rk-grp" style="margin-top:20px">Our scanners <span>what we built; a tile opens its page (Momentum Stocks now lives here)</span></div><div class="rk-tiles" id="sc-own"></div></div>
     </div>
     <div class="grid" id="sc-page" style="display:none">
       <div class="card c12"><div class="hd"><div><div style="margin-bottom:6px"><button class="btn" id="sc-back">← All scanners</button></div><h2 id="sc-title"></h2><div class="sub" id="sc-psub"></div></div>
@@ -228,12 +253,12 @@ footer th{background:none;position:static}
     </div>
   </section>
 
-  <section class="tab" id="tab-breadth">
-    <div class="grid">
-      <div class="card c12"><div class="hd"><div><h2>Advance / Decline</h2><div class="sub" id="ad-sub"></div></div><div class="pseg seg" data-k="ad"></div></div><div id="ch-ad" class="chart" style="height:340px"></div></div>
-      <div class="card c12"><div class="hd"><div><h2>Brutal Strength &amp; Brutal Weakness <button class="info" data-info="trend" title="What do these terms mean?">ⓘ</button></h2><div class="sub">Golden cross: 50 &gt; 200 DMA · Brutal strength: Price &gt; 25 &gt; 50 &gt; 200 DMA · Brutal weakness: Price &lt; 25 &lt; 50 &lt; 200 DMA</div></div></div><table id="tb-strength"></table></div>
-      <div class="card c12"><div class="hd"><div><h2>Market Breadth Analysis</h2><div class="sub" id="band-sub"></div></div><span class="hint">Click a band to see its stocks</span></div><div class="scroll" style="max-height:none"><table id="tb-bands"></table></div></div>
-    </div>
+  <section class="tab" id="tab-rs">
+    <div class="grid" id="rs-body"></div>
+  </section>
+
+  <section class="tab" id="tab-mf">
+    <div class="grid" id="mf-body"></div>
   </section>
 
   <section class="tab" id="tab-activity">
@@ -249,30 +274,27 @@ footer th{background:none;position:static}
         <div class="scroll" style="max-height:none"><table id="act-s"></table></div></div>
       <div class="card c12 hint" style="line-height:1.6">Source: NSE end-of-day price and volume file for every main-board stock (SME, bonds and call-auction series are excluded). Stocks in this dashboard's 750-stock list open their detail view when clicked. Volume describes activity, not direction or intent. Information only, not investment advice.</div>
     </div>
-  </section>
-  <section class="tab" id="tab-flows">
-    <div class="grid">
-      <div class="card c12"><div class="hd"><div><h2>FII / DII Stats <button class="info" data-info="flows" title="What is this chart?">ⓘ</button></h2><div class="sub">Net cash-market buying (+) / selling (–), ₹ crore, NSE provisional</div></div>
-        <div class="seg" id="flowSel"><button data-v="FII" class="on">FII Cash (Cr.)</button><button data-v="DII">DII Cash (Cr.)</button><button data-v="both">Both</button></div></div>
-        <div class="tiles" id="flow-tiles"></div><div id="ch-flow" class="chart" style="height:340px"></div></div>
-      <div class="card c12"><div class="hd"><div><h2>Index Valuation</h2><div class="sub" id="val-sub"></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="peIdx"></select>
-        <div class="seg" id="peMetric"><button data-v="pe" class="on">P/E</button><button data-v="fpe" title="Forward P/E from analyst consensus">Fwd P/E</button><button data-v="pb">P/B</button><button data-v="dy">Div Yield</button></div>
-        <div class="seg" id="peRange"><button data-v="1">1Y</button><button data-v="3">3Y</button><button data-v="5">5Y</button><button data-v="99" class="on">All</button></div></div></div>
-        <div class="tiles" id="val-tiles" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div><div id="ch-pe" class="chart"></div></div>
+  <div class="lz" id="lz-vprofile" data-lz="vprofile"><div class="sectl">Volume profile</div>
+    <div class="livebn" id="lb-vp" hidden></div>
+    <div class="grid" id="vp-body">
+      <div class="card c12"><div class="hd"><div><h2>Volume profile: price · volume · POC / VAH / VAL · VWAP <button class="info" data-info="vp" title="About POC, VAH and VAL">ⓘ</button></h2><div class="sub" id="op-ses-sub"></div></div>
+        <div style="display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center"><div class="seg" id="vp-sym"><button data-v="NIFTY" class="on">Nifty 50</button><button data-v="BANKNIFTY">Bank Nifty</button></div>
+        <span class="hint">Session</span><select id="op-ses"></select></div></div>
+        <div class="tiles" id="vp-tiles"></div>
+        <div style="overflow-x:auto"><div id="op-sesch" class="chart" style="height:620px;min-width:760px"></div></div>
+        <div class="hint" id="op-ses-note" style="line-height:1.6"></div></div>
     </div>
+  </div>
   </section>
-
   <section class="tab" id="tab-risk">
     <div class="grid" id="risk-body">
+      <div class="card c12" id="rkb-card"><div class="hd"><div><h2>Brent crude oil vs Nifty 50</h2><div class="sub" id="rkb-sub"></div></div><div class="seg" id="rkb-rng"><button data-v="5">5Y</button><button data-v="10">10Y</button><button data-v="0" class="on">Max</button></div></div><div class="tiles" id="rkb-tiles"></div><div id="rkb-ch" class="chart" style="height:560px"></div></div>
+      <div class="card c12" id="rku-card"><div class="hd"><div><h2 id="rku-h">US dollar index vs Nifty 50</h2><div class="sub" id="rku-sub"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="rku-sel"><button data-v="dxy" class="on">Dollar index</button><button data-v="usd">USD/INR</button></div><div class="seg" id="rku-rng"><button data-v="5">5Y</button><button data-v="10">10Y</button><button data-v="0" class="on">Max</button></div></div></div><div class="tiles" id="rku-tiles"></div><div id="rku-ch" class="chart" style="height:560px"></div></div>
       <div class="card c12"><div class="hd"><div><h2>Bond &amp; credit stress vs Nifty 50</h2><div class="sub" id="rk-sub"></div></div></div><div class="tiles" id="rk-tiles"></div></div>
       <div class="card c12"><h2>Side by side</h2><div class="sub">Nifty 50 level · MOVE (US bond-market volatility) · US high-yield option-adjusted spread, %. Faint line = daily, bold coloured = 60-EMA (the main trend), white dashed = 10-EMA. Hover is linked.</div><div id="rk-a" class="chart" style="height:620px"></div></div>
       <div class="card c12"><h2>On one scale</h2><div class="sub">Z-scores over the period: 0 = the period average, +1 = one standard deviation above it.</div><div id="rk-b" class="chart" style="height:360px"></div></div>
-      <div class="card c12"><div class="hd"><div><h2>Does Nifty react to bond / credit stress?</h2><div class="sub" id="rk-corr"></div></div>
-        <div class="seg" id="rk-win"><button data-w="30">30d</button><button data-w="63" class="on">63d</button><button data-w="126">126d</button></div></div>
-        <div class="sub">Rolling correlation of Nifty's daily % change with the daily change in MOVE and in the HY spread. Negative = Nifty tends to fall when stress rises.</div><div id="rk-c" class="chart" style="height:320px"></div></div>
       <div class="card c12"><h2>Biggest credit-stress episodes</h2><div class="sub">The five largest 5-day jumps in the HY spread, and what Nifty and MOVE did over the same days</div><div class="scroll" style="max-height:none"><table id="rk-tbl"></table></div></div>
-      <div class="card c12 hint" style="line-height:1.6">Sources: ICE BofA US High Yield Index Option-Adjusted Spread (BAMLH0A0HYM2) via FRED, and ICE BofA MOVE Index via Yahoo Finance — data © ICE Data Indices, shown here for information. Nifty 50 from NSE. US series are forward-filled on US holidays. FRED retains about 3 years of the spread history.</div>
+      <div class="card c12 hint" style="line-height:1.6">Sources: ICE BofA US High Yield Index Option-Adjusted Spread (BAMLH0A0HYM2) via FRED, and ICE BofA MOVE Index via Yahoo Finance — data © ICE Data Indices, shown here for information. Nifty 50 from NSE. The Brent, dollar and Nifty long-run charts use weekly closes from Yahoo Finance: Brent crude front-month futures (US$ a barrel), the ICE US Dollar Index (DXY), USD/INR (rupees per US dollar) and the Nifty 50 price index, which Yahoo holds from September 2007. US series are forward-filled on US holidays. FRED retains about 3 years of the spread history.</div>
     </div>
   </section>
 
@@ -317,32 +339,6 @@ footer th{background:none;position:static}
       <div class="card c12 hint" style="line-height:1.6">Source: NSE end-of-day F&amp;O bhavcopy and participant-wise open interest; India VIX from NSE. Open interest by strike and max pain describe where positions sit — they are not forecasts. Max pain = the expiry level at which option writers' total payout is smallest. Data is end-of-day, so there is one point per day (no 1D chart). Information only, not investment advice.</div>
     </div>
   </section>
-  <section class="tab" id="tab-vprofile">
-    <div class="livebn" id="lb-vp" hidden></div>
-    <div class="grid" id="vp-body">
-      <div class="card c12"><div class="hd"><div><h2>Volume profile: price · volume · POC / VAH / VAL · VWAP <button class="info" data-info="vp" title="About POC, VAH and VAL">ⓘ</button></h2><div class="sub" id="op-ses-sub"></div></div>
-        <div style="display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center"><div class="seg" id="vp-sym"><button data-v="NIFTY" class="on">Nifty 50</button><button data-v="BANKNIFTY">Bank Nifty</button></div>
-        <span class="hint">Session</span><select id="op-ses"></select></div></div>
-        <div class="tiles" id="vp-tiles"></div>
-        <div style="overflow-x:auto"><div id="op-sesch" class="chart" style="height:620px;min-width:760px"></div></div>
-        <div class="hint" id="op-ses-note" style="line-height:1.6"></div></div>
-    </div>
-  </section>
-  <section class="tab" id="tab-surface3d">
-    <div class="grid" id="s3-body">
-      <div class="card c12"><div class="hd"><div><h2>3D gamma surface: strike × expiry <span class="badge b-n">GEX is a model estimate</span> <button class="info" data-info="s3d" title="How to read this chart">ⓘ</button></h2><div class="sub" id="s3-sub"></div></div>
-        <div style="display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center"><div class="seg" id="s3-sym"><button data-v="NIFTY" class="on">Nifty 50</button><button data-v="BANKNIFTY">Bank Nifty</button></div>
-        <div class="seg" id="s3-metric"><button data-v="net" class="on">Net GEX</button><button data-v="total">Total gamma</button></div>
-        <span class="hint">Strike range</span><div class="seg" id="s3-range"><button data-v="3">±3%</button><button data-v="5">±5%</button><button data-v="10" class="on">±10%</button></div>
-        <div class="seg" id="s3-lv"><button data-v="1" class="on">Levels on</button><button data-v="0">Levels off</button></div>
-        <button class="btn" id="s3-reset">⟲ Reset view</button></div></div>
-        <div class="tiles" id="s3-tiles"></div>
-        <div style="overflow-x:auto"><div id="s3-plot" class="chart" style="height:640px;min-width:760px"></div></div>
-        <div class="hint" id="s3-note" style="line-height:1.6"></div></div>
-      <div class="card c12"><div class="hd"><div><h2>Levels by expiry</h2><div class="sub">Each expiry's own gamma flip and GEX walls (model estimates)</div></div></div>
-        <div class="scroll" style="max-height:none"><table id="s3-table"></table></div></div>
-    </div>
-  </section>
 </main>
 <footer><div id="status"></div><p>BharatPulse · built by Abhijit Kikale</p><p>Data: NSE (index closes, constituents, FII/DII), Yahoo Finance (stocks, global indices, FX). End-of-day data for information only — not investment advice.</p></footer>
 
@@ -360,7 +356,7 @@ const IDX = Object.fromEntries(D.indices.map(i=>[i.label,i]));
 const STK = Object.fromEntries(D.stocks.map(s=>[s.s,s]));
 const BENCH = D.indices.filter(i=>i.group==='benchmark');
 const SECT = D.indices.filter(i=>i.group==='sector');
-const S = {pp:{bench:'1M',glob:'1M',sec:'1M',ad:'1M',drawer:'1M'}, tab:'overview', ccy:'usd', sma:'a50', flow:'FII', peIdx:'Nifty 50', peMetric:'pe', peRange:'99', stack:[], sort:{k:'ret',dir:-1}};
+const S = {pp:{bench:'1D',glob:'1D',sec:'1M',ad:'1D',drawer:'1M'}, tab:'overview', ccy:'usd', sma:'a50', flow:'FII', peIdx:'Nifty 50', peMetric:'pe', peRange:'99', stack:[], sort:{k:'ret',dir:-1}};
 const $ = s=>document.querySelector(s);
 const PL = (k='drawer')=>S.pp[k];
 const from = k=>l=>{S.pp.drawer=S.pp[k];openIndex(l,true)};
@@ -407,7 +403,8 @@ function renderPsegs(){
   $('#periods').innerHTML=PERIODS.map(p=>`<button data-p="${p}" class="${same&&p===vals[0]?'on':''}">${p}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('.pseg button');if(!b)return;S.pp[b.parentElement.dataset.k]=b.dataset.p;renderTab();if(isOpen())renderDrawer()});
 $('#periods').onclick = e=>{const p=e.target.dataset.p;if(!p)return;Object.keys(S.pp).forEach(k=>S.pp[k]=p);renderTab();if(isOpen())renderDrawer()};
-$('#nav').onclick = e=>{const t=e.target.dataset.tab;if(!t)return;S.tab=t;[...$('#nav').children].forEach(b=>b.classList.toggle('on',b===e.target));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));renderTab()};
+function goTab(t){const navT=(t==='momentum'||t==='rs')?'scanners':t;S.tab=t;[...$('#nav').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===navT));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));renderTab()}
+$('#nav').onclick = e=>{const t=e.target.dataset.tab;if(t)goTab(t)};
 function segBind(sel,key,after){$(sel).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;S[key]=v;[...$(sel).children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));after()}}
 segBind('#ccy','ccy',()=>renderOverview());segBind('#smaSel','sma',()=>renderSectors());segBind('#flowSel','flow',()=>renderFlows());
 segBind('#peMetric','peMetric',()=>renderVal());segBind('#peRange','peRange',()=>renderVal());
@@ -665,9 +662,55 @@ function renderStock(v,body){
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)**2)))};
 const corr=(x,y)=>{const mx=mean(x),my=mean(y);let n=0,dx=0,dy=0;for(let i=0;i<x.length;i++){n+=(x[i]-mx)*(y[i]-my);dx+=(x[i]-mx)**2;dy+=(y[i]-my)**2}return n/Math.sqrt(dx*dy)};
 const pctRank=(a,v)=>100*a.filter(x=>x<=v).length/a.length;
+/* Brent crude / US dollar against Nifty over the long run (weekly closes, D.macro): both lines on their own scales, and under them the 52-week rolling
+   correlation of weekly % changes. Brent also draws a shaded "watch zone" above US$90. */
+const RV={rng:{rkb:0,rku:0},usd:'dxy'},BRENT_WATCH=90;
+function riskVs(p,key,name,col,unit,band){
+  const M=D.macro,card=$('#'+p+'-card');
+  if(!M||!M[key]||M.d.length<100){card.style.display='none';return}
+  card.style.display='';
+  const years=RV.rng[p],cut=new Date(M.d.at(-1));if(years)cut.setFullYear(cut.getFullYear()-years);const cs=years?cut.toISOString().slice(0,10):'0000';
+  const idx=M.d.map((_,i)=>i).filter(i=>M.d[i]>=cs&&M[key][i]!=null);
+  if(idx.length<60){card.style.display='none';return}
+  const d=idx.map(i=>M.d[i]),n=idx.map(i=>M.nifty[i]),y=idx.map(i=>M[key][i]);
+  const yrsOf=(a,b)=>Math.round((new Date(b)-new Date(a))/(365.25*864e5));
+  const first=M[key].findIndex(v=>v!=null);
+  $('#'+p+'-rng button[data-v="0"]').textContent=`Max (${yrsOf(M.d[Math.max(first,0)],M.d.at(-1))}Y)`;
+  [...$('#'+p+'-rng').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===years));
+  const pct=(a,k)=>a.length>k?100*(a.at(-1)/a.at(-1-k)-1):null,W=52;
+  const rn=n.slice(1).map((v,i)=>v/n[i]-1),ry=y.slice(1).map((v,i)=>v/y[i]-1);
+  const roll=rn.map((_,i)=>i+1<W?null:corr(rn.slice(i+1-W,i+1),ry.slice(i+1-W,i+1)));
+  const cNow=roll.at(-1),cAll=corr(rn,ry);
+  const tile=(k,v,sub,cl='')=>`<div class="tile"><div class="k">${k}</div><div class="v ${cl}">${v}</div><div class="k">${sub}</div></div>`;
+  const nm=unit?`${num(y.at(-1),2)} ${unit}`:num(y.at(-1),2);
+  $('#'+p+'-sub').innerHTML=`${d[0]} to ${d.at(-1)} · ${yrsOf(d[0],d.at(-1))} years of weekly closes · ${name} as of ${M[key+'_asof']||d.at(-1)} · Nifty 50 (price index) on the left scale, ${name} on the right`;
+  let t=tile(name,nm,`1Y ${fmt(pct(y,52),1)} · 5Y ${fmt(pct(y,260),1)}`,cls(pct(y,52)))+tile('Nifty 50',num(n.at(-1),0),`1Y ${fmt(pct(n,52),1)} · 5Y ${fmt(pct(n,260),1)}`,cls(pct(n,52)));
+  if(band!=null){const above=100*y.filter(v=>v>band).length/y.length,last=y.at(-1);
+    t+=tile(`Watch zone: above US$${band}`,last>band?'In the zone':`${(band-last).toFixed(1)} below`,`${above.toFixed(0)}% of the weeks in this range closed above it`,last>band?'dn':'')}
+  t+=tile('Correlation, last 52 weeks',cNow==null?'–':cNow.toFixed(2),`Nifty weekly % change vs ${name} weekly % change`,cNow==null?'':cNow<0?'dn':'up')+tile('Correlation, whole range',cAll.toFixed(2),`negative = Nifty tends to fall when ${name} rises`);
+  $('#'+p+'-tiles').innerHTML=t;
+  const line=(x,yy,nm2,col2,ax,extra={})=>Object.assign({type:'scatter',mode:'lines',x,y:yy,name:nm2,yaxis:ax,line:{color:col2,width:1.8},hovertemplate:nm2+': %{y:,.2f}<extra></extra>'},extra);
+  const stp=band!=null?20:10,ymin=Math.min(...y),ymax=Math.max(...y,band||0)*1.05,y2={domain:[.36,1],overlaying:'y',side:'right',ticksuffix:'',gridcolor:'rgba(0,0,0,0)',title:{text:name+(unit?' ('+unit+')':'')},fixedrange:true,range:[Math.floor(Math.max(0,ymin*.9)/stp)*stp,Math.ceil(ymax/stp)*stp],tickmode:'linear',tick0:0,dtick:stp,nticks:undefined};
+  const shapes=band!=null?[{type:'rect',xref:'paper',yref:'y2',x0:0,x1:1,y0:band,y1:ymax,fillcolor:'rgba(239,91,91,.14)',line:{width:0},layer:'below'},{type:'line',xref:'paper',yref:'y2',x0:0,x1:1,y0:band,y1:band,line:{color:'#ef5b5b',width:1,dash:'dot'}}]:[];
+  const ann=band!=null?[{xref:'paper',yref:'y2',x:.01,y:band,xanchor:'left',yanchor:'bottom',showarrow:false,text:`Watch zone: ${name} above US$${band}`,font:{color:'#ef5b5b',size:11}}]:[];
+  Plotly.react($('#'+p+'-ch'),[line(d,n,'Nifty 50','#4cc9f0','y'),line(d,y,name,col,'y2'),line(d.slice(1),roll,'52-week correlation','#e6edf3','y3',{line:{color:'#e6edf3',width:1.4}})],
+    layout({showlegend:true,legend:{orientation:'h',y:1.08},hovermode:'x unified',margin:{b:36,l:60,r:60,t:30},xaxis:{tickangle:0,type:'date',anchor:'y3'},shapes,annotations:ann,
+      yaxis:{domain:[.36,1],ticksuffix:'',title:{text:'Nifty 50'}},yaxis2:y2,
+      yaxis3:{domain:[0,.28],ticksuffix:'',range:[-1,1],gridcolor:'#263040',zeroline:true,title:{text:'correlation'}}}),CFG);
+}
+function riskVsAll(){
+  const dx=RV.usd==='dxy';
+  $('#rku-h').textContent=(dx?'US dollar index (DXY)':'US dollar (USD/INR)')+' vs Nifty 50';
+  [...$('#rku-sel').children].forEach(b=>b.classList.toggle('on',b.dataset.v===RV.usd));
+  riskVs('rkb','brent','Brent crude','#f5a623','US$',BRENT_WATCH);
+  riskVs('rku',RV.usd,dx?'US dollar index':'USD/INR','#7c6cf0',dx?'':'₹',null);
+}
+['rkb','rku'].forEach(p=>{$('#'+p+'-rng').onclick=e=>{const v=e.target.dataset.v;if(v==null)return;RV.rng[p]=+v;riskVsAll()}});
+$('#rku-sel').onclick=e=>{const v=e.target.dataset.v;if(v==null)return;RV.usd=v;riskVsAll()};
 function renderRisk(){
   const c=D.credit;
   if(!c||c.d.length<60){$('#risk-body').innerHTML='<div class="card c12">MOVE / HY spread data is unavailable in this build.</div>';return}
+  riskVsAll();
   const {d:dates,nifty:nf,move:mo,hy}=c, last=a=>a.at(-1), chg=(a,n)=>a.at(-1)-a.at(-1-n);
   const dd=100*(last(nf)/Math.max(...nf)-1);
   const stale=(new Date()-new Date(c.hy_asof))/864e5>6;
@@ -691,13 +734,6 @@ function renderRisk(){
   const z=a=>{const m=mean(a),s=sdev(a);return a.map(v=>(v-m)/s)};
   Plotly.react($('#rk-b'),[line(dates,z(nf),'Nifty 50','#4cc9f0'),line(dates,z(mo),'MOVE','#f5a623',{line:{color:'#f5a623',width:1.3}}),line(dates,z(hy),'HY spread','#ef5b5b',{line:{color:'#ef5b5b',width:1.3}})],
     layout({showlegend:true,legend:{orientation:'h',y:1.1},hovermode:'x unified',xaxis:{tickangle:0,type:'date'},yaxis:{ticksuffix:'',title:{text:'z-score'}},margin:{b:36,t:10}}),CFG);
-  const ret=nf.slice(1).map((v,i)=>v/nf[i]-1),dM=mo.slice(1).map((v,i)=>v-mo[i]),dH=hy.slice(1).map((v,i)=>v-hy[i]);
-  const roll=(x,y,w)=>x.map((_,i)=>i+1<w?null:corr(x.slice(i+1-w,i+1),y.slice(i+1-w,i+1)));
-  const drawC=w=>Plotly.react($('#rk-c'),[line(dates.slice(1),roll(ret,dM,w),'Nifty vs ΔMOVE','#f5a623'),line(dates.slice(1),roll(ret,dH,w),'Nifty vs ΔHY spread','#ef5b5b')],
-    layout({showlegend:true,legend:{orientation:'h',y:1.12},hovermode:'x unified',xaxis:{tickangle:0,type:'date'},yaxis:{ticksuffix:'',range:[-1,1],title:{text:'correlation'}},margin:{b:36,t:10}}),CFG);
-  drawC(+($('#rk-win .on')?.dataset.w||63));
-  $('#rk-win').onclick=e=>{const w=e.target.dataset.w;if(!w)return;[...$('#rk-win').children].forEach(b=>b.classList.toggle('on',b===e.target));drawC(+w)};
-  $('#rk-corr').textContent=`Full period: Nifty daily % vs ΔMOVE = ${corr(ret,dM).toFixed(2)}, vs ΔHY spread = ${corr(ret,dH).toFixed(2)}`;
   const jumps=hy.map((v,i)=>i<5?null:[i,v-hy[i-5]]).filter(Boolean).sort((a,b)=>b[1]-a[1]);const picked=[];
   for(const j of jumps){if(picked.every(p=>Math.abs(p[0]-j[0])>15))picked.push(j);if(picked.length===5)break}
   picked.sort((a,b)=>a[0]-b[0]);const pc=(a,i)=>100*(a[i]/a[i-5]-1);
@@ -708,6 +744,16 @@ function renderRisk(){
 
 /* ---------- info pop-outs (the small "i" buttons) ---------- */
 const INFO={
+mfcons:{t:'Consistency (35% of the score)',h:`<p>Does the fund deliver steadily, not just in one lucky stretch? Three numbers, each turned into a 0-100 percentile against the funds in the same group (100 = best of the group):</p><ul><li><b>Average 3-year rolling return.</b> Take every 3-year window that ended in the last 5 years, work out its yearly return, and average them.</li><li><b>Average 5-year rolling return.</b> The same with 5-year windows.</li><li><b>Share of 3-year windows that beat the category average.</b> Higher means it beat its peers more often.</li></ul><p>The part is the average of the numbers that exist. A fund needs about 4 years of history for the first and third number and about 6 years for the second. <b>If it has none of them, this part counts as 50 (the middle of the group)</b> and the fund is marked "partial", so a missing track record never helps its score.</p>`},
+mfdown:{t:'Downside protection (25% of the score)',h:`<p>How does the fund behave when markets fall? Three numbers, each a 0-100 percentile within the group:</p><ul><li><b>Maximum drawdown</b> over the last 5 years: the biggest fall from a peak. A smaller fall scores better.</li><li><b>Down-market capture</b> over the last 3 years: in the months when the category average fell, the fund's average monthly return divided by the category's. 70% means it lost 70 paise for every Rs 1 the category lost. Lower is better.</li><li><b>Worst 12 months</b> in the last 5 years. A milder worst year scores better.</li></ul><p>A part that cannot be worked out counts as 50.</p>`},
+mfrisk:{t:'Risk-adjusted return (25% of the score)',h:`<p>How much return did the fund earn for the bumpiness it put you through? Two ratios over the last 3 years of monthly returns, each a 0-100 percentile within the group:</p><ul><li><b>Sharpe ratio</b>: return above a risk-free rate (6.5% a year) divided by the total ups and downs.</li><li><b>Sortino ratio</b>: the same, but only the downs count as risk.</li></ul><p>Higher is better. A part that cannot be worked out counts as 50.</p>`},
+mfrec:{t:'Recency (15% of the score)',h:`<p>Is the fund doing well lately? The <b>1-year</b> and <b>2-year</b> returns (the 2-year one as a yearly rate), each a 0-100 percentile within the group. It carries the smallest weight so that one good year cannot outweigh a long record. A part that cannot be worked out counts as 50.</p>`},
+mfp_compounders:{t:'Scanner: Consistent compounders',h:`<p>Funds that grew steadily for a long time. A fund passes when its <b>Consistency score is 75 or more</b> and it <b>beat its category average in at least 70% of 3-year windows</b>. It searches every group that is shown (see "Groups shown"), and funds must be ranked, so a group needs at least 8 funds old enough.</p>`},
+mfp_lowdown:{t:'Scanner: Low downside',h:`<p>Funds that held up better than most when markets fell. A fund passes when its <b>Downside protection score is 75 or more</b>: a small maximum drawdown, a small share of falling-market losses taken, and a mild worst year, all against its own group.</p>`},
+mfp_rising:{t:'Scanner: Rising rank',h:`<p>Funds that are climbing. A fund passes when its <b>rank percentile within its group went up by 15 points or more over the last 3 months</b>. Funds that were not ranked 3 months ago are left out because there is nothing to compare with. Rank changes cover today's surviving funds only.</p>`},
+mfp_strongweak:{t:'Scanner: Strong long-term, weak last year',h:`<p>Good long record, poor recent stretch: worth a look, not a signal. A fund passes when its <b>Consistency score is 70 or more</b> but its <b>Recency score is 35 or less</b>. A weak last year can be a pause or the start of a decline; this list does not say which.</p>`},
+rshow:{t:'RS scanner: how it works',h:`<p><b>SRS</b> (standard relative strength) = the stock's return over the last 123 trading days minus Nifty 50's return over the same days, in percentage points. Above 0 means it is beating the index.</p><p><b>ARS</b> (adaptive) = the same comparison counted from an anchor date instead of a fixed window. Our anchor is the turning point of the last Nifty 50 swing of 10% or more (the date is shown at the top of the page).</p><p><b>Going above 0 today</b> = it was 0 or below at the previous close and is above 0 at the latest close.</p><p>The six filters are the six scans described in StockEdge's public article. Their exact anchor rule is not published, so ours is our own. A scan result is a list to look at, not a recommendation.</p>`},
+mfhow:{t:'Mutual Funds: how the score works',h:`<p><b>Who is compared.</b> Equity funds, Direct plan, Growth option, only against funds in the same group (for example Flexi Cap against Flexi Cap).</p><p><b>Four parts, each a 0-100 percentile among the group</b> (100 = best). <b>Consistency</b> (35): average 3-year and 5-year rolling return, and how often the fund beat its category average over 3-year windows. <b>Downside</b> (25): maximum drawdown, share of falling-market months captured, worst 12 months. <b>Risk-adjusted</b> (25): Sortino and Sharpe over 3 years. <b>Recency</b> (15): 1-year and 2-year return.</p><p><b>Quartile</b> Q1 = top quarter of the group. <b>Form</b>: In-form = Q1 and rank not falling; On-track = Q1 or Q2 and not falling much; Off-track = Q3, or Q4 not falling, or a big fall; Out-of-form = Q4 and falling. Falling means the rank percentile dropped 5 points or more over 3 months.</p><p>A part that cannot be worked out (for example Consistency for a fund under about 4 years old) counts as 50, the middle of the group. Change the weights under "Adjust the rating"; the table re-ranks at once. A score is not a recommendation.</p>`},
  momstk:{t:'Momentum Stocks: how the score works',h:`<p><b>Two scores, both from 0 (best) to 100 (worst).</b></p>
   <p><b>Method.</b> By default each period is its own slice of time (1M = the month before the latest week, 3M = the two months before the latest month, and so on), so a one-day jump counts only in the newest slice instead of in every column. The latest week is skipped by default. You can switch to the plain cumulative returns, include the latest week, and give each period its own weight (default 1). The same choice drives the composite rank on the Sectors tab.</p>
   <p><b>Sector score.</b> The sector's composite rank from the Sectors tab (its ranks from 1W up to the horizon, added up; lowest sum = rank 1), turned into a 0-100 position among all sectors.</p>
@@ -721,7 +767,7 @@ const INFO={
   <p><b>Tail and animation.</b> The line behind each dot is its path over the last weeks (tail length is a slider). Press Play to replay the weeks between From and To, or drag Week. Untick a name in the table to hide it.</p>
   <p><b>Ranking table.</b> Sorted by (RS-Ratio − 100) + (RS-Momentum − 100) for the chosen week; a high number means far into the Leading corner.</p>
   <p class="hint">Weekly closes, split- and dividend-adjusted for stocks. A description of relative strength, not a signal to trade. Not investment advice.</p>`},
- champ:{t:'Champion setups: what the patterns mean',h:`<p><b>Where it comes from.</b> The checks and the score are those of your Champion screener (Afzal Lokhandwala's pattern list), applied each evening to the dashboard's stocks on 5 years of daily prices, highs, lows and volume.</p>
+ champ:{t:'Chart pattern setups: what the patterns mean',h:`<p><b>Where it comes from.</b> The checks and the score are those of the owner's own chart-pattern screener, applied each evening to the dashboard's stocks on 5 years of daily prices, highs, lows and volume.</p>
   <p><b>To be listed.</b> The stock must be in Stage 2 (price above the 20, 50 and 200-day averages, in that order, all rising) and be up at least 30% from its low of the last 180 days, and then score 4 or more out of 10. Tier 1 = 8+, Tier 2 = 6-7, Tier 3 = 4-5.</p>
   <p><b>Patterns.</b> <b>Multi-year breakout</b>: after 2+ years below an old high, the price crossed the halfway level of the old cup (cup bottom + 50% of the depth) within the last 6 months. <b>Multi-year retest</b>: it crossed 1 to 3 months ago, went at least 3% higher and is now back within 5% of that level. <b>Breaking out</b>: at or through its 52-week / 6-month resistance. <b>Cup / Cup &amp; handle</b>, <b>Inverse head &amp; shoulders</b> and <b>Stair-step</b> (higher highs and higher lows) are the shorter-term shapes.</p>
   <p><b>Columns.</b> Away = distance below resistance. Breakout level = the halfway level for multi-year patterns. Momentum rank = the stock's rank in the stand-alone momentum method with the weights currently set.</p>
@@ -770,10 +816,6 @@ const INFO={
   <p><b>What you can get from it.</b> Who is supplying or absorbing money in the market. Sustained FII selling absorbed by DII buying means domestic money is cushioning the market. Both selling together is a stronger warning.</p>
   <p class="hint">Flows are one input among many and do not predict the next day's move on their own. Provisional figures can be revised.</p>`},
  seccomp:{t:'Composite sector rank',h:`<p><b>What it does.</b> A single rank that blends several time periods, so a sector that is consistently strong ranks above one that only had a good week.</p><ol><li>For each sector, take its separate rank (1 = best return) in every period from <b>1W</b> up to the horizon you choose. For 6M that is 1W, 1M, 3M and 6M. <b>1D is ignored.</b></li><li>Add those ranks together.</li><li>The <b>lowest sum gets composite rank 1</b>, the next lowest rank 2, and so on.</li></ol><p><b>Ties.</b> If two sectors have the same sum, the one with the better <b>short-term</b> rank wins (1W first, then 1M, and so on).</p><p><b>n/a.</b> A sector whose history is too short for one of the periods cannot be scored and is ranked last.</p><p><b>Example.</b> A sector ranked 2, 4, 3 and 1 in 1W, 1M, 3M and 6M has a sum of 10. Hover over the sum to see the individual ranks.</p><p class="hint">3Y and 5Y returns are annualised. A rank is relative to the other sectors, not a forecast. Not investment advice.</p>`},
- s3d:{t:'3D gamma surface',h:`<p>One surface for the whole options term structure. <b>Left–right</b> is the strike, <b>front–back</b> the expiry (nearest in front), and <b>height</b> the gamma exposure at that strike and expiry.</p>
-  <ul><li><b>Net GEX</b> – signed. Green peaks are call-heavy strikes (positive gamma, dealers tend to dampen moves there); red valleys are put-heavy strikes (negative gamma, moves tend to be amplified).</li><li><b>Total gamma</b> – unsigned. Shows where gamma is most concentrated regardless of direction: where dealers have the most hedging to do.</li></ul>
-  <p><b>Levels</b> are drawn on the floor of the chart for each expiry: the white line is spot, the amber line that expiry's gamma flip (where its net GEX changes sign), orange the strike with the biggest call GEX above spot and blue the biggest put GEX below spot. Drag to rotate, scroll to zoom, double-click to reset.</p>
-  <p class="hint">GEX is a model estimate from end-of-day prices and open interest (standard assumption: dealers long calls, short puts). Up to 8 expiries are shown; missing cells mean no open interest at that strike. Not investment advice.</p>`},
  vp:{t:'POC, VAH and VAL (value area)',h:`<p>A profile shows <i>where</i> the market spent its activity, not when. It spreads that activity across price levels.</p>
   <ul><li><b>POC (point of control)</b> – the price level with the most activity. Often seen as the "fairest" price, and a level price tends to gravitate back to.</li><li><b>Value area</b> – the band around the POC holding about 70% of the activity. <b>VAH</b> is its top and <b>VAL</b> its bottom.</li></ul>
   <p><b>How to read it.</b> Price above VAH means the market is accepting higher prices, below VAL lower prices, and inside the value area a balanced, rotating market. The shaded violet band on the chart is the value area.</p>
@@ -850,7 +892,7 @@ function liveBanner(sel,L){const el=$(sel);if(!el)return;
 async function pollLive(){
   try{const r=await fetch(LIVE_URL,{cache:'no-store'});if(!r.ok)return;
     const c=cleanLive(await r.json()),was=LIVE&&LIVE.asof.getTime();
-    LIVE=c;if((c&&c.asof.getTime())!==was&&(S.tab==='options'||S.tab==='vprofile'))renderTab()}catch(e){}}
+    LIVE=c;if((c&&c.asof.getTime())!==was&&(S.tab==='options'||S.tab==='activity'))renderTab()}catch(e){}}
 
 /* ---------- options tab ---------- */
 const SYMNAME={NIFTY:'Nifty 50',BANKNIFTY:'Bank Nifty'};
@@ -883,7 +925,7 @@ function renderNodesCard(){
   $('#op-nodes-grid').innerHTML=h;
   $('#op-nodes-note').innerHTML='Each cell is the net gamma exposure of one strike in one expiry (calls positive, puts negative, the same model as the panels above), shown as a share of that expiry\'s biggest strike. <b>Yellow</b> = positive, <b>purple</b> = negative; <b>★ solid ring</b> = the King (biggest node); bright = 60% or more; faint = under 25%. Gatekeeper = the biggest node between price and the King; floor / ceiling = the nearest significant nodes below / above. These are end-of-day estimates: open interest and prices move during the session, so the live stream page recomputes them every minute. Not investment advice.';
 }
-const OS={sym:'NIFTY',exp:0,metric:'oi',who:'FII',gex:'nearest',range:5,pcrR:'All',vixR:'1Y',vpw:1,ses:-1,s3:{sym:'NIFTY',metric:'net',range:10,lv:1}};
+const OS={sym:'NIFTY',exp:0,metric:'oi',who:'FII',gex:'nearest',range:5,pcrR:'All',vixR:'1Y',vpw:1,ses:-1};
 const sma5=a=>a.map((_,i)=>{if(i<4)return null;const w=a.slice(i-4,i+1);return w.some(x=>x==null)?null:w.reduce((x,y)=>x+y,0)/5});
 const RNG={'1W':5,'1M':21,'3M':63,'6M':126,'1Y':252,'3Y':756,'All':1e9};
 const lastN=(a,k)=>a.slice(Math.max(a.length-(RNG[k]||1e9),0));
@@ -925,43 +967,6 @@ function renderVProfile(){
   $('#op-ses-note').innerHTML=`POC <b>${num(pr.poc,0)}</b> · VAH <b>${num(pr.vah,0)}</b> · VAL <b>${num(pr.val,0)}</b> (${pr.share}% of the session's volume sits inside the value area; rows are ${pr.bin} points). The shaded histogram on the right is volume at each price. VWAP is the volume-weighted average price from the open to each candle, using each candle's typical price (high + low + close) ÷ 3. Volume comes from Yahoo 5-minute candles of the index stocks, which can differ slightly from TradingView's 1-minute data.`;
 }
 
-function renderSurface3D(){
-  const O=D.options,Q=OS.s3;
-  if(!O){$('#s3-body').innerHTML='<div class="card c12">Options data is unavailable in this build, so there is no surface.</div>';return}
-  if(!O.symbols[Q.sym])Q.sym=Object.keys(O.symbols)[0];
-  document.querySelectorAll('#s3-sym button').forEach(b=>{b.style.display=O.symbols[b.dataset.v]?'':'none';b.classList.toggle('on',b.dataset.v===Q.sym)});
-  [['#s3-metric',Q.metric],['#s3-range',String(Q.range)],['#s3-lv',String(Q.lv)]].forEach(([s,v])=>document.querySelectorAll(s+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));
-  const blk=O.symbols[Q.sym],sf=blk.gex&&blk.gex.surface,spot=blk.chain.spot,name=SYMNAME[Q.sym],el=$('#s3-plot');
-  if(!sf||!sf.expiries.length){$('#s3-sub').textContent='The surface could not be computed from the latest data (too few priced options).';$('#s3-tiles').innerHTML='';$('#s3-table').innerHTML='';$('#s3-note').textContent='';Plotly.purge(el);return}
-  const ci=sf.k.map((k,i)=>i).filter(i=>Math.abs(sf.k[i]/spot-1)<=Q.range/100),K=ci.map(i=>sf.k[i]);
-  const Z=(Q.metric==='net'?sf.net:sf.total).map(r=>ci.map(i=>r[i]));
-  const Y=sf.expiries.map((_,i)=>i),YL=sf.expiries.map(e=>{const d=new Date(e.e+'T00:00:00');return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' ('+e.dte+'d)'});
-  const flat=Z.flat().filter(v=>v!=null),signed=Q.metric==='net';
-  const abs=flat.map(Math.abs).sort((a,b)=>a-b),cap=abs.length?Math.max(abs[Math.floor(abs.length*.97)],1e-9):1,nClip=abs.filter(v=>v>cap).length;     // a few huge cells would flatten everything else
-  const ZP=Z.map(r=>r.map(v=>v==null?null:Math.max(-cap,Math.min(cap,v)))),zmin=signed?-cap:0,zmax=cap;
-  $('#s3-sub').innerHTML=`${name} · closing data ${blk.chain.asof} · ${sf.expiries.length} expiries · ${K.length} strikes within ±${Q.range}% of spot ${num(spot,0)} · ${signed?'net GEX, ₹ cr per 1% move':'total gamma, ₹ cr per 1% move'} · drag to rotate`;
-  const tr=[{type:'surface',x:K,y:Y,z:ZP,connectgaps:true,cmin:zmin,cmax:zmax,colorscale:signed?'RdYlGn':'Viridis',...(signed?{cmid:0}:{}),showscale:true,colorbar:{title:{text:'₹ cr'},tickfont:{color:'#c9d1d9'},len:.7},
-    text:Z.map(r=>r.map(v=>v==null?'':v.toLocaleString('en-IN',{maximumFractionDigits:1}))),hovertemplate:'Strike <b>%{x:,}</b><br>Expiry %{y}<br>'+(signed?'Net GEX':'Total gamma')+' <b>%{text}</b> cr<extra></extra>',lighting:{ambient:.8,diffuse:.6},contours:{z:{show:true,usecolormap:true,project:{z:false}}}}];
-  if(Q.lv){
-    const fl=zmin,line=(xs,ys,name,c,w,dash)=>({type:'scatter3d',mode:'lines+markers',x:xs,y:ys,z:ys.map(()=>fl),name,line:{color:c,width:w,dash},marker:{size:3,color:c},hovertemplate:name+' %{x:,.0f}<extra></extra>',showlegend:true});
-    const pick=(f)=>{const xs=[],ys=[];sf.expiries.forEach((e,i)=>{if(e[f]!=null&&Math.abs(e[f]/spot-1)<=Q.range/100){xs.push(e[f]);ys.push(i)}});return[xs,ys]};
-    tr.push(line([spot,spot],[0,Y.length-1],'Spot','#e6edf3',5,'solid'));
-    [['flip','Gamma flip','#f5a623'],['call_wall','Call wall','#ff9f6b'],['put_wall','Put wall','#66c2ff']].forEach(([f,n,c])=>{const [xs,ys]=pick(f);if(xs.length)tr.push(line(xs,ys,n,c,5,'solid'))});
-  }
-  const cam={eye:{x:1.5,y:-1.7,z:.9}};
-  const ax=(title)=>({title:{text:title},color:'#c9d1d9',gridcolor:'#263040',backgroundcolor:'#0b0f16',showbackground:true,zerolinecolor:'#586174'});
-  Plotly.react(el,tr,{paper_bgcolor:'rgba(0,0,0,0)',font:{color:'#c9d1d9'},margin:{l:0,r:0,t:10,b:0},datarevision:Math.random(),showlegend:Q.lv===1,legend:{orientation:'h',y:.02,x:.02,font:{size:11}},
-    scene:{xaxis:{...ax('strike'),tickformat:',d'},yaxis:{...ax('expiry'),tickvals:Y,ticktext:YL,autorange:'reversed'},zaxis:{...ax(signed?'net GEX (₹ cr per 1%)':'total gamma (₹ cr per 1%)'),range:[zmin,zmax*1.05]},
-      camera:cam,aspectmode:'manual',aspectratio:{x:1.6,y:1.1,z:1}}},{displaylogo:false,responsive:true,modeBarButtonsToRemove:['resetCameraLastSave3d']});
-  el._cam=cam;
-  const s0=sf.expiries[0],tile=(k,v,s)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="k">${s}</div></div>`;
-  const tot=sf.expiries.reduce((a,e)=>a+e.net_cr,0);
-  $('#s3-tiles').innerHTML=tile('Spot (close)',num(spot,0),name)+tile('Nearest expiry flip',s0.flip!=null?num(s0.flip,0):'none within ±10%',s0.e+' · '+s0.dte+' days')+
-    tile('Net GEX, all shown expiries',num(tot,0)+' cr',tot>=0?'positive gamma overall: moves tend to be dampened':'negative gamma overall: moves tend to be amplified')+
-    tile('Biggest net GEX expiry',sf.expiries.reduce((a,e)=>Math.abs(e.net_cr)>Math.abs(a.net_cr)?e:a).e,'largest absolute net GEX across the term structure');
-  $('#s3-table').innerHTML='<thead><tr><th>Expiry</th><th>Days</th><th>Net GEX (₹ cr)</th><th>Gamma flip</th><th>vs spot</th><th>Call wall</th><th>Put wall</th></tr></thead><tbody>'+sf.expiries.map(e=>`<tr><td><b>${e.e}</b></td><td>${e.dte}</td><td class="${e.net_cr>=0?'up':'dn'}">${num(e.net_cr,0)}</td><td>${e.flip!=null?num(e.flip,0):'–'}</td><td>${e.flip!=null?sgn((e.flip/spot-1)*100,1)+'%':'–'}</td><td>${e.call_wall!=null?num(e.call_wall,0):'–'}</td><td>${e.put_wall!=null?num(e.put_wall,0):'–'}</td></tr>`).join('')+'</tbody>';
-  $('#s3-note').innerHTML='Height = gamma exposure at each strike and expiry (model estimate from closing prices and open interest; calls positive, puts negative). Floor lines mark spot and each expiry\'s own flip and walls. Near expiries carry the most gamma per strike; long-dated ones are flatter.'+(nClip?` <b>Height is capped at ±${num(cap,0)} cr so the largest ${nClip} cell${nClip>1?'s':''} do not flatten the rest; hover shows the true value.</b>`:'');
-}
 
 function renderOptions(){
   const O=D.options;
@@ -1148,9 +1153,6 @@ $('#op-tv-copy').onclick=async()=>{
   msg.textContent=ok?'Copied ✓':'Press Ctrl+C to copy the selected text';msg.className='hint '+(ok?'up':'warn');if(!ok){ta.focus();ta.select()}
   setTimeout(()=>{msg.textContent=''},3500)};
 $('#op-tv-text').onfocus=e=>e.target.select();
-const s3bind=(sel,key,num_)=>{$(sel).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;OS.s3[key]=num_?+v:v;renderSurface3D()}};
-s3bind('#s3-sym','sym');s3bind('#s3-metric','metric');s3bind('#s3-range','range',true);s3bind('#s3-lv','lv',true);
-$('#s3-reset').onclick=()=>{const el=$('#s3-plot');if(el&&el._cam)Plotly.relayout(el,{'scene.camera':el._cam})};
 $('#vp-sym').onclick=e=>{const v=e.target.dataset.v;if(v==null)return;OS.sym=v;OS.ses=-1;renderVProfile()};
 segBind('#op-metric','opm',()=>{OS.metric=S.opm;renderOptions()});
 segBind('#op-gexs','opg',()=>{OS.gex=S.opg;renderOptions()});
@@ -1476,7 +1478,7 @@ function renderSA(){
   const CR=D.champion?D.champion.rows:{},CL=D.champion?D.champion.labels:{};
   const saPat=k=>CR[k]?CR[k].p.map(p=>chTag(p,CL)).join(' '):'';
   const pats=D.champion?[...new Set(res.flatMap(r=>CR[r.k]?CR[r.k].p:[]))]:[];if(SA.pat&&SA.pat!=='*'&&!pats.includes(SA.pat))SA.pat='';
-  $('#sa-pat').style.display=D.champion?'':'none';$('#sa-pat').innerHTML='<option value="">Any pattern or none</option><option value="*"'+(SA.pat==='*'?' selected':'')+'>Has a Champion pattern</option>'+pats.map(p=>`<option value="${p}"${SA.pat===p?' selected':''}>${esc(CL[p]||p)}</option>`).join('');
+  $('#sa-pat').style.display=D.champion?'':'none';$('#sa-pat').innerHTML='<option value="">Any pattern or none</option><option value="*"'+(SA.pat==='*'?' selected':'')+'>Has a chart pattern</option>'+pats.map(p=>`<option value="${p}"${SA.pat===p?' selected':''}>${esc(CL[p]||p)}</option>`).join('');
   let shown=SA.sec?res.filter(r=>secOf(r)===SA.sec):res;const n=res.length;
   if(SA.pat==='*')shown=shown.filter(r=>CR[r.k]&&CR[r.k].p.length);else if(SA.pat)shown=shown.filter(r=>CR[r.k]&&CR[r.k].p.includes(SA.pat));
   const R=(r,p)=>{const v=r.a[5+P.indexOf(p)];return v==null?null:v*100};
@@ -1587,6 +1589,7 @@ const RK_PRESETS=[
 ];
 /*RK-END*/
 const RK={view:'home',cfg:{},sec:'',q:'',formFor:''};
+const RK_ORDER=['blend','sharpe','lowvol','lowbeta','be','etf'];   // the order the tiles are shown in
 const RK_LISTS={core:'Our 750 stocks (Nifty Total Market)',BE:'Trade-to-Trade (BE) stocks',ETF:'ETFs'};
 const RK_FAC=[['sharpe:12M','Sharpe 12M'],['sharpe:6M','Sharpe 6M'],['sharpe:3M','Sharpe 3M'],['sharpeavg:12M,6M,3M','Average Sharpe 12M, 6M, 3M'],['sharpeavg:12M,9M,6M,3M','Average Sharpe 12M, 9M, 6M, 3M'],['ret:12M','Return 12M'],['ret:6M','Return 6M'],['ret:3M','Return 3M'],['vol:12M','Volatility 12M'],['beta:','Beta']];
 const facKey=f=>f.kind+':'+f.wins.join(',');
@@ -1608,15 +1611,17 @@ function rkHome(){
   const R=D.rank,I=R?rkIdx(R.cols):null;
   $('#sc-sub').textContent=R?`Rank screens as of ${R.asof}`:'Rank screens are not available in this build';
   const own=[];
+  own.push(rkTile('sec','Sector + stock momentum',[['List','Our 750 stocks'],['Ranked by','Sector score + stock score'],['Order','Best score first']],'Opens the Momentum Stocks page','data-go="sector"',false));
   own.push(rkTile('sa','Stand-alone momentum',[['List','Our 750 stocks'],['Ranked by','Momentum score'],['Order','Highest to Lowest']],D.momsa?`${Object.keys(D.momsa.rows).length} stocks scored · as of ${D.momsa.asof}`:'not available in this build','data-go="sa"',!D.momsa));
-  own.push(rkTile('ch','Champion patterns',[['List','Our 750 stocks'],['Ranked by','Pattern score'],['Order','Highest to Lowest']],D.champion?`${Object.keys(D.champion.rows).length} setups · as of ${D.champion.asof}`:'not available in this build','data-go="ch"',!D.champion));
+  own.push(rkTile('ch','Chart Pattern scanner',[['List','Our 750 stocks'],['Ranked by','Pattern score'],['Order','Highest to Lowest']],D.champion?`${Object.keys(D.champion.rows).length} setups · as of ${D.champion.asof}`:'not available in this build','data-go="ch"',!D.champion));
+  own.push(rkTile('rs','Relative Strength (RS) scanner',[['List','Our 750 stocks'],['Ranked by','SRS (vs Nifty 50)'],['Filters','Six: above / below 0, going above / below']],D.rs?`${D.rs.rows.length} stocks · as of ${D.rs.asof}`:'not available in this build','data-go="rs"',!D.rs));
   own.push(rkTile('rrg','Relative rotation (RRG)',[['List','Sectors and their stocks'],['Shows','RS-Ratio and momentum'],['Frequency','Weekly']],D.rrg?'Open the weekly rotation chart':'not available in this build','data-go="rrg"',!D.rrg));
   $('#sc-own').innerHTML=own.join('');
-  $('#sc-rank').innerHTML=RK_PRESETS.map(p=>{const c=rkCfg(p.id),why=rkAvail(p.id);
+  $('#sc-rank').innerHTML=RK_ORDER.map(id=>RK_PRESETS.find(p=>p.id===id)).filter(Boolean).map(p=>{const c=rkCfg(p.id),why=rkAvail(p.id);
     const n=why?null:rkRun(R.rows,I,R.uni,c).length;
     return rkTile(p.id,p.title,[['List',RK_LISTS[c.list]],['Ranked by',facName(c.factor)],['Order',c.order==='asc'?'Lowest to Highest':'Highest to Lowest']],why?`Not shown: ${why}`:`${n} pass today · as of ${R.asof}`,`data-rk="${p.id}"`,!!why)}).join('');
 }
-function rkGo(tab,after){const b=document.querySelector(`#nav button[data-tab="${tab}"]`);if(b)b.click();if(after)setTimeout(after,60)}
+function rkGo(tab,after){goTab(tab);if(after)setTimeout(after,60)}
 function rkForm(id){
   const c=rkCfg(id),f=c.f;
   const inp=(k,l)=>`<label>${esc(l)}<input class="num" data-f="${k}" type="number" step="any" placeholder="no filter" value="${f[k]==null?'':f[k]}"></label>`;
@@ -1660,7 +1665,9 @@ function rkCsv(){
 }
 (function(){
   $('#sc-own').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||b.classList.contains('off'))return;const g=b.dataset.go;
-    if(g==='sa')rkGo('momentum',()=>{SA.method='sa';saSave();renderMomentum()});
+    if(g==='sector')rkGo('momentum',()=>{SA.method='sector';saSave();renderMomentum()});
+    else if(g==='sa')rkGo('momentum',()=>{SA.method='sa';saSave();renderMomentum()});
+    else if(g==='rs')rkGo('rs');
     else if(g==='ch')rkGo('momentum',()=>{const el=$('#mom-ch');if(el)el.scrollIntoView({behavior:'smooth'})});
     else rkGo('sectors',()=>{const el=$('#rrg-card');if(el)el.scrollIntoView({behavior:'smooth'})})};
   $('#sc-rank').onclick=e=>{const b=e.target.closest('[data-rk]');if(!b||b.classList.contains('off'))return;RK.view=b.dataset.rk;RK.sec='';RK.q='';$('#sc-q').value='';RK.formFor='';renderScanners();window.scrollTo(0,0)};
@@ -1683,7 +1690,272 @@ function rkCsv(){
 $('#status').innerHTML='<table>'+Object.entries(D.status).map(([k,v])=>`<tr><td>${k}</td><td class="${/^(ok|cached)/.test(v)?'':'warn'}">${/^(ok|cached)/.test(v)?'✓':'⚠'} ${esc(v)}</td></tr>`).join('')+'</table><div style="margin-top:6px">'+esc(D.mcap_note)+'</div>';
 
 /* ---------- boot ---------- */
-function renderTab(){({overview:renderOverview,sectors:renderSectors,breadth:renderBreadth,flows:()=>{renderFlows();renderVal()},risk:renderRisk,options:renderOptions,vprofile:renderVProfile,surface3d:renderSurface3D,momentum:renderMomentum,scanners:renderScanners,activity:renderActivity})[S.tab]()}
+/* Lazy blocks: sections that moved into another tab. Each is drawn the first time it scrolls near the screen,
+   then redrawn with the tab from then on. Nothing is drawn for a block nobody has looked at. */
+const LZ={breadth:{host:'overview',fn:()=>renderBreadth()},flows:{host:'overview',fn:()=>{renderFlows();renderVal()}},vprofile:{host:'activity',fn:()=>renderVProfile()}};
+function lzLoad(k){const z=LZ[k];if(!z)return;z.done=true;try{z.fn()}catch(e){console.error('lazy block',k,e)}}
+function lzRefresh(host){for(const k in LZ){const z=LZ[k];if(z.host===host&&z.done)lzLoad(k)}}
+const lzIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const k=e.target.dataset.lz;if(LZ[k]&&!LZ[k].done)lzLoad(k)}),{rootMargin:'300px'}):null;
+document.querySelectorAll('[data-lz]').forEach(el=>{const z=LZ[el.dataset.lz];if(z&&!z.manual&&lzIO)lzIO.observe(el)});
+$('#mom-back').onclick=()=>{RK.view='home';goTab('scanners')};
+/*MF-BEGIN*/
+/* ---------- Mutual Funds (data loaded from mf/*.json when the tab opens; scoring done here so the weights can be changed) ---------- */
+/*MF-PURE-BEGIN*/
+const MF_PARTS={cons:[['rr3avg',1],['rr5avg',1],['beat3',1]],down:[['mdd',1],['dcap',0],['worst1y',1]],risk:[['sortino3',1],['sharpe3',1]],rec:[['r1',1],['r2',1]]};
+const MF_W={cons:35,down:25,risk:25,rec:15};
+const MF_FALL=-5,MF_SLIDE=-25;
+function mfPct(vals,hb){
+  const it=Object.keys(vals).filter(k=>vals[k]!=null).map(k=>[k,vals[k]]),n=it.length,out={};
+  if(!n)return out;if(n===1){out[it[0][0]]=50;return out}
+  it.sort((a,b)=>hb?b[1]-a[1]:a[1]-b[1]);
+  let i=0;while(i<n){let j=i;while(j+1<n&&it[j+1][1]===it[i][1])j++;const ar=(i+j)/2+1;for(let t=i;t<=j;t++)out[it[t][0]]=100*(1-(ar-1)/(n-1));i=j+1}
+  return out}
+function mfSubs(metrics,minAge){
+  const ids=Object.keys(metrics).filter(k=>{const m=metrics[k];return m&&m.age!=null&&m.age>=minAge}),pc={};
+  for(const part in MF_PARTS)for(const [key,hb] of MF_PARTS[part]){const v={};ids.forEach(k=>{v[k]=metrics[k][key]==null?null:metrics[k][key]});pc[part+'|'+key]=mfPct(v,!!hb)}
+  const out={};
+  ids.forEach(k=>{const row={};for(const part in MF_PARTS){const vals=[];MF_PARTS[part].forEach(([key])=>{const p=pc[part+'|'+key][k];if(p!=null)vals.push(p)});row[part]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}out[k]=row});
+  return out}
+function mfComposite(subs,w){
+  let num=0,den=0,missing=false,have=0;   // a part that cannot be worked out counts as 50 (the middle of the group)
+  for(const part in w){const x=+w[part]||0;if(x<=0)continue;let v=subs[part];if(v==null){missing=true;v=50}else have++;num+=x*v;den+=x}
+  return(den===0||have===0)?[null,false]:[num/den,missing]}
+function mfQ(p){return p>=75?1:p>=50?2:p>=25?3:4}
+function mfBand(q,d){
+  if(q===4&&d<=MF_FALL)return'Out-of-form';
+  if(q===1&&d>=MF_FALL)return'In-form';
+  if(q===3||q===4||d<=MF_SLIDE)return'Off-track';
+  return'On-track'}
+function mfRankOne(metrics,w,minAge,minPeers){
+  const subs=mfSubs(metrics,minAge),comp={};
+  for(const k in subs){const [s,p]=mfComposite(subs[k],w);if(s!=null)comp[k]=[s,p]}
+  if(Object.keys(comp).length<minPeers)return{rows:{},subs};
+  const sc={};for(const k in comp)sc[k]=comp[k][0];
+  const pct=mfPct(sc,true),rows={};
+  for(const k in comp)rows[k]={score:comp[k][0],pct:pct[k],q:mfQ(pct[k]),partial:comp[k][1],subs:subs[k]};
+  return{rows,subs}}
+function mfRank(now,prev,w,minAge,minPeers){
+  const cur=mfRankOne(now,w,minAge,minPeers),old=mfRankOne(prev||{},w,minAge,minPeers).rows,out={};
+  for(const k in now){
+    const r=cur.rows[k];
+    if(!r){out[k]={score:null,pct:null,q:null,band:null,delta:0,partial:false,ranked:false,isnew:false,subs:cur.subs[k]||null};continue}
+    const o=old[k],delta=o?r.pct-o.pct:0;
+    out[k]={score:r.score,pct:r.pct,q:r.q,band:mfBand(r.q,delta),delta,partial:r.partial,ranked:true,isnew:!o,subs:r.subs}}
+  return out}
+const MF_PRESETS={
+  compounders:{label:'Consistent compounders',tip:'Consistency score 75 or more, and the fund beat its category average in at least 70% of 3-year windows',f:(r,m)=>r.subs&&r.subs.cons!=null&&r.subs.cons>=75&&m.beat3!=null&&m.beat3>=70},
+  lowdown:{label:'Low downside',tip:'Downside score 75 or more: small falls, small share of market falls taken, mild worst year',f:r=>r.subs&&r.subs.down!=null&&r.subs.down>=75},
+  rising:{label:'Rising rank',tip:'Rank percentile up by 15 points or more over the last 3 months',f:r=>!r.isnew&&r.delta>=15},
+  strongweak:{label:'Strong long-term, weak last year',tip:'Consistency score 70 or more but Recency score 35 or less',f:r=>r.subs&&r.subs.cons!=null&&r.subs.cons>=70&&r.subs.rec!=null&&r.subs.rec<=35}};
+/*MF-PURE-END*/
+
+const MF={hidden:new Set(),ix:null,loading:false,error:null,cat:null,grp:null,w:Object.assign({},MF_W),minAge:3,minPeers:8,sort:'score',dir:-1,preset:null,fund:null,series:{},range:'3Y',built:false,memo:null};
+const MF_BANDCLS={'In-form':'b-g','On-track':'b-n','Off-track':'b-a','Out-of-form':'b-r'};
+const f1=(v,d=1)=>v==null?'–':Number(v).toFixed(d);
+const mfFund=c=>MF.ix.fleet.find(f=>f.c===c);
+function mfLoad(){
+  if(MF.ix||MF.loading)return;MF.loading=true;MF.error=null;
+  fetch('mf/index.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
+    MF.ix=j;MF.loading=false;MF.w=Object.assign({},j.defaults.weights);MF.minAge=j.defaults.min_age;MF.minPeers=j.defaults.min_peers;
+    const first=j.cats.find(c=>c.key==='flexi')||j.cats[0];MF.hidden=mfHiddenLoad();MF.cat=first.key;MF.grp=null;MF.built=false;renderMF()
+  }).catch(e=>{MF.loading=false;MF.error=String(e&&e.message||e);renderMF()})}
+function mfGroupsOf(cat){return MF.ix.groups.filter(g=>g.cat===cat&&!MF.hidden.has(g.id))}
+function mfVisibleCats(){return MF.ix.cats.filter(c=>mfGroupsOf(c.key).length)}
+function mfHiddenSave(){try{localStorage.setItem('bp_mf_hidden',JSON.stringify([...MF.hidden]))}catch(e){}}
+function mfHiddenLoad(){try{const ids=new Set(MF.ix.groups.map(g=>g.id));return new Set((JSON.parse(localStorage.getItem('bp_mf_hidden')||'[]')).filter(k=>ids.has(k)))}catch(e){return new Set()}}
+function mfCurGroup(){const gs=mfGroupsOf(MF.cat);return gs.find(g=>g.id===MF.grp)||gs[0]}
+function mfAll(){   // rank tables for every group under the current parameters (cheap: ~600 funds)
+  const key=JSON.stringify([MF.w,MF.minAge,MF.minPeers]);
+  if(MF.memo&&MF.memo.key===key)return MF.memo.t;
+  const by={};MF.ix.fleet.forEach(f=>{(by[f.g]=by[f.g]||[]).push(f)});
+  const t={};
+  for(const g in by){const now={},prev={};by[g].forEach(f=>{now[f.c]=f.m;prev[f.c]=f.p});t[g]=mfRank(now,prev,MF.w,MF.minAge,MF.minPeers)}
+  MF.memo={key,t};return t}
+function mfBuild(){
+  const el=$('#mf-body');
+  el.innerHTML=`<div class="card c12" id="mf-list"><div class="hd"><div><h2>Mutual Funds <button class="info" data-info="mfhow" title="How is the score worked out?">ⓘ</button></h2>
+    <div class="sub" id="mf-sub"></div></div></div>
+    <div class="rk-grp">Category</div><div class="chips" id="mf-cats"></div><div class="chips" id="mf-subs" style="display:none"></div>
+    <div class="rk-grp" style="margin-top:12px">Scanners <span>filters on top of the rating; they search every category</span></div><div class="chips" id="mf-pre"></div>
+    <details id="mf-par" style="margin:12px 0"><summary class="btn" style="display:inline-block">Adjust the rating</summary>
+      <div class="mf-par"><div class="sub" style="margin-top:8px">Weights need not add to 100: they are used as shares. A part set to 0 is ignored.</div>
+      <div class="mf-row">${[['cons','Consistency'],['down','Downside protection'],['risk','Risk-adjusted'],['rec','Recency']].map(([k,l])=>`<label>${l}<input type="number" min="0" max="100" step="5" data-w="${k}" class="mf-in"></label>`).join('')}
+      <label>Minimum age (years)<input type="number" min="1" max="10" step="1" id="mf-age" class="mf-in"></label>
+      <button class="btn" id="mf-reset" type="button">Reset to default</button></div>
+      <div class="rk-grp" style="margin-top:14px">Groups shown <span>untick a group to remove it from the list and from the scanners (kept on this device)</span></div>
+      <div class="mf-cg" id="mf-cg">${MF.ix.groups.slice().sort((a,b)=>a.label.localeCompare(b.label)).map(g=>`<label class="chk"><input type="checkbox" data-g="${g.id}"> ${esc(g.label)} (${g.n})</label>`).join('')}</div>
+      <div class="mf-row" style="margin-top:8px"><button class="btn" id="mf-showall" type="button">Show all groups</button><button class="btn" id="mf-hidesmall" type="button">Hide groups with fewer than 15 funds</button></div></div></details>
+    <div class="sub" id="mf-msg"></div>
+    <div class="scroll" style="max-height:75vh"><table id="mf-tbl"></table></div>
+    <div class="sub" style="margin-top:10px;line-height:1.5" id="mf-notes"></div></div>
+    <div class="card c12" id="mf-fund" style="display:none"></div>`;
+  $('#mf-cats').onclick=e=>{const k=e.target.dataset.cat;if(!k)return;MF.cat=k;MF.grp=null;MF.preset=null;MF.fund=null;renderMF()};
+  $('#mf-subs').onclick=e=>{const k=e.target.dataset.grp;if(!k)return;MF.grp=k;MF.preset=null;renderMF()};
+  $('#mf-pre').onclick=e=>{const k=e.target.dataset.pre;if(!k)return;MF.preset=MF.preset===k?null:k;renderMF()};
+  $('#mf-tbl').onclick=e=>{if(e.target.closest('.info'))return;const th=e.target.closest('th');if(th&&th.dataset.k){if(MF.sort===th.dataset.k)MF.dir=-MF.dir;else{MF.sort=th.dataset.k;MF.dir=th.dataset.k==='n'||th.dataset.k==='q'?1:-1}renderMF();return}
+    const tr=e.target.closest('tr[data-c]');if(tr)mfOpen(+tr.dataset.c)};
+  document.querySelectorAll('#mf-body [data-w]').forEach(i=>i.onchange=()=>{MF.w[i.dataset.w]=Math.max(0,+i.value||0);renderMF()});
+  $('#mf-age').onchange=e=>{MF.minAge=Math.max(1,+e.target.value||3);renderMF()};
+  $('#mf-cg').onchange=e=>{const i=e.target.closest('[data-g]');if(!i)return;if(i.checked)MF.hidden.delete(i.dataset.g);else MF.hidden.add(i.dataset.g);mfHiddenSave();renderMF()};
+  $('#mf-showall').onclick=()=>{MF.hidden=new Set();mfHiddenSave();renderMF()};
+  $('#mf-hidesmall').onclick=()=>{MF.hidden=new Set(MF.ix.groups.filter(g=>g.n<15).map(g=>g.id));mfHiddenSave();renderMF()};
+  $('#mf-reset').onclick=()=>{MF.w=Object.assign({},MF.ix.defaults.weights);MF.minAge=MF.ix.defaults.min_age;renderMF()};
+  $('#mf-fund').onclick=e=>{if(e.target.id==='mf-back'){MF.fund=null;renderMF();return}const b=e.target.closest('[data-rng]');if(b){MF.range=b.dataset.rng;mfFundCharts()}
+    const tr=e.target.closest('tr[data-c]');if(tr)mfOpen(+tr.dataset.c)};
+  MF.built=true}
+const MF_COLS=[['n','Fund',r=>r.f.n.toLowerCase()],['score','Score',r=>r.rk.score],['q','Quartile',r=>r.rk.q],['band','Form',r=>r.rk.delta],['cons','Consistency',r=>r.rk.subs&&r.rk.subs.cons],['down','Downside',r=>r.rk.subs&&r.rk.subs.down],
+  ['risk','Risk-adj.',r=>r.rk.subs&&r.rk.subs.risk],['rec','Recency',r=>r.rk.subs&&r.rk.subs.rec],['r1','1Y %',r=>r.f.m&&r.f.m.r1],['r3','3Y %',r=>r.f.m&&r.f.m.r3],['r5','5Y %',r=>r.f.m&&r.f.m.r5],['age','Age (yrs)',r=>r.f.m&&r.f.m.age]];
+function mfRows(){
+  const all=mfAll(),g=mfCurGroup();let rows=[];
+  if(MF.preset){const P=MF_PRESETS[MF.preset];MF.ix.fleet.forEach(f=>{if(MF.hidden.has(f.g))return;const rk=all[f.g][f.c];if(rk&&rk.ranked&&f.m&&P.f(rk,f.m))rows.push({f,rk})})}
+  else rows=MF.ix.fleet.filter(f=>f.g===g.id).map(f=>({f,rk:all[g.id][f.c]}));
+  const col=MF_COLS.find(c=>c[0]===MF.sort)||MF_COLS[1];
+  const val=r=>{const v=col[2](r);return v==null?null:v};
+  rows.sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return x<y?-MF.dir:x>y?MF.dir:0});
+  return rows}
+function mfBandCell(rk,minAge){
+  if(!rk||!rk.ranked)return'<span class="badge b-n">not ranked</span>';
+  const d=rk.isnew?'new':(rk.delta>0?'+':'')+rk.delta.toFixed(0);
+  return`<span class="badge ${MF_BANDCLS[rk.band]}" title="Rank percentile change over 3 months: ${d}">${rk.band}</span>`}
+function renderMF(){
+  const el=$('#mf-body');
+  if(!D.mf){el.innerHTML='<div class="card c12"><div class="sub">Mutual fund data is not part of this build.</div></div>';return}
+  if(!MF.ix){el.innerHTML=`<div class="card c12"><h2>Mutual Funds</h2><div class="sub">${MF.error?`Mutual fund data could not be loaded (${esc(MF.error)}). It is served next to this page, so it is missing when the page is opened as a saved file. <button class="btn" id="mf-retry">Try again</button>`:'Loading funds…'}</div></div>`;
+    const rb=$('#mf-retry');if(rb)rb.onclick=()=>{MF.error=null;renderMF()};if(!MF.error)mfLoad();return}
+  if(!MF.built)mfBuild();
+  const ix=MF.ix,vc=mfVisibleCats();
+  document.querySelectorAll('#mf-cg [data-g]').forEach(i=>i.checked=!MF.hidden.has(i.dataset.g));
+  if(vc.length&&!vc.some(c=>c.key===MF.cat)){MF.cat=vc[0].key;MF.grp=null}
+  if(!vc.length){$('#mf-sub').textContent='';$('#mf-cats').innerHTML='';$('#mf-subs').style.display='none';$('#mf-pre').innerHTML='';$('#mf-tbl').innerHTML='';$('#mf-notes').innerHTML='';
+    $('#mf-msg').textContent='Every group is hidden. Open "Adjust the rating" and press "Show all groups".';$('#mf-msg').style.color='var(--fii)';$('#mf-list').style.display=MF.fund?'none':'';return}
+  const g=mfCurGroup(),shownF=ix.fleet.filter(f=>!MF.hidden.has(f.g)).length,shownG=ix.groups.filter(x=>!MF.hidden.has(x.id)).length;
+  $('#mf-sub').textContent=`Equity funds, Direct plan, Growth option · ${shownF} funds in ${shownG} groups${shownG<ix.groups.length?` (${ix.groups.length-shownG} hidden)`:''} · data as of ${ix.asof}. A score, not a recommendation.`;
+  const ld=ix.loading&&ix.loading.left>0?ix.loading:null;$('#mf-sub').textContent+=ld?` History is still being loaded for ${ld.left} of ${ld.total} funds, so ranks are provisional and will settle within a few nights.`:'';
+  const order=['Market cap','Diversified','Tax saving','Sectoral / Thematic'];
+  $('#mf-cats').innerHTML=vc.slice().sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group)).map(c=>`<button class="chip ${c.key===MF.cat&&!MF.preset?'on':''}" data-cat="${c.key}">${esc(c.label)}</button>`).join('');
+  const gs=mfGroupsOf(MF.cat);
+  $('#mf-subs').style.display=gs.length>1&&!MF.preset?'':'none';
+  $('#mf-subs').innerHTML=gs.map(x=>`<button class="chip ${x.id===g.id?'on':''}" data-grp="${x.id}">${esc(x.sub||x.label)} (${x.n})</button>`).join('');
+  $('#mf-pre').innerHTML=Object.entries(MF_PRESETS).map(([k,p])=>`<span style="display:inline-flex;align-items:center"><button class="chip ${MF.preset===k?'on':''}" data-pre="${k}" title="${esc(p.tip)}">${esc(p.label)}</button><button class="info" data-info="mfp_${k}" title="How does this scanner work?">ⓘ</button></span>`).join('');
+  document.querySelectorAll('#mf-body [data-w]').forEach(i=>i.value=MF.w[i.dataset.w]);$('#mf-age').value=MF.minAge;
+  const rows=mfRows(),all=mfAll();
+  const wsum=Object.values(MF.w).reduce((a,b)=>a+b,0);
+  let msg='';
+  if(wsum<=0)msg='All four weights are 0, so there is nothing to rank by. Set at least one above 0, or press "Reset to default".';
+  else if(MF.preset)msg=`${MF_PRESETS[MF.preset].label}: ${rows.length} fund${rows.length===1?'':'s'} across the groups shown. ${MF_PRESETS[MF.preset].tip}.`;
+  else if(!Object.values(all[g.id]).some(r=>r.ranked))msg=`Fewer than ${MF.minPeers} funds in this group are ${MF.minAge}+ years old, so the numbers are shown but the funds are not ranked.`;
+  $('#mf-msg').textContent=msg;$('#mf-msg').style.color=msg?'var(--fii)':'';
+  const hinfo={cons:'mfcons',down:'mfdown',risk:'mfrisk',rec:'mfrec'};
+  const head=MF_COLS.map(c=>`<th data-k="${c[0]}" class="${c[0]===MF.sort?'sel':''}">${c[1]}${c[0]===MF.sort?(MF.dir>0?' ▲':' ▼'):''}${hinfo[c[0]]?`<button class="info" data-info="${hinfo[c[0]]}" title="How is this worked out?" style="margin-left:4px">ⓘ</button>`:''}</th>`).join('');
+  const body=rows.map(({f,rk})=>{const m=f.m,s=rk.subs||{};const sc=v=>v==null?'–':Math.round(v);
+    return`<tr class="click" data-c="${f.c}"><td style="max-width:300px;overflow:hidden;text-overflow:ellipsis" title="${esc(f.n)}">${esc(f.n.replace(/ - Direct.*$/i,'').replace(/ Direct.*$/i,''))}<div class="asof">${esc(f.a.replace(/ Mutual Fund$/i,''))}${MF.preset?' · '+esc(ix.groups.find(x=>x.id===f.g).label):''}${m&&m.age!=null&&m.age<5?' <span class="badge b-n" title="Only 3-5 years of history: treat the numbers with care">&lt;5 yrs</span>':''}${rk.partial?' <span class="badge b-n" title="One of the four parts could not be worked out (the fund is too young for it). It counts as 50, the middle of the group, so the score is lower than it might be">partial</span>':''}</div></td>
+      <td><b>${rk.ranked?f1(rk.score,0):'–'}</b></td><td>${rk.ranked?'Q'+rk.q:'–'}</td><td>${mfBandCell(rk)}</td><td>${sc(s.cons)}</td><td>${sc(s.down)}</td><td>${sc(s.risk)}</td><td>${sc(s.rec)}</td>
+      <td class="${cls(m&&m.r1)}">${f1(m&&m.r1)}</td><td class="${cls(m&&m.r3)}">${f1(m&&m.r3)}</td><td class="${cls(m&&m.r5)}">${f1(m&&m.r5)}</td><td>${m&&m.age!=null&&m.age>=10.5?'10+':f1(m&&m.age)}</td></tr>`}).join('');
+  $('#mf-tbl').innerHTML=`<thead><tr>${head}</tr></thead><tbody>${body||'<tr><td colspan="12" style="text-align:center;color:var(--mut)">No fund matches.</td></tr>'}</tbody>`;
+  $('#mf-notes').innerHTML=`<b>Read this first.</b> The score is a way to sort funds that have a similar job, not a recommendation or investment advice. Past returns do not predict future returns.
+    Funds are only compared with funds in the same group. Rank changes cover today's surviving funds only: funds that were closed or merged are not in the history, which flatters the past.
+    Returns are annualised from the NAV of the Direct plan, Growth option. Sharpe and Sortino use monthly returns and a ${(ix.rf*100).toFixed(1)}% risk-free rate. "Down-market capture" is the fund's average monthly return divided by its category's average, in months the category average fell (lower is better).
+    Category average = equal-weighted mean of the group's funds. A part that cannot be worked out (for example Consistency for a fund under about 4 years old) counts as 50, the middle of the group, and the fund is marked "partial". Funds under ${MF.minAge} years old show numbers but no rank. No size (AUM), expense-ratio or index comparison is used in version 1. Source: AMFI NAV file; history through mfapi.in.`;
+  $('#mf-list').style.display=MF.fund?'none':'';
+  if(MF.fund)mfOpen(MF.fund,true);else $('#mf-fund').style.display='none'}
+function mfOpen(c,keep){
+  MF.fund=c;const f=mfFund(c);if(!f)return;
+  const box=$('#mf-fund');box.style.display='';$('#mf-list').style.display='none';
+  const rk=mfAll()[f.g][c],g=MF.ix.groups.find(x=>x.id===f.g),m=f.m,s=rk.subs||{};
+  const t=(k,v,x)=>`<div class="tile"><div class="k">${k}</div><div class="v ${x||''}">${v}</div></div>`;
+  const reason=!rk.ranked?`Not ranked: ${!m?'less than a year of NAV history':(m.age<MF.minAge?'younger than the minimum age':'fewer than '+MF.minPeers+' funds of its group are old enough')}.`
+    :`${rk.band}: quartile Q${rk.q} (rank percentile ${rk.pct.toFixed(0)}), ${rk.isnew?'no rank 3 months ago':'rank percentile '+(rk.delta>=0?'up ':'down ')+Math.abs(rk.delta).toFixed(0)+' points over 3 months'}.`;
+  const lead=MF.ix.fleet.filter(x=>x.g===f.g&&mfAll()[f.g][x.c].ranked).sort((a,b)=>mfAll()[f.g][b.c].score-mfAll()[f.g][a.c].score);
+  const pos=lead.findIndex(x=>x.c===c),show=lead.slice(0,10);if(pos>=10)show.push(f);
+  box.innerHTML=`<div class="hd"><div><div style="margin-bottom:6px"><button class="btn" id="mf-back">← All funds</button></div><h2>${esc(f.n.replace(/ - Direct.*$/i,''))}</h2>
+    <div class="sub">${esc(f.a)} · ${esc(g.label)} · NAV ${f.v==null?'–':f.v.toLocaleString('en-IN',{maximumFractionDigits:2})} on ${f.d||'–'}${m&&m.age!=null&&m.age<5?' · <span class="badge b-n">only 3-5 years of history</span>':''}</div></div></div>
+    <div class="sub" style="color:var(--fii)">${esc(reason)}</div>
+    <div class="tiles">${t('Score',rk.ranked?rk.score.toFixed(0):'–')}${t('Consistency',s.cons==null?'–':Math.round(s.cons))}${t('Downside',s.down==null?'–':Math.round(s.down))}${t('Risk-adjusted',s.risk==null?'–':Math.round(s.risk))}${t('Recency',s.rec==null?'–':Math.round(s.rec))}
+      ${t('1Y %',f1(m&&m.r1),cls(m&&m.r1))}${t('3Y % a year',f1(m&&m.r3),cls(m&&m.r3))}${t('5Y % a year',f1(m&&m.r5),cls(m&&m.r5))}${t('Avg rolling 3Y %',f1(m&&m.rr3avg))}${t('Beat category (3Y windows) %',f1(m&&m.beat3,0))}
+      ${t('Worst 12 months %',f1(m&&m.worst1y),cls(m&&m.worst1y))}${t('Max drawdown %',f1(m&&m.mdd),cls(m&&m.mdd))}${t('Down-market capture %',f1(m&&m.dcap,0))}${t('Sharpe (3Y)',f1(m&&m.sharpe3,2))}${t('Sortino (3Y)',f1(m&&m.sortino3,2))}</div>
+    <div class="rk-grp">Fund against its category average <span id="mf-note"></span></div>
+    <div class="seg" id="mf-rng" style="margin-bottom:6px">${['1Y','3Y','5Y','Max'].map(r=>`<button data-rng="${r}" class="${r===MF.range?'on':''}">${r}</button>`).join('')}</div>
+    <div id="mf-ch1" style="height:300px"></div>
+    <div class="rk-grp">Rolling 3-year return, fund and category average (% a year)</div><div id="mf-ch2" style="height:260px"></div>
+    <div class="rk-grp">Leaderboard of the group <span>top 10 by score${pos>=10?' and this fund':''}</span></div>
+    <div class="scroll" style="max-height:340px"><table><thead><tr><th>#</th><th style="text-align:left">Fund</th><th>Score</th><th>Form</th></tr></thead><tbody>${show.map(x=>{const r=mfAll()[x.g][x.c],i=lead.indexOf(x)+1;
+      return`<tr class="click" data-c="${x.c}" style="${x.c===c?'background:var(--card2)':''}"><td>${i}</td><td style="text-align:left">${esc(x.n.replace(/ - Direct.*$/i,''))}</td><td>${r.score.toFixed(0)}</td><td>${mfBandCell(r)}</td></tr>`}).join('')||'<tr><td colspan="4">Not ranked.</td></tr>'}</tbody></table></div>
+    <div class="sub" style="margin-top:10px;line-height:1.5"><b>How this score was worked out.</b> Weights in use: Consistency ${MF.w.cons}, Downside ${MF.w.down}, Risk-adjusted ${MF.w.risk}, Recency ${MF.w.rec}. Each part is the fund's percentile among its group (100 = best).</div>`;
+  mfFundCharts();
+  if(!keep)window.scrollTo(0,0)}
+function mfFundCharts(){
+  const c=MF.fund,f=mfFund(c);if(!f)return;
+  [...$('#mf-rng').children].forEach(b=>b.classList.toggle('on',b.dataset.rng===MF.range));
+  const draw=ser=>{
+    $('#mf-ch1').innerHTML='';$('#mf-ch2').innerHTML='';
+    const fs=ser.f[String(c)]||[],k=MF.range==='1Y'?12:MF.range==='3Y'?36:MF.range==='5Y'?60:ser.d.length,n=ser.d.length,st=Math.max(0,n-1-k);
+    const x=ser.d.slice(st),a=fs.slice(st),b=ser.avg.slice(st);
+    let j=0;while(j<x.length&&(a[j]==null||b[j]==null))j++;
+    if(j>=x.length){$('#mf-ch1').innerHTML='<div class="sub">History not available for this period.</div>';$('#mf-ch2').innerHTML='';return}
+    const rb=(arr)=>arr.map(v=>v==null?null:v/arr[j]*100);
+    Plotly.react($('#mf-ch1'),[{type:'scatter',mode:'lines',x:x.slice(j),y:rb(a).slice(j),name:'This fund',line:{color:C.acc,width:2},hovertemplate:'%{x}<br>Fund: <b>%{y:.0f}</b><extra></extra>'},
+      {type:'scatter',mode:'lines',x:x.slice(j),y:rb(b).slice(j),name:'Category average',line:{color:C.fii,width:1.6,dash:'dot'},hovertemplate:'%{x}<br>Category: <b>%{y:.0f}</b><extra></extra>'}],
+      layout({showlegend:true,legend:{orientation:'h',y:1.12},xaxis:{tickangle:0,type:'date'},yaxis:{ticksuffix:''},margin:{b:40}}),CFG);
+    $('#mf-note').textContent='both start at 100; monthly values';
+    const roll=fs.map((v,t)=>t>=36&&v!=null&&fs[t-36]!=null?(Math.pow(v/fs[t-36],1/3)-1)*100:null);
+    Plotly.react($('#mf-ch2'),[{type:'scatter',mode:'lines',x:ser.d,y:roll,name:'This fund',line:{color:C.acc,width:2},hovertemplate:'%{x}<br>Fund: <b>%{y:.1f}%</b><extra></extra>'},
+      {type:'scatter',mode:'lines',x:ser.d,y:ser.r36,name:'Category average',line:{color:C.fii,width:1.6,dash:'dot'},hovertemplate:'%{x}<br>Category: <b>%{y:.1f}%</b><extra></extra>'}],
+      layout({showlegend:true,legend:{orientation:'h',y:1.12},xaxis:{tickangle:0,type:'date'},margin:{b:40}}),CFG)};
+  if(MF.series[f.g]){draw(MF.series[f.g]);return}
+  $('#mf-ch1').innerHTML='<div class="sub">Loading history…</div>';
+  fetch('mf/series_'+f.g+'.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{MF.series[f.g]=j;if(MF.fund===c)draw(j)})
+    .catch(()=>{if(MF.fund===c){$('#mf-ch1').innerHTML='<div class="sub">History not available right now; the numbers above are still valid.</div>';$('#mf-ch2').innerHTML=''}})}
+/*MF-END*/
+/*RS-BEGIN*/
+/* ---------- Relative Strength (RS) scanner: SRS = 123-day return minus Nifty 50's; ARS = same, counted from the last 10% Nifty swing turn ---------- */
+/*RS-PURE-BEGIN*/
+const RS_PRESETS=[
+  {id:'both_up',label:'SRS and ARS both above 0',tip:'Beating Nifty 50 over the last 123 days and since the last Nifty turning point',f:r=>r.srs!=null&&r.ars!=null&&r.srs>0&&r.ars>0},
+  {id:'both_dn',label:'SRS and ARS both below 0',tip:'Lagging Nifty 50 on both measures',f:r=>r.srs!=null&&r.ars!=null&&r.srs<0&&r.ars<0},
+  {id:'any_up',label:'Either going above 0 today',tip:'SRS or ARS was 0 or below at the previous close and is above 0 at the latest close',f:r=>rsUp(r.srs_prev,r.srs)||rsUp(r.ars_prev,r.ars)},
+  {id:'any_dn',label:'Either going below 0 today',tip:'SRS or ARS was 0 or above at the previous close and is below 0 at the latest close',f:r=>rsDn(r.srs_prev,r.srs)||rsDn(r.ars_prev,r.ars)},
+  {id:'srs_pos_ars_up',label:'SRS above 0, ARS going above 0',tip:'Already beating the index over 123 days, and just started beating it since the last turning point',f:r=>r.srs!=null&&r.srs>0&&rsUp(r.ars_prev,r.ars)},
+  {id:'ars_pos_srs_up',label:'ARS above 0, SRS going above 0',tip:'Beating the index since the last turning point, and just started beating it over 123 days',f:r=>r.ars!=null&&r.ars>0&&rsUp(r.srs_prev,r.srs)}];
+function rsUp(p,n){return p!=null&&n!=null&&p<=0&&n>0}
+function rsDn(p,n){return p!=null&&n!=null&&p>=0&&n<0}
+function rsRows(rs){return rs.rows.map(a=>{const o={};rs.cols.forEach((c,i)=>o[c]=a[i]);return o})}
+/*RS-PURE-END*/
+const RSS={pre:'both_up',sort:'srs',dir:-1,q:''};
+function renderRS(){
+  const R=D.rs,el=$('#rs-body');
+  if(!R){el.innerHTML='<div class="card c12"><div class="sub">The RS scanner is not part of this build.</div></div>';return}
+  const rows=rsRows(R),P=RS_PRESETS.find(p=>p.id===RSS.pre)||RS_PRESETS[0];
+  const hit=rows.filter(P.f),q=RSS.q.trim().toLowerCase();
+  const list=hit.filter(r=>!q||(r.sym+' '+(r.name||'')).toLowerCase().includes(q));
+  const col={sym:r=>r.sym,srs:r=>r.srs,ars:r=>r.ars,since:r=>r.since==null?9999:r.since,mc:r=>r.mc};
+  const key=col[RSS.sort]||col.srs;
+  list.sort((a,b)=>{const x=key(a),y=key(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return x<y?-RSS.dir:x>y?RSS.dir:0});
+  const A=R.anchor;
+  const anchorTxt=A?`Anchor for ARS: the Nifty 50 ${A.kind} of ${A.date} (the last turning point after a move of 10% or more); Nifty is ${A.move>=0?'up':'down'} ${Math.abs(A.move)}% since.`:'ARS is not available today (no recent Nifty turning point inside our price history).';
+  el.innerHTML=`<div class="card c12"><div class="hd"><div><div style="margin-bottom:6px"><button class="btn" id="rs-back">← All scanners</button></div><h2>Relative Strength (RS) scanner <button class="info" data-info="rshow" title="How is RS worked out?">ⓘ</button></h2>
+    <div class="sub">As of ${esc(R.asof)} · ${rows.length} stocks · benchmark Nifty 50 · ${esc(anchorTxt)}</div></div></div>
+    <div class="chips" id="rs-pre">${RS_PRESETS.map(p=>`<button class="chip ${p.id===RSS.pre?'on':''}" data-pre="${p.id}" title="${esc(p.tip)}">${esc(p.label)} (${rows.filter(p.f).length})</button>`).join('')}</div>
+    <div class="sub" style="margin:8px 0">${esc(P.tip)}.</div>
+    <div style="padding-bottom:8px"><input class="search" id="rs-q" placeholder="Find symbol or name" style="max-width:240px" value="${esc(RSS.q)}"> <span class="asof">${list.length} shown</span></div>
+    <div class="scroll" style="max-height:75vh"><table><thead><tr><th data-k="sym" class="${RSS.sort==='sym'?'sel':''}">Stock</th><th>Industry</th><th data-k="mc" class="${RSS.sort==='mc'?'sel':''}">Mkt cap (Rs cr)</th>
+      <th data-k="srs" class="${RSS.sort==='srs'?'sel':''}" title="123-day return minus Nifty 50's, percentage points">SRS${RSS.sort==='srs'?(RSS.dir>0?' ▲':' ▼'):''}</th><th data-k="ars" class="${RSS.sort==='ars'?'sel':''}" title="Same, counted from the anchor date">ARS${RSS.sort==='ars'?(RSS.dir>0?' ▲':' ▼'):''}</th>
+      <th>SRS today</th><th>ARS today</th><th data-k="since" class="${RSS.sort==='since'?'sel':''}" title="Trading days since SRS last changed side of 0">Days on this side</th></tr></thead>
+      <tbody>${list.map(r=>{const mv=(p,n)=>rsUp(p,n)?'<span class="badge b-g">went above 0</span>':rsDn(p,n)?'<span class="badge b-r">went below 0</span>':'';
+        return`<tr class="click" data-s="${esc(r.sym)}"><td>${esc(r.sym)}<div class="asof">${esc(r.name||'')}</div></td><td>${esc(r.ind||'')}</td><td>${r.mc==null?'–':num(r.mc)}</td>
+          <td class="${cls(r.srs)}"><b>${r.srs==null?'–':r.srs.toFixed(1)}</b></td><td class="${cls(r.ars)}">${r.ars==null?'–':r.ars.toFixed(1)}</td><td>${mv(r.srs_prev,r.srs)}</td><td>${mv(r.ars_prev,r.ars)}</td>
+          <td>${r.since==null?R.lookback+'+':r.since}</td></tr>`}).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--mut)">No stock matches today.</td></tr>'}</tbody></table></div>
+    <div class="sub" style="margin-top:10px;line-height:1.5">Built from the public description of StockEdge's Adaptive Relative Strength scans. Their exact anchor rule is not published, so the ARS here uses our own rule (last Nifty 50 turning point after a 10% move) and the numbers will not match theirs. Not a recommendation.</div></div>`;
+  $('#rs-back').onclick=()=>{RK.view='home';goTab('scanners')};
+  $('#rs-pre').onclick=e=>{const k=e.target.dataset.pre;if(!k)return;RSS.pre=k;renderRS()};
+  $('#rs-q').oninput=e=>{RSS.q=e.target.value;const pos=e.target.selectionStart;renderRS();const n=$('#rs-q');n.focus();n.setSelectionRange(pos,pos)};
+  el.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th||!th.dataset.k)return;if(RSS.sort===th.dataset.k)RSS.dir=-RSS.dir;else{RSS.sort=th.dataset.k;RSS.dir=th.dataset.k==='sym'?1:-1}renderRS()};
+  el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(!tr)return;const st=STK[tr.dataset.s];if(st)openStock(tr.dataset.s)}}
+/*RS-END*/
+
+const TABS={rs:renderRS,mf:renderMF,overview:renderOverview,sectors:renderSectors,risk:renderRisk,options:renderOptions,momentum:renderMomentum,scanners:renderScanners,activity:renderActivity};
+function renderTab(){TABS[S.tab]();if(!lzIO)for(const k in LZ){const z=LZ[k];if(z.host===S.tab&&!z.manual)z.done=true}   // no IntersectionObserver: draw them with the tab
+  lzRefresh(S.tab)}
+if(D.mf)$('#nav-mf').hidden=false;
 renderPsegs();renderMovers();renderTab();
 pollLive();setInterval(()=>{if(!document.hidden)pollLive()},120000);
 window.__ready=true;

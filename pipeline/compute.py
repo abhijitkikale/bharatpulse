@@ -1,7 +1,7 @@
 """Turn raw fetched data into the JSON payload embedded in dashboard.html. Pure functions where possible (see tests/)."""
 import math
 import pandas as pd
-import momentum_scorer, rrg, champion, rank_screens
+import momentum_scorer, rrg, champion, rank_screens, rs_scanner
 from config import *
 
 OFFSETS = {"1W": pd.DateOffset(days=7), "1M": pd.DateOffset(months=1), "3M": pd.DateOffset(months=3),
@@ -207,7 +207,27 @@ def build_credit(nifty, move, hy):
             "hy_asof": hy.index.max().strftime("%d %b %Y"), "move_asof": move.index.max().strftime("%d %b %Y")}
 
 
-def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, credit=None, options=None, activity=None, ohlcv=None, rank_inputs=None):
+def build_macro(frame):
+    """Weekly Nifty 50 with Brent crude, the US dollar index and USD/INR on the same dates (frame columns nifty / brent / dxy / usd), for the Risk
+    Monitor long-run charts. Starts where Nifty starts; a series with too little data is left out. None when there is nothing to draw."""
+    if frame is None or "nifty" not in getattr(frame, "columns", []):
+        return None
+    df = frame.sort_index()
+    df = df[df["nifty"] > 0]
+    if len(df) < 100:
+        return None
+    out = {"d": [d.strftime("%Y-%m-%d") for d in df.index], "nifty": [_num(v) for v in df["nifty"]]}
+    for c in ("brent", "dxy", "usd"):
+        if c not in df.columns:
+            continue
+        s = df[c].where(df[c] > 0).ffill()
+        if s.notna().sum() >= 100:
+            out[c] = [_num(v) if pd.notna(v) else None for v in s]
+            out[c + "_asof"] = s.dropna().index.max().strftime("%d %b %Y")
+    return out if len(out) > 2 else None
+
+
+def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, credit=None, options=None, activity=None, ohlcv=None, rank_inputs=None, macro=None, mf=None):
     indices, asof, piv = build_indices(allx)
     stocks, members, dates = build_stocks(cons, px, mcap, indices, bench=piv["Nifty 50"] if "Nifty 50" in piv.columns else None)
     fwd = build_forward(members, px, mcap, feps or {})
@@ -225,12 +245,15 @@ def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, c
         "stocks": stocks, "dates": dates,
         "champion": champion.build_page(ohlcv, [s["s"] for s in stocks]) if ohlcv is not None else None,
         "rrg": rrg.build_rrg(piv, indices, members, px, names=[s["s"] for s in stocks]),
+        "rs": rs_scanner.build_rs(px, piv["Nifty 50"].dropna(), stocks) if "Nifty 50" in piv.columns else None,
         "momsa": momentum_scorer.build_page(px, piv["Nifty 50"].dropna(), [s["s"] for s in stocks]) if "Nifty 50" in piv.columns else None,
         "rank": rank_screens.build_page(px, ohlcv, *(rank_inputs[:1]), piv["Nifty 50"].dropna() if "Nifty 50" in piv.columns else None, stocks,
                                         *(rank_inputs[1:])) if rank_inputs else None,
         "global": build_global(gpx, piv) if gpx is not None else [],
         "flows": fii.dropna(how="all").to_dict("records"),
         "credit": build_credit(piv["Nifty 50"], *credit) if credit else None,
+        "macro": build_macro(macro),
+        "mf": mf,
         "options": options,
         "activity": activity,
         "status": status,

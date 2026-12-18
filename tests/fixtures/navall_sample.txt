@@ -1,0 +1,85 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+
+Open Ended Schemes(Equity Scheme - Large Cap Fund)
+
+Aditya Birla Sun Life Mutual Fund
+
+100001;INF209K01157;-;Aditya Birla Sun Life Large Cap Fund - Growth - Direct Plan;Direct Plan;Growth;609.66;17-Dec-2026
+100002;INF209K01165;INF209K01173;Aditya Birla Sun Life Large Cap Fund - IDCW - Direct Plan;Direct Plan;IDCW;41.20;17-Dec-2026
+100003;INF209K01181;-;Aditya Birla Sun Life Large Cap Fund - Regular Plan - Growth;Regular Plan;Growth;520.10;17-Dec-2026
+100004;INF209K01199;-;Aditya Birla Sun Life Large Cap Fund - Growth - Direct Plan - Bonus;;;300.10;17-Dec-2026
+100005;INF209K01207;-;Aditya Birla Sun Life Large Cap Fund - Direct Plan - Growth Option;;;12.345;17-Dec-2026
+
+Open Ended Schemes(Equity Scheme - Large & Mid Cap Fund)
+
+Axis Mutual Fund
+
+100010;INF846K01AA1;-;Axis Large & Mid Cap Fund - Direct Plan - Growth;;;31.5;17-Dec-2026
+100011;INF846K01AB9;-;Axis Large & Mid Cap Fund - Regular Plan - Growth;;;28.0;17-Dec-2026
+
+Open Ended Schemes(Equity Scheme - Value Fund)
+
+HDFC Mutual Fund
+
+100020;INF179K01AA1;-;HDFC Value Fund - Growth Plan - Direct Plan;;;80.1;17-Dec-2026
+100021;INF179K01AB9;-;HDFC Dividend Yield Fund - Growth Plan - Direct Plan;;;55.5;17-Dec-2026
+
+Open Ended Schemes(Equity Scheme - Contra Fund)
+
+Kotak Mahindra Mutual Fund
+
+100030;INF174K01AA1;-;Kotak Contra Fund;Direct Plan;Growth;187.9;17-Dec-2026
+
+Open Ended Schemes(Equity Scheme - Sectoral/ Thematic)
+
+quant Mutual Fund
+
+100040;INF966L01AA1;-;quant Healthcare Fund - Growth Option - Direct Plan;Direct Plan;Growth;30.0;17-Dec-2026
+100041;INF966L01AB9;-;quant Quantamental Fund - Growth Option - Direct Plan;Direct Plan;Growth;20.0;17-Dec-2026
+100042;INF966L01AC7;-;quant BFSI Fund - Growth Option - Direct Plan;Direct Plan;Growth;21.0;17-Dec-2026
+100043;INF966L01AD5;-;quant Teck Fund - Growth Option - Direct Plan;Direct Plan;Growth;22.0;17-Dec-2026
+100044;INF966L01AE3;-;quant Infrastructure Fund - Growth Option - Direct Plan;Direct Plan;Growth;23.0;17-Dec-2026
+100045;INF966L01AF0;-;quant PSU Fund - Growth Option - Direct Plan;Direct Plan;Growth;24.0;17-Dec-2026
+100046;INF966L01AG8;-;quant Consumption Fund - Growth Option - Direct Plan;Direct Plan;Growth;25.0;17-Dec-2026
+100047;INF966L01AH6;-;quant Manufacturing Fund - Growth Option - Direct Plan;Direct Plan;Growth;26.0;17-Dec-2026
+100048;INF109K01AA1;-;ICICI Prudential Quant Fund - Direct Plan - Growth;Direct Plan;Growth;27.0;17-Dec-2026
+100049;INF109K01AB9;-;ICICI Prudential Banking and Financial Services Fund - Direct Plan - Growth;Direct Plan;Growth;28.0;17-Dec-2026
+
+Open Ended Schemes(Equity Schemes - Mid Cap Fund)
+
+Nippon India Mutual Fund
+
+100050;INF204K01AA1;-;Nippon India Growth Mid Cap Fund - Direct Plan Growth Plan - Growth Option;;;3000.5;17-Dec-2026
+100051;INF204K01AB9;-;Nippon India Mid Cap Index Fund - Direct Plan - Growth;;;15.0;17-Dec-2026
+100052;INF204K01AC7;-;Nippon India Mid Cap Fund - Segregated Portfolio - Direct Plan - Growth;;;1.0;17-Dec-2026
+
+Open Ended Schemes(Equity Scheme - ELSS)
+
+SBI Mutual Fund
+
+100060;INF200K01AA1;-;SBI Long Term Equity Fund - Direct Plan - Growth;Direct Plan;Growth;400.0;17-Dec-2026
+100061;INF200K01AB9;-;SBI Long Term Equity Fund - Regular Plan - Growth;Regular Plan;Growth;350.0;17-Dec-2026
+
+Open Ended Schemes(Debt Scheme - Gilt Fund)
+
+SBI Mutual Fund
+
+100070;INF200K01AC7;-;SBI Magnum Gilt Fund - Direct Plan - Growth;Direct Plan;Growth;60.0;17-Dec-2026
+
+Open Ended Schemes(Hybrid Scheme - Aggressive Hybrid Fund)
+
+SBI Mutual Fund
+
+100080;INF200K01AD5;-;SBI Equity Hybrid Fund - Direct Plan - Growth;Direct Plan;Growth;300.0;17-Dec-2026
+
+Close Ended Schemes(Equity Scheme - ELSS)
+
+SBI Mutual Fund
+
+100090;INF200K01AE3;-;SBI Closed Tax Fund - Direct Plan - Growth;Direct Plan;Growth;10.0;17-Dec-2026
+
+Open Ended Schemes(Equity Scheme - Flexi Cap Fund)
+
+Parag Parikh Mutual Fund
+
+100095;INF879O01AA1;-;Parag Parikh Flexi Cap Fund - Direct Plan - Growth;Direct Plan;Growth;90.0;N.A.

@@ -4,6 +4,7 @@ import pandas as pd
 warnings.filterwarnings("ignore")
 sys.path.insert(0, ".")
 from config import *
+import mf_site
 import fetch, compute, build, fetch_fo, compute_options, fetch_bhav, compute_activity, fetch_fyers, rank_screens
 
 DATA.mkdir(exist_ok=True)
@@ -29,9 +30,9 @@ def main(cached=False):
     if cached:
         oc = DATA / "stock_ohlcv.pkl"
         ohlcv = pd.read_pickle(oc) if oc.exists() else None
-        status["Stock OHLCV (Champion patterns)"] = "cached" if ohlcv is not None else "not available (no saved copy)"
+        status["Stock OHLCV (chart patterns)"] = "cached" if ohlcv is not None else "not available (no saved copy)"
     else:
-        ohlcv, status["Stock OHLCV (Champion patterns)"] = fetch.fetch_stock_ohlcv(syms)
+        ohlcv, status["Stock OHLCV (chart patterns)"] = fetch.fetch_stock_ohlcv(syms)
     gcache = DATA / "global.pkl"
     gpx, status["Global indices + FX"] = (pd.read_pickle(gcache), "cached") if cached and gcache.exists() else fetch.fetch_global()
     if gpx is not None:
@@ -50,6 +51,8 @@ def main(cached=False):
     else:
         move, hy, status["MOVE + HY spread"] = fetch.fetch_credit()
         credit = (move, hy) if move is not None else None
+    macro, status["Long-run Nifty, Brent, dollar (Risk Monitor)"] = fetch.fetch_macro_long(cached=cached)
+    mf_info, status["Mutual funds (AMFI NAV, history, site files)"] = mf_site.refresh(cached=cached)
     fo, part, status["Options (F&O bhavcopy, participant OI)"] = fetch_fo.fetch_fo(download=not cached)
     vix = allx[allx["Index Name"] == "India VIX"].set_index("date")["Closing Index Value"].sort_index() if allx is not None else None
     def idx_ohlcv(name):                                     # daily open/high/low/close/volume of an NSE index
@@ -91,7 +94,7 @@ def main(cached=False):
         equity_l, extra = None, None
         status["BE-series stocks and ETFs (rank screens)"] = f"failed ({type(e).__name__})"
     payload = compute.assemble(allx, cons, px, mc, gpx, fii, status, feps, credit=credit, options=options, activity=activity, ohlcv=ohlcv,
-                               rank_inputs=(extra, bhav, equity_l))
+                               rank_inputs=(extra, bhav, equity_l), macro=macro, mf=mf_info)
     today_vals = {ix["label"]: ix["fpe"]["now"] for ix in payload["indices"] if "fpe" in ix}
     fwd_file = DATA / "fwd_pe.csv"
     if not cached and today_vals:

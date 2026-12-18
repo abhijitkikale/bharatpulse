@@ -64,6 +64,8 @@ jobs:
           cp dashboard.html _site/index.html
           # the simple trading journal (written to the repository by tools/publish_journal.py on the owner's PC after each session)
           if [ -f journal.html ]; then cp journal.html _site/journal.html; fi
+          # Mutual Funds tab: small data files the page loads when the tab opens (written by pipeline/mf_site.py inside the cached data/bhav folder)
+          if [ -d data/bhav/mf/site ]; then cp -r data/bhav/mf/site _site/mf; fi
       - name: Commit history files
         continue-on-error: true          # a clash with a push made while this build ran must never stop the dashboard from being published
         run: |

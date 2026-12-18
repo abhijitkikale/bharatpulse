@@ -72,5 +72,12 @@ GLOBAL = {
     "KOSPI (S.Korea)": ("^KS11", ("KRW=X", "per_usd")),
 }
 INR_FX = ("INR=X", "per_usd")
+# Risk Monitor long-run charts: Yahoo symbol -> payload key (weekly closes since 2005; Nifty 50 price history starts Sep 2007)
+MACRO_LONG = {"^NSEI": "nifty", "BZ=F": "brent", "DX-Y.NYB": "dxy", "INR=X": "usd"}
 
 PERIODS = ["1D", "1W", "1M", "3M", "6M", "1Y", "3Y", "5Y"]
+
+# Mutual Funds tab (see docs/superpowers/specs/2026-12-18-mutual-funds-design.md)
+MF_MIN_PEERS = 8            # a group needs this many eligible funds to get a rank
+MF_MIN_AGE_YEARS = 3        # younger funds show numbers but are not ranked
+AMFI_NAV_URL = "https://portal.amfiindia.com/spages/NAVAll.txt"

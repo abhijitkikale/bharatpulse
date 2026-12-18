@@ -388,6 +388,36 @@ def fetch_credit():
     return move, hy, ("ok" if ok and notes[0].startswith("HY spread live") else "partial") + " (" + "; ".join(notes) + ")"
 
 
+# ---------- long-run macro series for the Risk Monitor: Nifty 50, Brent crude, US dollar index, USD/INR (weekly) ----------
+def fetch_macro_long(cached=False):
+    """Weekly closes since 2005 (Yahoo) for MACRO_LONG, columns nifty / brent / dxy / usd. A copy is kept in data/bhav/macro_long.pkl (a folder the
+    Actions cache already holds) so a Yahoo outage falls back to the last good copy. Never raises: returns (frame or None, status)."""
+    f = DATA / "bhav" / "macro_long.pkl"
+    stored = None
+    try:
+        stored = pd.read_pickle(f) if f.exists() else None
+    except Exception:
+        stored = None
+    if cached:
+        return stored, "cached" if stored is not None else "unavailable (no stored copy)"
+    try:
+        raw = yf.download(list(MACRO_LONG), start="2005-01-01", auto_adjust=True, progress=False)["Close"].dropna(how="all")
+        raw = raw.rename(columns=MACRO_LONG)
+        if not {"nifty", "brent"} <= set(raw.columns) or raw["nifty"].notna().sum() < 1000 or raw["brent"].notna().sum() < 1000:
+            raise ValueError("too little history")
+        last = raw.index.max()
+        wk = raw.resample("W-FRI").last().dropna(how="all")
+        wk.index = [min(i, last) for i in wk.index]               # the newest week ends on the last real trading day, not a future Friday
+        wk = wk[~wk.index.duplicated(keep="last")]
+        f.parent.mkdir(parents=True, exist_ok=True)
+        wk.to_pickle(f)
+        return wk, f"ok ({last:%d-%b-%Y}; {len(wk)} weeks)"
+    except Exception as e:
+        if stored is not None:
+            return stored, f"stored copy ({type(e).__name__}); last {stored.index.max():%d-%b-%Y}"
+        return None, f"unavailable ({type(e).__name__})"
+
+
 # ---------- NSE end-of-day price file: fills trading days Yahoo has not published yet ----------
 BHAV_URL = "https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{:%d%m%Y}.csv"
 
