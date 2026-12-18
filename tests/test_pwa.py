@@ -1,7 +1,7 @@
 """The page must stay installable on Android / iPhone: manifest, icons, service worker, CSP allowances and the workflow copy step."""
 import json
 from pathlib import Path
-from PIL import Image
+import struct
 
 def png_size(f):
     b = f.read_bytes()
