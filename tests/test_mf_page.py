@@ -133,6 +133,6 @@ def test_every_scanner_and_score_part_has_a_popout_whose_numbers_match_the_rules
 
 def test_tab_order_and_names():
     t = TEMPLATE.read_text(encoding="utf-8")
-    nav = re.search(r'<nav id="nav">(.*?)</nav>', t, re.S).group(1)
-    labels = re.findall(r">([^<]+)</button>", nav)
+    nav = re.search(r'<nav id="nav"[^>]*>(.*?)</nav>', t, re.S).group(1)
+    labels = re.findall(r"<span>([^<]+)</span></button>", nav)
     assert labels == ["Overview", "Sectors", "Market Activity", "Stock Scanners", "Mutual Funds", "Risk Monitor", "Options"]
