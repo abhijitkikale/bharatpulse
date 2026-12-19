@@ -121,7 +121,8 @@ def build_mf(universe, store, asof=None, outdir=SITE_DIR, min_peers=MF_MIN_PEERS
         raise ValueError(f"fund count fell from {before} to {len(fleet)}; kept the previous files")
     outdir.mkdir(parents=True, exist_ok=True)
     for old in outdir.glob("*.json"):
-        old.unlink()
+        if old.name != "model.json":                  # written by model_portfolio after this step; kept if tonight's build of it fails
+            old.unlink()
     for name, t in texts.items():
         (outdir / name).write_text(t, encoding="utf-8")
     return {"asof": index["asof"], "files": len(texts), "funds": len(fleet), "groups": len(glist), "no_history": no_history, "inactive": inactive}
@@ -134,13 +135,19 @@ def refresh(cached=False, outdir=SITE_DIR, store_path=None, fetch_text=None, fet
         return site_info(outdir), "cached"
     try:
         store = mf_history.NavStore(store_path or mf_history.DEFAULT_PATH).load()
-        universe = mf_universe.build_universe((fetch_text or mf_universe.fetch_navall)())
+        text = (fetch_text or mf_universe.fetch_navall)()
+        universe = mf_universe.build_universe(text)
         added = store.update_from_daily(universe)
         live = active(universe, store)
         bf = mf_history.backfill(store, [f["code"] for f in live], fetcher=fetcher or mf_history.fetch_scheme_history, max_seconds=max_seconds)
         store.save()
         r = build_mf(universe, store, outdir=outdir, loading={"left": bf["left"] + bf["failed"], "total": len(live)})
+        try:                                          # the model portfolio is a side product: its failure never costs the fund files
+            import model_portfolio
+            mp = "; model portfolio: " + model_portfolio.refresh(store, mf_universe.parse_navall(text), outdir, fetcher=fetcher)
+        except Exception as e:
+            mp = f"; model portfolio failed ({type(e).__name__}: {str(e)[:60]}), previous kept"
         return site_info(outdir), (f"{r['funds']} funds in {r['groups']} groups as of {r['asof']}; +{added} NAVs, history loaded {bf['loaded']}, "
-                                    f"failed {bf['failed']}, left {bf['left']}, without history {r['no_history']}")
+                                    f"failed {bf['failed']}, left {bf['left']}, without history {r['no_history']}" + mp)
     except Exception as e:
         return site_info(outdir), f"failed ({type(e).__name__}: {str(e)[:80]}); kept the previous files" if site_info(outdir) else f"failed ({type(e).__name__}: {str(e)[:80]})"
