@@ -48,7 +48,7 @@ def test_index_box_ranks_old_funds_by_3y_return_and_puts_young_ones_after_unrank
     assert names == ["Old", "Old", "Young"]                               # best old fund first, then the other old one, then the oldest young fund
     assert box["funds"][0]["n"].startswith("Old high") and box["funds"][0]["rank"] == 1 and box["funds"][0]["of"] == 2
     assert box["funds"][1]["rank"] == 2
-    assert box["funds"][2]["rank"] is None and box["funds"][2]["ix"] is True
+    assert box["funds"][2]["rank"] is None and box["funds"][2]["t"] == "i"
     assert "2 with 3 years" in box["note"]
     json.dumps(box, allow_nan=False)                                       # no NaN leaks into the file
 
@@ -95,10 +95,14 @@ def test_build_and_refresh_write_a_valid_model_file(tmp_path):
     store = H.NavStore(tmp_path / "n.pkl")
     msg = MP.refresh(store, rows, site, fetcher=lambda code, **k: series[code])
     model = json.loads((site / MP.FILE).read_text(encoding="utf-8"))
-    assert set(model["boxes"]) == {"g0", "g1", "g2", "vL", "vMS", "mL", "mMS"}
-    assert len(model["boxes"]["g0"]["funds"]) == 3 and len(model["boxes"]["mL"]["funds"]) == 3
-    assert [f["rank"] for f in model["boxes"]["mL"]["funds"]] == [1, 2, 3]  # three ranked funds fill the box; the 1-year-old one is not needed
-    assert model["boxes"]["vMS"]["funds"][0]["rank"] == 1 and model["boxes"]["vL"]["funds"] == []
+    cats = model["cats"]
+    assert {"large", "mid", "small", "vMS", "mL"} <= set(cats) and "vL" not in cats and "liquid" not in cats   # empty categories are left out; no AUM list offline
+    assert len(cats["large"]["funds"]) == 3 and len(cats["mL"]["funds"]) == 3
+    assert [f["rank"] for f in cats["mL"]["funds"]] == [1, 2, 3]  # three ranked funds fill the box; the 1-year-old one is not needed
+    assert cats["vMS"]["funds"][0]["rank"] == 1
+    cols = {c["id"]: c for c in model["cols"]}
+    assert cols["growth"]["default"] == [["large", 50], ["mid", 25], ["small", 25]] and cols["value"]["default"] == [["vMS", 50]]   # vL has no funds yet
+    assert "liquid" not in cols["value"]["options"] and "vMS" in cols["value"]["options"]
     assert "picks" in msg
 
 
@@ -121,5 +125,50 @@ def test_page_wires_the_model_portfolio_with_the_past_returns_warning():
     t = (pathlib.Path(__file__).resolve().parent.parent / "pipeline" / "template.html").read_text(encoding="utf-8")
     assert 'id="mfm-body"' in t and "fetch('mf/model.json')" in t
     assert "Returns on past performance cannot be guaranteed" in t
-    assert "Fix the percentages to see the split" in t and "mfm-rs-r" in t and "mfm-rs-c" in t       # warning, and separate resets for size and style
+    assert "Fix the percentages to see the split" in t and "mfm-rs-r" in t and "mfm-rs-c" in t       # warning, and separate resets for rows and columns
+    assert "mfm-add" in t and "Fund: " in t and "Search stock, index or fund" in t                    # categories can be added per column; funds are searchable
     assert "Math.max(1000,Math.ceil" in t and "total<=1000" in t                                     # rounding rule
+
+
+def _aum_html(rows):
+    return "<table>" + "".join(f"<tr><td>{n}</td><td>{a}</td><td>0</td></tr>" for n, a in rows) + "</table>"
+
+
+def test_aum_names_match_between_amfi_report_and_nav_file():
+    import mf_aum
+    assert mf_aum.norm("Axis Liquid Fund - Direct Plan - Growth") == mf_aum.norm("AXIS LIQUID FUND - DIRECT - GROWTH OPTION") == "axisliquidfund"
+    got = mf_aum.parse(_aum_html([("Axis Liquid Fund - Direct Plan - Growth", "1,000,000.00"), ("Axis Liquid Fund - Regular Plan - Growth", "5.0"),
+                                  ("Axis Liquid Fund - Direct - IDCW", "7.0")]))
+    assert got == {"axisliquidfund": 10000.0}                               # lakh -> crore; Regular and IDCW rows left out
+    assert mf_aum.quarters(pd.Timestamp("2026-12-20").date())[0] == ("01-Oct-2026", "October - December 2026")
+    assert mf_aum.quarters(pd.Timestamp("2026-01-05").date())[1][1] == "October - December 2025"
+
+
+def test_aum_refresh_caches_and_keeps_the_last_copy_when_amfi_fails(tmp_path):
+    import mf_aum
+    big = _aum_html([(f"Fund {i} - Direct Plan - Growth", "100") for i in range(600)])
+    path = tmp_path / "aum.json"
+    day = pd.Timestamp("2026-12-20").date()
+    calls = []
+    first = mf_aum.refresh(path, today=day, getter=lambda dt, label: (calls.append(label), "" if len(calls) == 1 else big)[1])
+    assert first["label"] == "July - September 2026" and len(first["aum"]) == 600     # Oct-Dec not published yet: falls back one quarter
+    assert mf_aum.refresh(path, today=day, getter=lambda *a: 1 / 0)["got"] == "2026-12-20"   # fresh enough: no new request
+    later = mf_aum.refresh(path, today=pd.Timestamp("2027-02-01").date(), getter=lambda *a: 1 / 0)
+    assert later["label"] == "July - September 2026"                                   # AMFI down: last good copy stays
+    assert mf_aum.refresh(tmp_path / "none.json", today=day, getter=lambda *a: 1 / 0) is None
+
+
+def test_debt_funds_are_the_largest_by_aum_and_ranked_on_safety_first():
+    cat = "Open Ended Schemes(Debt Scheme - Liquid Fund)"
+    rows = [row(i, f"House{i} Liquid Fund - Direct Plan - Growth", cat=cat, amc=f"House{i} Mutual Fund") for i in range(1, 15)]
+    rows += [row(99, "House99 Liquid Fund - Direct Plan - Growth", cat="Open Ended Schemes(Debt Scheme - Gilt Fund)"), row(98, "Reg Liquid Fund - Regular Plan - Growth", plan="Regular Plan", cat=cat)]
+    import mf_aum
+    aum = {mf_aum.norm(r["name"]): 100.0 * r["code"] for r in rows}
+    got = MP.debt_universe(rows, aum, top=10)
+    liquid = sorted(f["code"] for f in got if f["cat"] == "liquid")
+    assert liquid == list(range(5, 15)) and [f["cat"] for f in got if f["code"] == 99] == ["gilt"]    # the 10 largest only; Regular plan left out
+    fs = [{"code": f["code"], "name": f["name"], "amc": f["amc"], "aum": f["aum"], "series": navs(4, 0.06 + f["code"] / 1000, f["code"], vol=0.0005 * (1 + f["code"] % 4))} for f in got if f["cat"] == "liquid"]
+    box = MP.debt_box(fs, "Liquid fund", ANCHOR)
+    assert len(box["funds"]) == 3 and all(f["t"] == "d" and f["aum"] for f in box["funds"]) and box["funds"][0]["rank"] == 1
+    assert len({f["a"] for f in box["funds"]}) == 3
+    json.dumps(box, allow_nan=False)

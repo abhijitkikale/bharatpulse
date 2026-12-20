@@ -316,13 +316,16 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 .mfm-ctl input{background:var(--card2);border:1px solid var(--line2);color:var(--txt);border-radius:10px;padding:8px 12px;font:600 1.05rem var(--display);width:170px}.mfm-ctl input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
 #mfm-tot{color:var(--mut);font-size:var(--fs-5)}#mfm-tot b{color:var(--txt)}
 .mfm-tune{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;color:var(--mut);font-size:var(--fs-5)}.mfm-tune .btn:first-of-type{margin-left:auto}.mfm-tune .btn:disabled{opacity:.35;cursor:default}
-.mfm-chip{border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--txt2)}.mfm-chip.ok{color:var(--pos);border-color:rgba(34,211,238,.4)}.mfm-chip.no{color:var(--neg);border-color:var(--neg)}
+.mfm-chip{border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--txt2);font-size:var(--fs-5);white-space:nowrap}.mfm-chip.ok{color:var(--pos);border-color:rgba(34,211,238,.4)}.mfm-chip.no{color:var(--neg);border-color:var(--neg)}
 .mfm-bad{margin-top:10px;padding:9px 12px;border-left:3px solid var(--neg);background:rgba(251,113,133,.1);font-size:var(--fs-4)}.mfm-bad[hidden]{display:none}
-.mfm-grid{display:grid;grid-template-columns:110px 1.5fr 1fr 1fr;grid-template-rows:auto 1fr 1fr 1fr;gap:10px;margin-top:16px}
-.mfm-ch,.mfm-rh{display:flex;flex-direction:column;justify-content:center}.mfm-ch{align-items:center;text-align:center;padding:6px}.mfm-ch b,.mfm-rh b{font:600 var(--fs-3) var(--display)}
-.mfm-st{display:inline-flex;align-items:center;gap:6px;margin-top:2px}.mfm-st button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 1rem/1 var(--body);cursor:pointer;padding:0}
+.mfm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;align-items:start}
+.mfm-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mfm-ch{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:2px 0 4px}.mfm-ch b{font:600 var(--fs-3) var(--display)}
+.mfm-st{display:inline-flex;align-items:center;gap:6px}.mfm-st button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--txt);font:600 1rem/1 var(--body);cursor:pointer;padding:0}
 .mfm-st button:hover:not(:disabled){border-color:var(--pos)}.mfm-st button:disabled{opacity:.3;cursor:default}.mfm-pv{min-width:3ch;text-align:center;color:var(--pos);font:600 var(--fs-4) var(--display)}
 .mfm-cell{border:1px solid var(--line2);border-radius:14px;padding:12px;background:rgba(34,211,238,var(--a,.05));display:flex;flex-direction:column;gap:9px}
+.mfm-cl{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.mfm-cl b{font:600 var(--fs-3) var(--display);line-height:1.2}
+.mfm-x{border:0;background:transparent;color:var(--mut);font:400 1.15rem/1 var(--body);cursor:pointer;padding:0 2px;border-radius:6px}.mfm-x:hover{color:var(--neg)}
 .mfm-cw{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.mfm-amt{font:700 1.55rem var(--display);line-height:1}.mfm-amt.dash{color:var(--mut)}.mfm-cw small{color:var(--mut);font-size:var(--fs-5)}
 .mfm-pk{border-top:1px solid var(--line);padding-top:9px;cursor:pointer;border-radius:8px}.mfm-pk:first-of-type{border-top:0;padding-top:0}.mfm-top{display:flex;align-items:center;gap:8px}
 .mfm-tag{font-size:var(--fs-6);text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line2);border-radius:999px;padding:0 7px;color:var(--mut)}.mfm-pk:first-of-type .mfm-tag{color:var(--acc)}
@@ -330,13 +333,33 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 .mfm-nm{font:600 var(--fs-4) var(--display);line-height:1.25}.mfm-nm::after{content:" \25BE";font:400 .75rem var(--body);color:var(--mut)}.mfm-pk.open .mfm-nm::after{content:" \25B4"}
 .mfm-det{display:none;margin-top:4px;color:var(--txt2);font-size:var(--fs-5)}.mfm-pk.open .mfm-det{display:block}.mfm-det b{color:var(--txt)}.mfm-det span{margin-right:12px;white-space:nowrap}.mfm-det .why{color:var(--mut);margin-top:2px}
 .mfm-foot{margin-top:auto;color:var(--mut);font-size:var(--fs-6);border-top:1px solid var(--line);padding-top:7px}
+.mfm-add{width:100%;background:transparent;border:1px dashed var(--line2);color:var(--txt2);border-radius:12px;padding:9px 8px;font:500 var(--fs-5) var(--body);cursor:pointer}.mfm-add:hover{border-color:var(--pos);color:var(--txt)}
 .mfm-proj{margin-top:22px;border:1px solid var(--line2);border-radius:14px;padding:14px 16px}.mfm-ph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.mfm-ph h3{font:600 var(--fs-2) var(--display);margin:0}
 .mfm-warn{margin:10px 0;padding:8px 12px;border-left:3px solid var(--neg);background:rgba(251,113,133,.08);color:var(--txt2);font-size:var(--fs-5)}.mfm-warn b{color:var(--neg)}
 #mfm-pt{border-collapse:collapse;width:100%}#mfm-pt th,#mfm-pt td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:var(--fs-4)}#mfm-pt th:first-child,#mfm-pt td:first-child{text-align:left;color:var(--txt2);white-space:normal}#mfm-pt th{color:var(--mut);font-weight:500}#mfm-pt td b{font:700 1.05rem var(--display)}#mfm-pt .g{color:var(--pos)}#mfm-pt .lo td{color:var(--mut)}
 .mfm-how{margin-top:8px;color:var(--mut);font-size:var(--fs-5)}.mfm-how summary{color:var(--txt2)}.mfm-how p{margin:6px 0}#mfm-rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 16px}#mfm-rates b{color:var(--txt)}
 .mfm-note{color:var(--mut);font-size:var(--fs-5);max-width:95ch;margin-top:16px;line-height:1.5}.mfm-note b{color:var(--txt2)}
+.mfm-sel{display:none}.mfm-of{display:inline}
 @media(max-width:560px){.mfm-proj{padding:12px 10px}#mfm-pt th,#mfm-pt td{padding:7px 3px;font-size:.74rem}#mfm-pt td b{font-size:.72rem}#mfm-pt th:first-child,#mfm-pt td:first-child{width:23%;font-size:.72rem}#mfm-pt{table-layout:fixed}}
-@media(max-width:860px){.mfm-grid{display:flex;flex-direction:column}.mfm-grid>div:first-child{display:none}.mfm-ch{flex-direction:row;justify-content:space-between;align-items:center;text-align:left;padding:8px 2px;border-bottom:1px solid var(--line)}.mfm-rh{flex-direction:row;gap:10px;align-items:center;justify-content:center;margin-top:10px}.mfm-cell::before{content:attr(data-s);color:var(--pos);font:600 var(--fs-4) var(--display)}}
+@media(max-width:860px){
+#mfm-main{display:flex;flex-direction:column}#mfm-sub{display:none}.mfm-of{display:none}
+.mfm-ctl{order:1;margin-top:10px;gap:8px 10px}.mfm-ctl input{width:130px;min-width:0}#mfm-tot{flex-basis:100%}
+.mfm-grid{order:2;gap:6px;margin-top:10px}.mfm-col{gap:6px}
+.mfm-ch{gap:3px}.mfm-ch b{font-size:.88rem}.mfm-ch .mfm-chip{font-size:.66rem;padding:0 6px}
+.mfm-st{gap:3px}.mfm-st button{width:24px;height:24px;font-size:.95rem}.mfm-pv{min-width:2.7ch;font-size:.78rem}
+.mfm-cell{padding:7px 5px;border-radius:10px;gap:4px;cursor:pointer;align-items:center;text-align:center}
+.mfm-cell .mfm-pk,.mfm-cell .mfm-foot{display:none}
+.mfm-cl{width:100%}.mfm-cl b{font-size:.74rem;flex:1;text-align:left}.mfm-x{font-size:1rem}
+.mfm-cw{flex-direction:column;align-items:center;gap:1px}.mfm-amt{font-size:1rem}.mfm-cw small{font-size:.7rem}
+.mfm-cell.sel{outline:2px solid var(--acc);outline-offset:-1px}
+.mfm-add{padding:7px 2px;font-size:.72rem;border-radius:10px}
+.mfm-tune{order:3;margin-top:10px;gap:6px}.mfm-tune>span:first-child{display:none}.mfm-tune .btn:first-of-type{margin-left:auto}.mfm-tune .btn{padding:3px 9px;font-size:.74rem}.mfm-chip{font-size:.74rem;padding:2px 8px}
+.mfm-bad{order:4}
+.mfm-sel{display:block;order:5;margin-top:12px;border:1px solid var(--line2);border-radius:14px;padding:12px}
+.mfm-sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.mfm-sh b{font:600 var(--fs-3) var(--display)}.mfm-sh span{color:var(--mut);font-size:var(--fs-5)}
+.mfm-sel .mfm-pk{margin-top:9px}
+.mfm-proj{order:6}.mfm-note{order:7}
+}
 </style>
 </head>
 <body>
@@ -346,7 +369,7 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
   <span class="sp"></span>
   <button class="hbtn vpill" id="vpill" title="Figures are still being verified. Open About for details."><i></i>Being verified</button>
   <button class="hbtn icon" id="gear" aria-label="About, data health and settings" title="About, data health and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <div class="hctl"><input class="search" id="search" list="searchlist" placeholder="Search stock or index…" autocomplete="off" aria-label="Search stock or index">
+  <div class="hctl"><input class="search" id="search" list="searchlist" placeholder="Search stock, index or fund…" autocomplete="off" aria-label="Search stock, index or fund">
     <datalist id="searchlist"></datalist>
     <span class="asof">All charts</span><div class="seg" id="periods" title="Sets the period on every chart. Each chart also has its own buttons. 3Y and 5Y are annualised."></div></div>
 </header>
@@ -632,9 +655,11 @@ segBind('#peMetric','peMetric',()=>renderVal());segBind('#peRange','peRange',()=
 
 /* ---------- search ---------- */
 $('#searchlist').innerHTML = D.indices.map(i=>`<option value="Index: ${esc(i.label)}">`).join('')+D.stocks.map(s=>`<option value="${esc(s.s)} — ${esc(s.n)}">`).join('');
+$('#search').addEventListener('focus',()=>{if(!D.mf)return;if(MF.ix)mfSearchFill();else mfLoad()},{once:false});
 $('#search').addEventListener('change',e=>{
   const v=e.target.value.trim();let m;
-  if(v.startsWith('Index: ')&&IDX[v.slice(7)])openIndex(v.slice(7),true);
+  if(v.startsWith('Fund: ')&&MF.sidx&&MF.sidx.has(v.slice(6))){const c=MF.sidx.get(v.slice(6));goTab('mf');MF.fund=c;MF.preset=null;renderMF();window.scrollTo(0,0)}
+  else if(v.startsWith('Index: ')&&IDX[v.slice(7)])openIndex(v.slice(7),true);
   else if((m=v.split(' — ')[0].toUpperCase())&&STK[m])openStock(m,true);
   else{const q=v.toLowerCase();const hit=D.stocks.find(s=>s.n.toLowerCase().includes(q)||s.s.toLowerCase()===q);if(hit)openStock(hit.s,true)}
   e.target.value='';e.target.blur()});
@@ -2116,8 +2141,12 @@ function mfLoad(){
   if(MF.ix||MF.loading)return;MF.loading=true;MF.error=null;
   fetch('mf/index.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
     MF.ix=j;MF.loading=false;MF.w=Object.assign({},j.defaults.weights);MF.minAge=j.defaults.min_age;MF.minPeers=j.defaults.min_peers;
-    const first=j.cats.find(c=>c.key==='flexi')||j.cats[0];MF.hidden=mfHiddenLoad();MF.cat=first.key;MF.grp=null;MF.built=false;renderMF()
+    const first=j.cats.find(c=>c.key==='flexi')||j.cats[0];MF.hidden=mfHiddenLoad();MF.cat=first.key;MF.grp=null;MF.built=false;mfSearchFill();renderMF()
   }).catch(e=>{MF.loading=false;MF.error=String(e&&e.message||e);renderMF()})}
+function mfSearchFill(){   // adds the funds to the search suggestions once the fund list is in
+  if(MF.sidx||!MF.ix)return;MF.sidx=new Map();
+  MF.ix.fleet.forEach(f=>{let n=f.n.replace(/\s*-\s*Direct.*$/i,'').trim();if(MF.sidx.has(n))n+=' ('+f.a.replace(/\s*mutual fund\s*$/i,'')+')';MF.sidx.set(n,f.c)});
+  $('#searchlist').insertAdjacentHTML('beforeend',[...MF.sidx.keys()].map(n=>`<option value="Fund: ${esc(n)}">`).join(''))}
 function mfGroupsOf(cat){return MF.ix.groups.filter(g=>g.cat===cat&&!MF.hidden.has(g.id))}
 function mfVisibleCats(){return MF.ix.cats.filter(c=>mfGroupsOf(c.key).length)}
 function mfHiddenSave(){try{localStorage.setItem('bp_mf_hidden',JSON.stringify([...MF.hidden]))}catch(e){}}
@@ -2176,80 +2205,101 @@ function mfBandCell(rk,minAge){
   if(!rk||!rk.ranked)return'<span class="badge b-n">not ranked</span>';
   const d=rk.isnew?'new':(rk.delta>0?'+':'')+rk.delta.toFixed(0);
   return`<span class="badge ${MF_BANDCLS[rk.band]}" title="Rank percentile change over 3 months: ${d}">${rk.band}</span>`}
-/* ---- Mutual Funds: model portfolio (Size x Style grid, amount split, "if past returns continued") ---- */
-const MFM={m:null,err:null,loading:false,R:[50,25,25],C:[65,15,20],amt:50000,mode:'sip',open:false,built:false};
-const MFM_DR=[50,25,25],MFM_DC=[65,15,20],MFM_BOXES=['g0','g1','g2','vL','vMS','mL','mMS'];
-const MFM_NAMES={g0:'Growth Large Cap',g1:'Growth Mid Cap',g2:'Growth Small Cap',vL:'Value Large',vMS:'Value Mid & Small',mL:'Momentum Large',mMS:'Momentum Mid & Small'};
-const MFM_PLACE={g0:'grid-row:2;grid-column:2',g1:'grid-row:3;grid-column:2',g2:'grid-row:4;grid-column:2',vL:'grid-row:2;grid-column:3',vMS:'grid-row:3 / span 2;grid-column:3',mL:'grid-row:2;grid-column:4',mMS:'grid-row:3 / span 2;grid-column:4'};
-const MFM_STYLE={g0:'Growth',g1:'Growth',g2:'Growth',vL:'Value',vMS:'Value',mL:'Momentum',mMS:'Momentum'};
+/* ---- Mutual Funds: model portfolio (style columns, each with its own categories; amount split; "if past returns continued") ---- */
+const MFM={m:null,err:null,loading:false,C:[65,15,20],rows:null,amt:50000,mode:'sip',open:false,built:false,sel:null};
+const MFM_DC=[65,15,20];
 const mfmInr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const mfmPc=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
-function mfmWeights(){const R=MFM.R,C=MFM.C;return{g0:R[0]*C[0]/100,g1:R[1]*C[0]/100,g2:R[2]*C[0]/100,vL:R[0]*C[1]/100,vMS:(R[1]+R[2])*C[1]/100,mL:R[0]*C[2]/100,mMS:(R[1]+R[2])*C[2]/100}}
-function mfmRate(b){const f=(MFM.m.boxes[b].funds||[])[0];if(!f)return 0;const v=[f.r3,f.r5].filter(x=>x!=null);return v.length?v.reduce((a,c)=>a+c,0)/v.length:(f.r1||0)}
+const mfmSum=a=>a.reduce((s,x)=>s+x,0);
+const mfmDefRows=()=>MFM.m.cols.map(c=>c.default.map(r=>r.slice()));
+const mfmEqual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function mfmFlat(){const o=[];MFM.rows.forEach((rs,ci)=>rs.forEach(([k,p])=>o.push({k,ci,p,w:MFM.C[ci]*p/100})));return o}
+function mfmRate(k){const f=(MFM.m.cats[k].funds||[])[0];if(!f)return 0;const v=[f.r3,f.r5].filter(x=>x!=null);return v.length?v.reduce((a,c)=>a+c,0)/v.length:(f.r1||0)}
 function mfmFund(f,i){
-  const rk=f.ix?(f.rank?`#${f.rank} of ${f.of}`:`New · ${(f.age||0).toFixed(1)} yrs`):`#${f.rank} of ${f.of}`;
+  const t=f.t||'a',own=t==='i'||t==='d';
+  const rk=f.rank?`#${f.rank} of ${f.of}`:(own?`New · ${(f.age||0).toFixed(1)} yrs`:'');
   const q=f.q?['','Top quartile','2nd quartile','3rd quartile','Bottom quartile'][f.q]:'';
-  const why=f.ix?(f.rank?'Ranked by 3-year return':'Under 3 years old, not ranked yet'):q;
+  const why=t==='i'?(f.rank?'Ranked by 3-year return':'Under 3 years old, not ranked yet'):t==='d'?(f.rank?'Ranked on safety first, then yield':'Under 1 year old, not ranked yet'):q;
   return `<div class="mfm-pk" tabindex="0" role="button" aria-expanded="false"><div class="mfm-top"><span class="mfm-tag">${i?'Option '+(i+1):'Preferred'}</span><span class="mfm-rk">${rk}</span><span class="mfm-y ${(f.r1||0)>=0?'pos':'neg'}">${mfmPc(f.r1)} <small>1Y</small></span></div>
-    <div class="mfm-nm">${esc(f.n)}</div><div class="mfm-det"><div>${esc(f.a)}${f.ix?' · index fund':''}</div><div>${f.score!=null?`<span>Score <b>${Math.round(f.score)}/100</b></span>`:''}<span>3Y/yr <b>${mfmPc(f.r3)}</b></span><span>5Y/yr <b>${mfmPc(f.r5)}</b></span></div><div class="why">${esc(why)} · worst fall ${mfmPc(f.mdd)} · ${(f.age||0).toFixed(1)} yrs old</div></div></div>`}
-function mfmStep(ax,i,w){return `<div class="mfm-st"><button type="button" data-ax="${ax}" data-i="${i}" data-d="-5" aria-label="Less">−</button><span class="mfm-pv" id="mfm-${ax}${i}">${w}%</span><button type="button" data-ax="${ax}" data-i="${i}" data-d="5" aria-label="More">+</button></div>`}
-function mfmBuild(){
-  const bx=MFM.m.boxes,rows=['Large Cap','Mid Cap','Small Cap'],cols=['Growth','Value','Momentum'];
-  const cell=b=>`<div class="mfm-cell" id="mfm-c-${b}" data-s="${MFM_STYLE[b]}${b==='vMS'||b==='mMS'?' · Mid & Small':''}" style="${MFM_PLACE[b]}"><div class="mfm-cw"><span class="mfm-amt" id="mfm-a-${b}">₹0</span><small id="mfm-w-${b}"></small></div>${(bx[b].funds||[]).map(mfmFund).join('')||'<div class="sub">No fund could be ranked for this box yet.</div>'}<div class="mfm-foot">${esc(bx[b].note||'')}</div></div>`;
-  $('#mfm-grid').innerHTML='<div></div>'+cols.map((n,i)=>`<div class="mfm-ch"><b>${n}</b>${mfmStep('c',i,MFM.C[i])}</div>`).join('')
-    +rows.map((n,i)=>`<div class="mfm-rh" style="grid-row:${i+2};grid-column:1"><b>${n}</b>${mfmStep('r',i,MFM.R[i])}</div>`).join('')+MFM_BOXES.map(cell).join('');
-  MFM.built=true}
-function mfmSplit(wt,total){   // each box rounds up to the next 1,000 (never under 1,000); up to 1,000 in all: steps of 500, biggest boxes first
-  const w=MFM_BOXES.map(b=>wt[b]),sum=w.reduce((a,c)=>a+c,0);if(total<=0)return w.map(()=>0);
-  if(total<=1000){const u=Math.ceil(total/500),raw=w.map(x=>x/sum*u),base=raw.map(Math.floor);let left=u-base.reduce((a,c)=>a+c,0);raw.map((r,i)=>[r-base[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>base[i]++);return base.map(x=>x*500)}
+    <div class="mfm-nm">${esc(f.n)}</div><div class="mfm-det"><div>${esc(f.a)}${t==='i'?' · index fund':t==='d'?' · debt fund':''}</div><div>${f.aum?`<span>AUM <b>₹${f.aum.toLocaleString('en-IN')} cr</b></span>`:''}${f.score!=null?`<span>Score <b>${Math.round(f.score)}/100</b></span>`:''}<span>3Y/yr <b>${mfmPc(f.r3)}</b></span><span>5Y/yr <b>${mfmPc(f.r5)}</b></span></div><div class="why">${esc(why)} · worst fall ${mfmPc(f.mdd)} · ${(f.age||0).toFixed(1)} yrs old</div></div></div>`}
+function mfmStep(id,attrs,w){return `<div class="mfm-st"><button type="button" ${attrs} data-d="-5" aria-label="Less">−</button><span class="mfm-pv" id="${id}">${w}%</span><button type="button" ${attrs} data-d="5" aria-label="More">+</button></div>`}
+function mfmTile(r){
+  const k=r[0],c=MFM.m.cats[k];
+  return `<div class="mfm-cell" id="mfm-c-${k}" data-k="${k}"><div class="mfm-cl"><b>${esc(c.label)}</b><button type="button" class="mfm-x" data-k="${k}" aria-label="Remove ${esc(c.label)}" title="Remove">×</button></div>
+    <div class="mfm-cw"><span class="mfm-amt" id="mfm-a-${k}">₹0</span><small id="mfm-w-${k}"></small></div>${mfmStep('mfm-p-'+k,'data-ax="r" data-k="'+k+'"',r[1])}
+    ${(c.funds||[]).map(mfmFund).join('')}<div class="mfm-foot">${esc(c.note||'')}</div></div>`}
+function mfmColumn(ci){
+  const col=MFM.m.cols[ci],rs=MFM.rows[ci],free=col.options.filter(o=>!rs.some(r=>r[0]===o));
+  const opt=o=>`<option value="${o}">${esc(MFM.m.cats[o].label)}</option>`,deb=free.filter(o=>MFM.m.cats[o].kind==='d'),oth=free.filter(o=>MFM.m.cats[o].kind!=='d');
+  const sel=free.length?`<select class="mfm-add" data-ci="${ci}" aria-label="Add a category to ${esc(col.label)}"><option value="">+ Add category</option>${deb.length&&oth.length?`<optgroup label="Funds">${oth.map(opt).join('')}</optgroup><optgroup label="Debt and liquid funds">${deb.map(opt).join('')}</optgroup>`:free.map(opt).join('')}</select>`:'';
+  return `<div class="mfm-col"><div class="mfm-ch"><b>${esc(col.label)}</b>${mfmStep('mfm-cp'+ci,'data-ax="c" data-i="'+ci+'"',MFM.C[ci])}<span class="mfm-chip" id="mfm-cs${ci}"></span></div>${rs.map(mfmTile).join('')}${sel}</div>`}
+function mfmGrid(){$('#mfm-grid').innerHTML=MFM.m.cols.map((c,i)=>mfmColumn(i)).join('');MFM.built=true}
+function mfmSplit(w,total){   // each box rounds up to the next 1,000 (never under 1,000); up to 1,000 in all: steps of 500, biggest boxes first
+  const sum=mfmSum(w);if(total<=0||!sum)return w.map(()=>0);
+  if(total<=1000){const u=Math.ceil(total/500),raw=w.map(x=>x/sum*u),base=raw.map(Math.floor);let left=u-mfmSum(base);raw.map((r,i)=>[r-base[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>base[i]++);return base.map(x=>x*500)}
   return w.map(x=>x>0?Math.max(1000,Math.ceil(x/sum*total/1000)*1000):0)}
 function mfmPaint(){
   if(!MFM.built)return;
-  const sr=MFM.R.reduce((a,c)=>a+c,0),sc=MFM.C.reduce((a,c)=>a+c,0),ok=sr===100&&sc===100,wt=mfmWeights();
-  MFM.R.forEach((v,i)=>$('#mfm-r'+i).textContent=v+'%');MFM.C.forEach((v,i)=>$('#mfm-c'+i).textContent=v+'%');
-  MFM_BOXES.forEach(b=>{const c=$('#mfm-c-'+b);$('#mfm-w-'+b).textContent=(+wt[b].toFixed(2))+'% of the portfolio';c.style.setProperty('--a',Math.min(.30,wt[b]/32.5*.30).toFixed(3));c.style.opacity=wt[b]>0?1:.45});
-  [['mfm-cr','Size',sr],['mfm-cc','Style',sc]].forEach(([id,n,v])=>{const e=$('#'+id);e.textContent=n+' total '+v+'%';e.className='mfm-chip '+(v===100?'ok':'no')});
-  const bad=$('#mfm-bad');bad.hidden=ok;if(!ok){const p=[];if(sr!==100)p.push('Size adds up to '+sr+'%, not 100%');if(sc!==100)p.push('Style adds up to '+sc+'%, not 100%');bad.textContent='Warning: '+p.join(' and ')+'. Move other items up or down by 5% until each adds up to 100%.'}
-  $('#mfm-rs-r').disabled=MFM.R.join()===MFM_DR.join();$('#mfm-rs-c').disabled=MFM.C.join()===MFM_DC.join();
-  document.querySelectorAll('#mfm-grid .mfm-st button').forEach(b=>{const a=b.dataset.ax==='r'?MFM.R:MFM.C,i=+b.dataset.i,d=+b.dataset.d;b.disabled=d>0?a[i]>=100:a[i]<=0});
-  const amt=ok?mfmSplit(wt,MFM.amt):null;
-  MFM_BOXES.forEach((b,i)=>{const e=$('#mfm-a-'+b);e.textContent=ok&&amt[i]?mfmInr(amt[i]):(ok?'skip':'—');e.classList.toggle('dash',!ok||!amt[i])});
-  const t=ok?amt.reduce((a,c)=>a+c,0):0;
+  const sc=mfmSum(MFM.C),rsum=MFM.rows.map(rs=>mfmSum(rs.map(r=>r[1]))),flat=mfmFlat();
+  const colsOk=sc===100,rowsOk=rsum.every((s,i)=>MFM.C[i]===0||s===100),ok=colsOk&&rowsOk&&flat.some(x=>x.w>0);
+  MFM.C.forEach((v,i)=>{$('#mfm-cp'+i).textContent=v+'%';const e=$('#mfm-cs'+i),good=MFM.C[i]===0||rsum[i]===100;e.innerHTML='Rows<span class="mfm-of"> total</span> '+rsum[i]+'%';e.className='mfm-chip '+(good?'ok':'no')});
+  flat.forEach(x=>{$('#mfm-p-'+x.k).textContent=x.p+'%';const c=$('#mfm-c-'+x.k);$('#mfm-w-'+x.k).innerHTML=(+x.w.toFixed(2))+'%<span class="mfm-of"> of the portfolio</span>';c.style.setProperty('--a',Math.min(.30,x.w/32.5*.30).toFixed(3));c.style.opacity=x.w>0?1:.45});
+  const cc=$('#mfm-cc');cc.innerHTML='Columns<span class="mfm-of"> total</span> '+sc+'%';cc.className='mfm-chip '+(colsOk?'ok':'no');
+  const bad=$('#mfm-bad');bad.hidden=ok||(colsOk&&rowsOk);if(!(colsOk&&rowsOk)){const p=[];if(!colsOk)p.push('the columns add up to '+sc+'%, not 100%');MFM.m.cols.forEach((c,i)=>{if(MFM.C[i]>0&&rsum[i]!==100)p.push(c.label+' rows add up to '+rsum[i]+'%, not 100%')});bad.hidden=false;bad.textContent='Warning: '+p.join('; ')+'. Move items up or down by 5% until each adds up to 100%.'}
+  $('#mfm-rs-r').disabled=mfmEqual(MFM.rows,mfmDefRows());$('#mfm-rs-c').disabled=MFM.C.join()===MFM_DC.join();
+  document.querySelectorAll('#mfm-grid .mfm-st button').forEach(b=>{const v=b.dataset.ax==='c'?MFM.C[+b.dataset.i]:(MFM.rows.flat().find(r=>r[0]===b.dataset.k)||[0,0])[1],d=+b.dataset.d;b.disabled=d>0?v>=100:v<=0});
+  const amt=ok?mfmSplit(flat.map(x=>x.w),MFM.amt):null;
+  flat.forEach((x,i)=>{const e=$('#mfm-a-'+x.k);e.textContent=ok&&amt[i]?mfmInr(amt[i]):(ok?'skip':'—');e.classList.toggle('dash',!ok||!amt[i])});
+  const t=ok?mfmSum(amt):0;
   $('#mfm-tot').innerHTML=!ok?'Fix the percentages to see the split':MFM.amt>0?'Total after rounding <b>'+mfmInr(t)+'</b>'+(t!==MFM.amt?' ('+(t>MFM.amt?'+':'−')+mfmInr(Math.abs(t-MFM.amt))+' vs entered)':''):'Enter an amount';
-  mfmProj(ok?amt:null,wt)}
-function mfmProj(amt,wt){
+  mfmSel();mfmProj(ok?amt:null,flat)}
+function mfmSel(redraw){   // phone layout: the funds of the tapped box are shown under the grid
+  const e=$('#mfm-sel');if(!e||!MFM.m)return;const flat=mfmFlat();
+  if(!flat.some(x=>x.k===MFM.sel)){MFM.sel=flat.length?flat[0].k:null;redraw=true}
+  document.querySelectorAll('#mfm-grid .mfm-cell').forEach(c=>c.classList.toggle('sel',c.dataset.k===MFM.sel));
+  if(!MFM.sel){e.innerHTML='';return}
+  const k=MFM.sel,c=MFM.m.cats[k],x=flat.find(y=>y.k===k);
+  if(redraw||e.dataset.k!==k){e.dataset.k=k;e.innerHTML=`<div class="mfm-sh"><b>${esc(c.label)}</b><span id="mfm-sh-a"></span></div><div class="mfm-fl">${(c.funds||[]).map(mfmFund).join('')||'<div class="sub">No fund could be ranked for this box yet.</div>'}</div><div class="mfm-foot">${esc(c.note||'')}</div>`}
+  $('#mfm-sh-a').textContent=$('#mfm-a-'+k).textContent+' · '+(+x.w.toFixed(2))+'%'}
+function mfmProj(amt,flat){
   const tb=$('#mfm-pt tbody'),H=[1,2,3,5];
-  if(!amt){tb.innerHTML='<tr><td colspan="5" style="text-align:left;color:var(--mut)">Set size and style to 100% each to see this.</td></tr>';$('#mfm-rates').innerHTML='';return}
-  const bx=MFM_BOXES.map((b,i)=>({a:amt[i],r:mfmRate(b),b}));
+  if(!amt){tb.innerHTML='<tr><td colspan="5" style="text-align:left;color:var(--mut)">Set the columns and rows to 100% each to see this.</td></tr>';$('#mfm-rates').innerHTML='';return}
+  const bx=flat.map((x,i)=>({a:amt[i],r:mfmRate(x.k),k:x.k}));
   const fv=(a,r,t)=>{if(MFM.mode==='one')return a*Math.pow(1+r/100,t);const i=Math.pow(1+r/100,1/12)-1,n=12*t;return i?a*((Math.pow(1+i,n)-1)/i)*(1+i):a*n};
   const tot=bx.reduce((s,x)=>s+x.a,0),inv=t=>tot*(MFM.mode==='one'?1:12*t),val=(t,k)=>bx.reduce((s,x)=>s+fv(x.a,x.r*k,t),0);
   const row=(l,f,c)=>`<tr class="${c||''}"><td>${l}</td>${H.map(t=>'<td>'+f(t)+'</td>').join('')}</tr>`;
   tb.innerHTML=row(MFM.mode==='one'?'You put in (once)':'You put in (total)',t=>mfmInr(inv(t)))+row('Worth if past returns continued',t=>'<b>'+mfmInr(val(t,1))+'</b>')
     +row('Gain',t=>{const g=val(t,1)-inv(t);return '<span class="g">'+(g>=0?'+':'−')+mfmInr(Math.abs(g))+'</span>'})+row('Worth if returns are only half as good',t=>mfmInr(val(t,.5)),'lo');
   const w=tot?bx.reduce((s,x)=>s+x.a*x.r,0)/tot:0;
-  $('#mfm-rates').innerHTML=bx.map(x=>'<span>'+MFM_NAMES[x.b]+': <b>'+x.r.toFixed(1)+'% a year</b></span>').join('')+(tot?'<span>Whole portfolio: <b>'+w.toFixed(1)+'% a year</b></span>':'')}
+  $('#mfm-rates').innerHTML=bx.map(x=>'<span>'+esc(MFM.m.cats[x.k].label)+': <b>'+x.r.toFixed(1)+'% a year</b></span>').join('')+(tot?'<span>Whole portfolio: <b>'+w.toFixed(1)+'% a year</b></span>':'')}
 function mfmShell(){
-  $('#mfm-body').innerHTML=`<div class="card c12"><details id="mfm-d"${MFM.open?' open':''}><summary><span class="mfm-caret">▸</span><h2>Model portfolio</h2><span class="sub" style="margin:0">A ready-made mix of funds by size and style. Type an amount to see how it splits.</span></summary>
+  $('#mfm-body').innerHTML=`<div class="card c12"><details id="mfm-d"${MFM.open?' open':''}><summary><span class="mfm-caret">▸</span><h2>Model portfolio</h2><span class="sub" style="margin:0">A ready-made mix of funds. Type an amount to see how it splits.</span></summary>
     <div class="sub" id="mfm-sub" style="margin-top:10px"></div><div id="mfm-main"></div></details></div>`;
   $('#mfm-d').ontoggle=e=>{MFM.open=e.target.open};
 }
 function mfmMain(){
-  const m=MFM.m;$('#mfm-sub').textContent='Each box shows its share of the portfolio. Top-ranked fund first, then two options (name, rank in its group, last 1-year return; tap a fund for more). Data to '+m.asof+'. Direct plans, growth option.';
+  const m=MFM.m;if(!MFM.rows)MFM.rows=mfmDefRows();
+  $('#mfm-sub').textContent='Pick the categories each style column holds and set their shares. Each category shows its top-ranked fund first, then two options (name, rank, last 1-year return; tap a fund for more). Data to '+m.asof+'. Direct plans, growth option.';
   $('#mfm-main').innerHTML=`<div class="mfm-ctl"><label for="mfm-amt">Investing amount (₹)</label><input id="mfm-amt" type="number" inputmode="numeric" min="0" step="500" value="${MFM.amt}"><span id="mfm-tot"></span></div>
-    <div class="mfm-tune"><span>Change a size or style in 5% steps with − and +. Size and style must each add up to 100%.</span><span class="mfm-chip" id="mfm-cr"></span><span class="mfm-chip" id="mfm-cc"></span><button class="btn" type="button" id="mfm-rs-r">Reset size</button><button class="btn" type="button" id="mfm-rs-c">Reset style</button></div>
-    <div class="mfm-bad" id="mfm-bad" hidden></div><div class="mfm-grid" id="mfm-grid"></div>
+    <div class="mfm-tune"><span>Change a share in 5% steps with − and +; add or remove categories in a column. Columns must add up to 100%, and so must the rows inside each column.</span><span class="mfm-chip" id="mfm-cc"></span><button class="btn" type="button" id="mfm-rs-r">Reset rows</button><button class="btn" type="button" id="mfm-rs-c">Reset columns</button></div>
+    <div class="mfm-bad" id="mfm-bad" hidden></div><div class="mfm-grid" id="mfm-grid"></div><div class="mfm-sel" id="mfm-sel"></div>
     <div class="mfm-proj"><div class="mfm-ph"><h3>If past returns continued</h3><div class="seg" id="mfm-mode"><button type="button" data-m="sip" class="on">Monthly SIP</button><button type="button" data-m="one">One-time</button></div></div>
       <p class="mfm-warn"><b>Returns on past performance cannot be guaranteed.</b> This is not a forecast or a promise. Real returns can be lower, higher or negative, and markets can fall for years.</p>
       <div class="scroll"><table id="mfm-pt"><thead><tr><th></th><th>1 year</th><th>2 years</th><th>3 years</th><th>5 years</th></tr></thead><tbody></tbody></table></div>
       <details class="mfm-how"><summary>How this is worked out</summary><p>Each box grows at the average yearly return its preferred fund made over the last 3 and 5 years (3 years only where there is no 5-year record), compounded; a monthly SIP is added at the start of each month. Money is the rounded amount per box shown above. Fund costs are already in the returns; tax is not.</p><div id="mfm-rates"></div></details></div>
-    <p class="mfm-note"><b>How the boxes are filled.</b> <b>Growth</b> boxes use active Large, Mid and Small Cap funds, ranked by the tab's score. <b>Value</b> and <b>Momentum</b> use index funds on the matching indices: Large is its own box, Mid and Small share one box. Index funds on one index differ only in cost and tracking, so they are ordered by 3-year return; funds under 3 years old can't be ranked yet and follow the ranked ones. The options in a box come from different fund houses where possible, and a fund appears once. Putting more into small and mid caps or momentum can bring higher gains and also bigger falls; each fund's worst fall is shown when you open it. Model grid for information, not investment advice.</p>`;
-  mfmBuild();
+    <p class="mfm-note"><b>How the boxes are filled.</b> <b>Growth</b> categories use active funds, ranked by the tab's score. <b>Value</b> and <b>Momentum</b> use index funds on the matching indices (Large is its own box, Mid and Small share one); funds on one index differ only in cost and tracking, so they are ordered by 3-year return, and funds under 3 years old follow the ranked ones. The Value column can also hold the active Value &amp; Contra funds and <b>debt and liquid funds</b>: the 10 largest in each group by average AUM${m.aum_asof?' ('+esc(m.aum_asof)+', from AMFI)':''}, ranked on safety first (smaller falls, steadier returns) and then yield. The options in a box come from different fund houses where possible, and a fund appears once. Putting more into small and mid caps or momentum can bring higher gains and also bigger falls; each fund's worst fall is shown when you open it. Model portfolio for information, not investment advice.</p>`;
+  mfmGrid();
   $('#mfm-amt').oninput=e=>{MFM.amt=+e.target.value||0;mfmPaint()};
+  const redo=()=>{mfmGrid();mfmPaint()};
+  $('#mfm-main').onchange=e=>{const s=e.target.closest('.mfm-add');if(s&&s.value){MFM.rows[+s.dataset.ci].push([s.value,0]);MFM.sel=s.value;redo()}};
   $('#mfm-main').onclick=e=>{
-    const b=e.target.closest('.mfm-st button');if(b){const i=+b.dataset.i,d=+b.dataset.d,a=b.dataset.ax==='r'?MFM.R:MFM.C;a[i]=Math.max(0,Math.min(100,a[i]+d));mfmPaint();return}
-    if(e.target.id==='mfm-rs-r'){MFM.R=MFM_DR.slice();mfmPaint();return}if(e.target.id==='mfm-rs-c'){MFM.C=MFM_DC.slice();mfmPaint();return}
-    const md=e.target.closest('#mfm-mode button');if(md){MFM.mode=md.dataset.m;document.querySelectorAll('#mfm-mode button').forEach(x=>x.classList.toggle('on',x===md));mfmPaint();return}
-    const p=e.target.closest('.mfm-pk');if(p){p.classList.toggle('open');p.setAttribute('aria-expanded',p.classList.contains('open'))}};
+    const b=e.target.closest('.mfm-st button');
+    if(b){const d=+b.dataset.d;if(b.dataset.ax==='c'){const i=+b.dataset.i;MFM.C[i]=Math.max(0,Math.min(100,MFM.C[i]+d))}else{const r=MFM.rows.flat().find(x=>x[0]===b.dataset.k);if(r)r[1]=Math.max(0,Math.min(100,r[1]+d))}mfmPaint();return}
+    const x=e.target.closest('.mfm-x');if(x){MFM.rows.forEach(rs=>{const i=rs.findIndex(r=>r[0]===x.dataset.k);if(i>=0)rs.splice(i,1)});redo();return}
+    if(e.target.id==='mfm-rs-r'){MFM.rows=mfmDefRows();redo();return}if(e.target.id==='mfm-rs-c'){MFM.C=MFM_DC.slice();mfmPaint();return}
+    const md=e.target.closest('#mfm-mode button');if(md){MFM.mode=md.dataset.m;document.querySelectorAll('#mfm-mode button').forEach(y=>y.classList.toggle('on',y===md));mfmPaint();return}
+    const p=e.target.closest('.mfm-pk');if(p){p.classList.toggle('open');p.setAttribute('aria-expanded',p.classList.contains('open'));return}
+    const c=e.target.closest('.mfm-cell');if(c){MFM.sel=c.dataset.k;mfmSel(true)}};
   $('#mfm-main').onkeydown=e=>{const p=e.target.closest&&e.target.closest('.mfm-pk');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.click()}};
   mfmPaint()}
 function mfmEnsure(){   // called from renderMF; builds once, and fetches the picks once
