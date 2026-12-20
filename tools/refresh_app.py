@@ -1,15 +1,4 @@
-"""BharatPulse refresh page - runs on YOUR PC only (127.0.0.1), started by 'Refresh BharatPulse.bat'.
-
-Open page > press "Sign in and start" > sign in to Fyers (your PIN / TOTP are typed on Fyers' own page; this program never sees them)
-> the page swaps the one-time code for today's data-only token and stores it as an encrypted GitHub secret. Then:
-  * before 15:40 IST on a weekday (the morning routine): it starts the 5-minute LIVE updates (tools/live_loop.py, run inside this
-    window). The same token also serves the evening cloud build, so no second sign-in is needed that day.
-  * after that (the evening routine): it starts the cloud build and shows its progress.
-If this page is opened during the day and a still-valid token is already saved, the live updates start by themselves. The token is never displayed or written anywhere except data/fyers_token.json (git-ignored) and the GitHub secret.
-
-Needs the environment variables FYERS_APP_ID and FYERS_APP_SECRET and the GitHub CLI (gh) signed in. The Fyers app's redirect URL
-must be exactly http://127.0.0.1:5050/
-"""
+"""The helper: signs in for market data, starts the live updates and the cloud build, and shows their status (owner's PC only)."""
 import base64
 import datetime as dt
 import hashlib
@@ -431,7 +420,7 @@ async function tick(){let d;try{d=await (await fetch('/status',{cache:'no-store'
  const busy=!['idle','done','error'].includes(d.stage);$('#go').disabled=busy||!d.env_ok||!d.gh_ok;
  $('#go').textContent=busy?'Working...':(d.stage==='done'?'Sign in again':'Sign in and start');
  $('#s-live').textContent=d.liveloop.text;$('#s-live').className=d.liveloop.running?'ok':'warn';$('#startlive').style.display=d.liveloop.can_start?'inline-block':'none';
- let note='';if(!d.env_ok)note='Setup needed: set FYERS_APP_ID and FYERS_APP_SECRET on this PC (see the setup steps), then open this helper again.';else if(!d.gh_ok)note='Setup needed: sign in to GitHub with the GitHub CLI (gh auth login).';
+ let note='';if(!d.env_ok)note='Setup needed: set the Fyers app credentials on this PC (see your setup notes), then open this helper again.';else if(!d.gh_ok)note='Setup needed: sign in to GitHub with the GitHub CLI (gh auth login).';
  $('#note').textContent=note;
  const tv=d.tv;$('#s-tv').textContent=tv.text;$('#s-tv').className=tv.ok===true?'ok':(tv.ok===false?'bad':'warn');
  $('#tvlines').innerHTML=(tv.lines||[]).map(l=>(l.ok?'\u2713 ':l.ok===false?'\u2717 ':'\u2022 ')+l.text.replace(/</g,'&lt;')).join('<br>');

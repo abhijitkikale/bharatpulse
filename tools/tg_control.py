@@ -1,18 +1,4 @@
-"""Control BharatPulse from your phone: commands to the Telegram bot (GEXINDICATORBOT), answered only for YOU.
-
-  /status       what is running: Fyers sign-in, live updates, stream page, YouTube broadcast, today's trades
-  /orders_off   switch the order router OFF (an open broker stop-loss order stays)     /orders_dry   dry run only: nothing is sent. There is no command for "live".
-  /pause        stop NEW entry signals (an open trade carries on)       /resume   allow them again
-  /stream_on    start the YouTube broadcast now          /stream_off   stop it (it stays off for the rest of the day)
-  /exec_status  the FYERS execution engine: mode, trade, P&L     /exec_start  start the engine (PAPER)     /exec_off  switch LIVE off (an open position keeps its stop)
-  /exec_live    ACTIVATE LIVE real orders (then /confirm)     /exec_exit  EMERGENCY: cancel unfilled entries, exit the open position, LIVE off, KILL file (then /confirm)
-  /sleep        put this PC to sleep                     /shutdown     shut this PC down (after 30 seconds)
-  /confirm      needed once after /sleep or /shutdown (within 60 seconds)     /cancel   cancel it, also an announced shutdown
-  /help         this list
-
-Safety: a message is only obeyed when it comes from your own private chat with the bot (the chat id saved in data/telegram.json by
-tools/telegram_setup.py). Messages from anyone else, from groups and from channels are ignored. Commands sent while the helper was off are never
-run later (old messages are skipped when it starts, and messages older than 2 minutes are dropped). A sleeping PC cannot be woken from Telegram."""
+"""Phone control of the helper, answered only for the owner."""
 import json
 import pathlib
 import subprocess

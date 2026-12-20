@@ -1,8 +1,4 @@
-"""Send the live level text to your own Telegram chat (bot GEXINDICATORBOT).
-
-The bot token and your chat id live only on this PC, in data/telegram.json (git-ignored, never published). Create that file once with
-  python tools/telegram_setup.py
-Environment variables BHARATPULSE_TG_TOKEN / BHARATPULSE_TG_CHAT override the file. Nothing is sent when neither is set."""
+"""Sends the live level text to the owner's private chat; credentials stay on the owner's PC."""
 import html
 import json
 import os

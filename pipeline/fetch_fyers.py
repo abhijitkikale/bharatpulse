@@ -1,8 +1,4 @@
-"""Fyers market data (a NON-TRADING, data-only API app). Used when a valid access token is available; every function
-reports problems instead of raising so the build can fall back to the NSE / Yahoo sources.
-
-The token comes from the environment (FYERS_APP_ID, FYERS_TOKEN - set in GitHub secrets by tools/fyers_login.py) or, on a
-local PC, from data/fyers_token.json. It is never printed or written into any output; error text only says what failed."""
+"""Market data from a data-only broker API app, used when a valid token is available; every function reports problems instead of raising so the build can fall back to public sources."""
 import sys
 import datetime as dt
 import json

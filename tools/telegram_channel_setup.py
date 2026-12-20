@@ -1,12 +1,4 @@
-"""One-time: connect the friends' Telegram channel.
-
-1. In Telegram: New channel (private is fine), name it as you like. Open the channel's info > Administrators > Add administrator, search
-   GEXINDICATORBOT and add it (it only needs the right to post messages). You are the owner; your friends join with the channel's invite link
-   and can only read.
-2. Run:  python tools/telegram_channel_setup.py
-   It waits up to 3 minutes for the channel to show up (so run it, THEN add the bot as administrator, or post any message in the channel),
-   saves the channel in data/telegram.json (this PC only) and sends a test message there.
-Check with:  python tools/telegram_channel_setup.py --test"""
+"""One-time setup of the owner's private friends' channel (owner's PC only)."""
 import json
 import sys
 import time

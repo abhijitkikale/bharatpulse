@@ -1,10 +1,4 @@
-"""One-time setup for the TradingView -> stream relay (opening candles).
-
-  python tools/stream_relay_setup.py
-
-Makes a long random topic name for the free ntfy.sh relay, saves it in data/stream_relay.json (this PC only, git-ignored) and prints the webhook
-URL to paste into the TradingView alert. Anyone who knows the topic can read or post messages on it, so keep the URL private. The messages are
-only the 1-minute opening candles of Nifty (open, high, low, close, volume), nothing else."""
+"""One-time setup of the private relay for the TradingView opening candles (owner's PC only)."""
 import json
 import pathlib
 import secrets

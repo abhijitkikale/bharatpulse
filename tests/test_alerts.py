@@ -69,7 +69,7 @@ def test_telegram_commands_only_from_the_owner():
     def upd(chat_id, from_id, text, chat_type="private", date=1000):
         return {"update_id": 1, "message": {"chat": {"id": chat_id, "type": chat_type}, "from": {"id": from_id}, "text": text, "date": date}}
     assert tg_control.parse(upd(111, 111, "/status"), owner, now=1010) == "status"
-    assert tg_control.parse(upd(111, 111, "/Shutdown@GEXINDICATORBOT now"), owner, now=1010) == "shutdown"
+    assert tg_control.parse(upd(111, 111, "/Shutdown@ExampleBot now"), owner, now=1010) == "shutdown"
     assert tg_control.parse(upd(222, 222, "/shutdown"), owner, now=1010) is None                  # a friend writing to the bot
     assert tg_control.parse(upd(-100, 111, "/shutdown", chat_type="channel"), owner, now=1010) is None
     assert tg_control.parse(upd(111, 222, "/shutdown"), owner, now=1010) is None

@@ -1,10 +1,4 @@
-"""One-time Telegram setup for the live levels (bot GEXINDICATORBOT).
-
-Before running: open https://t.me/GEXINDICATORBOT in Telegram and press Start (or send "hi"). Then run
-  python tools/telegram_setup.py
-and paste the bot token (from @BotFather) when asked (right-click pastes in a Windows terminal; the token is visible while pasted,
-or give it as an argument: python tools/telegram_setup.py <token>). The token and your chat id are saved only to
-data/telegram.json on this PC (git-ignored). A test message is sent to your chat."""
+"""One-time setup of the owner's private chat; credentials stay on the owner's PC."""
 import json
 import sys
 
@@ -30,7 +24,7 @@ def main():
         if c.get("type") == "private" and c.get("id"):
             chats[c["id"]] = c.get("first_name") or ""
     if not chats:
-        sys.exit("No message to the bot found. Open https://t.me/GEXINDICATORBOT, press Start, then run this again.")
+        sys.exit("No message to the bot found. Open your bot in Telegram, press Start, then run this again.")
     chat_id, name = list(chats.items())[-1]
     telegram_notify.CFG.parent.mkdir(parents=True, exist_ok=True)
     telegram_notify.CFG.write_text(json.dumps({"token": token, "chat_id": chat_id}), encoding="utf-8")

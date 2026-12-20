@@ -1,14 +1,4 @@
-"""Evening Fyers login for a NON-TRADING (data only) API app.
-
-Run once after the market closes:   python tools/fyers_login.py
-  1. opens the Fyers login in your browser - you enter your own PIN / TOTP there (this script never sees them)
-  2. catches the one-time code on http://127.0.0.1:5050/ and swaps it for today's access token
-  3. saves the token to data/fyers_token.json (git-ignored) and, unless --no-push, stores it as the GitHub secret
-     FYERS_TOKEN (with FYERS_APP_ID) and starts the cloud build.  The token stops working at about 6:30 AM next day.
-
-Needs two environment variables on this PC (never commit them):  FYERS_APP_ID  and  FYERS_APP_SECRET.
-The app's redirect URL on myapi.fyers.in must be exactly   http://127.0.0.1:5050/
-"""
+"""Evening sign-in for the data-only market-data app (runs on the owner's PC)."""
 import hashlib
 import http.server
 import json
