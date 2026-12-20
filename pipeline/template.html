@@ -336,13 +336,14 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 .mfm-add{width:100%;background:transparent;border:1px dashed var(--line2);color:var(--txt2);border-radius:12px;padding:9px 8px;font:500 var(--fs-5) var(--body);cursor:pointer}.mfm-add:hover{border-color:var(--pos);color:var(--txt)}
 .mfm-proj{margin-top:22px;border:1px solid var(--line2);border-radius:14px;padding:14px 16px}.mfm-ph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.mfm-ph h3{font:600 var(--fs-2) var(--display);margin:0}
 .mfm-warn{margin:10px 0;padding:8px 12px;border-left:3px solid var(--neg);background:rgba(251,113,133,.08);color:var(--txt2);font-size:var(--fs-5)}.mfm-warn b{color:var(--neg)}
-#mfm-pt{border-collapse:collapse;width:100%}#mfm-pt th,#mfm-pt td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:var(--fs-4)}#mfm-pt th:first-child,#mfm-pt td:first-child{text-align:left;color:var(--txt2);white-space:normal}#mfm-pt th{color:var(--mut);font-weight:500}#mfm-pt td b{font:700 1.05rem var(--display)}#mfm-pt .g{color:var(--pos)}#mfm-pt .lo td{color:var(--mut)}
+#mfm-pt{border-collapse:collapse;width:100%}#mfm-pt th,#mfm-pt td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-size:var(--fs-4)}#mfm-pt th:first-child,#mfm-pt td:first-child{text-align:left;color:var(--txt2);white-space:normal}#mfm-pt th{color:var(--mut);font-weight:500}#mfm-pt td b{font:700 1.05rem var(--display)}#mfm-pt .g{color:var(--pos)}#mfm-pt td small{display:block;font-size:.82em;margin-top:1px}#mfm-pt .lo td{color:var(--mut)}
 .mfm-how{margin-top:8px;color:var(--mut);font-size:var(--fs-5)}.mfm-how summary{color:var(--txt2)}.mfm-how p{margin:6px 0}#mfm-rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 16px}#mfm-rates b{color:var(--txt)}
 .mfm-note{color:var(--mut);font-size:var(--fs-5);max-width:95ch;margin-top:16px;line-height:1.5}.mfm-note b{color:var(--txt2)}
+.mfm-pf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.mfm-pfl{color:var(--mut);font-size:var(--fs-5)}.mfm-pft{flex-basis:100%;margin:0}
 .mfm-sel{display:none}.mfm-of{display:inline}
 @media(max-width:560px){.mfm-proj{padding:12px 10px}#mfm-pt th,#mfm-pt td{padding:7px 3px;font-size:.74rem}#mfm-pt td b{font-size:.72rem}#mfm-pt th:first-child,#mfm-pt td:first-child{width:23%;font-size:.72rem}#mfm-pt{table-layout:fixed}}
 @media(max-width:860px){
-#mfm-main{display:flex;flex-direction:column}#mfm-sub{display:none}.mfm-of{display:none}
+#mfm-main{display:flex;flex-direction:column}#mfm-sub{display:none}.mfm-pf{order:0;margin-top:8px}.mfm-pft{display:none}.mfm-of{display:none}
 .mfm-ctl{order:1;margin-top:10px;gap:8px 10px}.mfm-ctl input{width:130px;min-width:0}#mfm-tot{flex-basis:100%}
 .mfm-grid{order:2;gap:6px;margin-top:10px}.mfm-col{gap:6px}
 .mfm-ch{gap:3px}.mfm-ch b{font-size:.88rem}.mfm-ch .mfm-chip{font-size:.66rem;padding:0 6px}
@@ -2206,12 +2207,17 @@ function mfBandCell(rk,minAge){
   const d=rk.isnew?'new':(rk.delta>0?'+':'')+rk.delta.toFixed(0);
   return`<span class="badge ${MF_BANDCLS[rk.band]}" title="Rank percentile change over 3 months: ${d}">${rk.band}</span>`}
 /* ---- Mutual Funds: model portfolio (style columns, each with its own categories; amount split; "if past returns continued") ---- */
-const MFM={m:null,err:null,loading:false,C:[65,15,20],rows:null,amt:50000,mode:'sip',open:false,built:false,sel:null};
-const MFM_DC=[65,15,20];
+const MFM={m:null,err:null,loading:false,pid:null,cols:null,st:{},C:[65,15,20],rows:null,amt:50000,mode:'sip',open:false,built:false,sel:null};
+const mfmDC=()=>MFM.cols.map(c=>c.w);
+const mfmN=v=>+(+v).toFixed(1);
+const mfmOk=s=>Math.abs(s-100)<.06;
 const mfmInr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const mfmPc=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
 const mfmSum=a=>a.reduce((s,x)=>s+x,0);
-const mfmDefRows=()=>MFM.m.cols.map(c=>c.default.map(r=>r.slice()));
+const mfmDefRows=()=>MFM.cols.map(c=>c.default.map(r=>r.slice()));
+function mfmUse(pid){   // switch portfolio; each keeps its own edits
+  if(MFM.pid)MFM.st[MFM.pid]={C:MFM.C,rows:MFM.rows};
+  const p=MFM.m.portfolios.find(x=>x.id===pid);MFM.pid=pid;MFM.cols=p.cols;const s=MFM.st[pid];MFM.C=s?s.C:p.cols.map(c=>c.w);MFM.rows=s?s.rows:mfmDefRows();MFM.sel=null}
 const mfmEqual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function mfmFlat(){const o=[];MFM.rows.forEach((rs,ci)=>rs.forEach(([k,p])=>o.push({k,ci,p,w:MFM.C[ci]*p/100})));return o}
 function mfmRate(k){const f=(MFM.m.cats[k].funds||[])[0];if(!f)return 0;const v=[f.r3,f.r5].filter(x=>x!=null);return v.length?v.reduce((a,c)=>a+c,0)/v.length:(f.r1||0)}
@@ -2221,19 +2227,19 @@ function mfmFund(f,i){
   const q=f.q?['','Top quartile','2nd quartile','3rd quartile','Bottom quartile'][f.q]:'';
   const why=t==='i'?(f.rank?'Ranked by 3-year return':'Under 3 years old, not ranked yet'):t==='d'?(f.rank?'Ranked on safety first, then yield':'Under 1 year old, not ranked yet'):q;
   return `<div class="mfm-pk" tabindex="0" role="button" aria-expanded="false"><div class="mfm-top"><span class="mfm-tag">${i?'Option '+(i+1):'Preferred'}</span><span class="mfm-rk">${rk}</span><span class="mfm-y ${(f.r1||0)>=0?'pos':'neg'}">${mfmPc(f.r1)} <small>1Y</small></span></div>
-    <div class="mfm-nm">${esc(f.n)}</div><div class="mfm-det"><div>${esc(f.a)}${t==='i'?' · index fund':t==='d'?' · debt fund':''}</div><div>${f.aum?`<span>AUM <b>₹${f.aum.toLocaleString('en-IN')} cr</b></span>`:''}${f.score!=null?`<span>Score <b>${Math.round(f.score)}/100</b></span>`:''}<span>3Y/yr <b>${mfmPc(f.r3)}</b></span><span>5Y/yr <b>${mfmPc(f.r5)}</b></span></div><div class="why">${esc(why)} · worst fall ${mfmPc(f.mdd)} · ${(f.age||0).toFixed(1)} yrs old</div></div></div>`}
+    <div class="mfm-nm">${esc(f.n)}</div><div class="mfm-det"><div>${esc(f.a)}${f.x?' · '+esc(f.x):''}</div><div>${f.aum?`<span>AUM <b>₹${f.aum.toLocaleString('en-IN')} cr</b></span>`:''}${f.score!=null?`<span>Score <b>${Math.round(f.score)}/100</b></span>`:''}<span>3Y/yr <b>${mfmPc(f.r3)}</b></span><span>5Y/yr <b>${mfmPc(f.r5)}</b></span></div><div class="why">${esc(why)} · worst fall ${mfmPc(f.mdd)} · ${(f.age||0).toFixed(1)} yrs old</div></div></div>`}
 function mfmStep(id,attrs,w){return `<div class="mfm-st"><button type="button" ${attrs} data-d="-5" aria-label="Less">−</button><span class="mfm-pv" id="${id}">${w}%</span><button type="button" ${attrs} data-d="5" aria-label="More">+</button></div>`}
 function mfmTile(r){
   const k=r[0],c=MFM.m.cats[k];
   return `<div class="mfm-cell" id="mfm-c-${k}" data-k="${k}"><div class="mfm-cl"><b>${esc(c.label)}</b><button type="button" class="mfm-x" data-k="${k}" aria-label="Remove ${esc(c.label)}" title="Remove">×</button></div>
-    <div class="mfm-cw"><span class="mfm-amt" id="mfm-a-${k}">₹0</span><small id="mfm-w-${k}"></small></div>${mfmStep('mfm-p-'+k,'data-ax="r" data-k="'+k+'"',r[1])}
+    <div class="mfm-cw"><span class="mfm-amt" id="mfm-a-${k}">₹0</span><small id="mfm-w-${k}"></small></div>${mfmStep('mfm-p-'+k,'data-ax="r" data-k="'+k+'"',mfmN(r[1]))}
     ${(c.funds||[]).map(mfmFund).join('')}<div class="mfm-foot">${esc(c.note||'')}</div></div>`}
 function mfmColumn(ci){
-  const col=MFM.m.cols[ci],rs=MFM.rows[ci],free=col.options.filter(o=>!rs.some(r=>r[0]===o));
+  const col=MFM.cols[ci],rs=MFM.rows[ci],free=col.options.filter(o=>!rs.some(r=>r[0]===o));
   const opt=o=>`<option value="${o}">${esc(MFM.m.cats[o].label)}</option>`,deb=free.filter(o=>MFM.m.cats[o].kind==='d'),oth=free.filter(o=>MFM.m.cats[o].kind!=='d');
   const sel=free.length?`<select class="mfm-add" data-ci="${ci}" aria-label="Add a category to ${esc(col.label)}"><option value="">+ Add category</option>${deb.length&&oth.length?`<optgroup label="Funds">${oth.map(opt).join('')}</optgroup><optgroup label="Debt and liquid funds">${deb.map(opt).join('')}</optgroup>`:free.map(opt).join('')}</select>`:'';
   return `<div class="mfm-col"><div class="mfm-ch"><b>${esc(col.label)}</b>${mfmStep('mfm-cp'+ci,'data-ax="c" data-i="'+ci+'"',MFM.C[ci])}<span class="mfm-chip" id="mfm-cs${ci}"></span></div>${rs.map(mfmTile).join('')}${sel}</div>`}
-function mfmGrid(){$('#mfm-grid').innerHTML=MFM.m.cols.map((c,i)=>mfmColumn(i)).join('');MFM.built=true}
+function mfmGrid(){$('#mfm-grid').innerHTML=MFM.cols.map((c,i)=>mfmColumn(i)).join('');MFM.built=true}
 function mfmSplit(w,total){   // each box rounds up to the next 1,000 (never under 1,000); up to 1,000 in all: steps of 500, biggest boxes first
   const sum=mfmSum(w);if(total<=0||!sum)return w.map(()=>0);
   if(total<=1000){const u=Math.ceil(total/500),raw=w.map(x=>x/sum*u),base=raw.map(Math.floor);let left=u-mfmSum(base);raw.map((r,i)=>[r-base[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>base[i]++);return base.map(x=>x*500)}
@@ -2241,12 +2247,12 @@ function mfmSplit(w,total){   // each box rounds up to the next 1,000 (never und
 function mfmPaint(){
   if(!MFM.built)return;
   const sc=mfmSum(MFM.C),rsum=MFM.rows.map(rs=>mfmSum(rs.map(r=>r[1]))),flat=mfmFlat();
-  const colsOk=sc===100,rowsOk=rsum.every((s,i)=>MFM.C[i]===0||s===100),ok=colsOk&&rowsOk&&flat.some(x=>x.w>0);
-  MFM.C.forEach((v,i)=>{$('#mfm-cp'+i).textContent=v+'%';const e=$('#mfm-cs'+i),good=MFM.C[i]===0||rsum[i]===100;e.innerHTML='Rows<span class="mfm-of"> total</span> '+rsum[i]+'%';e.className='mfm-chip '+(good?'ok':'no')});
-  flat.forEach(x=>{$('#mfm-p-'+x.k).textContent=x.p+'%';const c=$('#mfm-c-'+x.k);$('#mfm-w-'+x.k).innerHTML=(+x.w.toFixed(2))+'%<span class="mfm-of"> of the portfolio</span>';c.style.setProperty('--a',Math.min(.30,x.w/32.5*.30).toFixed(3));c.style.opacity=x.w>0?1:.45});
+  const colsOk=sc===100,rowsOk=rsum.every((s,i)=>MFM.C[i]===0||mfmOk(s)),ok=colsOk&&rowsOk&&flat.some(x=>x.w>0);
+  MFM.C.forEach((v,i)=>{$('#mfm-cp'+i).textContent=v+'%';const e=$('#mfm-cs'+i),good=MFM.C[i]===0||mfmOk(rsum[i]);e.innerHTML='Rows<span class="mfm-of"> total</span> '+mfmN(rsum[i])+'%';e.className='mfm-chip '+(good?'ok':'no')});
+  flat.forEach(x=>{$('#mfm-p-'+x.k).textContent=mfmN(x.p)+'%';const c=$('#mfm-c-'+x.k);$('#mfm-w-'+x.k).innerHTML=(+x.w.toFixed(2))+'%<span class="mfm-of"> of the portfolio</span>';c.style.setProperty('--a',Math.min(.30,x.w/32.5*.30).toFixed(3));c.style.opacity=x.w>0?1:.45});
   const cc=$('#mfm-cc');cc.innerHTML='Columns<span class="mfm-of"> total</span> '+sc+'%';cc.className='mfm-chip '+(colsOk?'ok':'no');
-  const bad=$('#mfm-bad');bad.hidden=ok||(colsOk&&rowsOk);if(!(colsOk&&rowsOk)){const p=[];if(!colsOk)p.push('the columns add up to '+sc+'%, not 100%');MFM.m.cols.forEach((c,i)=>{if(MFM.C[i]>0&&rsum[i]!==100)p.push(c.label+' rows add up to '+rsum[i]+'%, not 100%')});bad.hidden=false;bad.textContent='Warning: '+p.join('; ')+'. Move items up or down by 5% until each adds up to 100%.'}
-  $('#mfm-rs-r').disabled=mfmEqual(MFM.rows,mfmDefRows());$('#mfm-rs-c').disabled=MFM.C.join()===MFM_DC.join();
+  const bad=$('#mfm-bad');bad.hidden=ok||(colsOk&&rowsOk);if(!(colsOk&&rowsOk)){const p=[];if(!colsOk)p.push('the columns add up to '+sc+'%, not 100%');MFM.cols.forEach((c,i)=>{if(MFM.C[i]>0&&!mfmOk(rsum[i]))p.push(c.label+' rows add up to '+mfmN(rsum[i])+'%, not 100%')});bad.hidden=false;bad.textContent='Warning: '+p.join('; ')+'. Move items up or down by 5% until each adds up to 100%.'}
+  $('#mfm-rs-r').disabled=mfmEqual(MFM.rows,mfmDefRows());$('#mfm-rs-c').disabled=MFM.C.join()===mfmDC().join();
   document.querySelectorAll('#mfm-grid .mfm-st button').forEach(b=>{const v=b.dataset.ax==='c'?MFM.C[+b.dataset.i]:(MFM.rows.flat().find(r=>r[0]===b.dataset.k)||[0,0])[1],d=+b.dataset.d;b.disabled=d>0?v>=100:v<=0});
   const amt=ok?mfmSplit(flat.map(x=>x.w),MFM.amt):null;
   flat.forEach((x,i)=>{const e=$('#mfm-a-'+x.k);e.textContent=ok&&amt[i]?mfmInr(amt[i]):(ok?'skip':'—');e.classList.toggle('dash',!ok||!amt[i])});
@@ -2269,7 +2275,7 @@ function mfmProj(amt,flat){
   const tot=bx.reduce((s,x)=>s+x.a,0),inv=t=>tot*(MFM.mode==='one'?1:12*t),val=(t,k)=>bx.reduce((s,x)=>s+fv(x.a,x.r*k,t),0);
   const row=(l,f,c)=>`<tr class="${c||''}"><td>${l}</td>${H.map(t=>'<td>'+f(t)+'</td>').join('')}</tr>`;
   tb.innerHTML=row(MFM.mode==='one'?'You put in (once)':'You put in (total)',t=>mfmInr(inv(t)))+row('Worth if past returns continued',t=>'<b>'+mfmInr(val(t,1))+'</b>')
-    +row('Gain',t=>{const g=val(t,1)-inv(t);return '<span class="g">'+(g>=0?'+':'−')+mfmInr(Math.abs(g))+'</span>'})+row('Worth if returns are only half as good',t=>mfmInr(val(t,.5)),'lo');
+    +row('Gain',t=>{const g=val(t,1)-inv(t),pc=inv(t)?g/inv(t)*100:0;return '<span class="g">'+(g>=0?'+':'−')+mfmInr(Math.abs(g))+'</span><small class="g">'+(pc>=0?'+':'−')+Math.abs(pc).toFixed(1)+'%</small>'})+row('Worth if returns are only half as good',t=>mfmInr(val(t,.5)),'lo');
   const w=tot?bx.reduce((s,x)=>s+x.a*x.r,0)/tot:0;
   $('#mfm-rates').innerHTML=bx.map(x=>'<span>'+esc(MFM.m.cats[x.k].label)+': <b>'+x.r.toFixed(1)+'% a year</b></span>').join('')+(tot?'<span>Whole portfolio: <b>'+w.toFixed(1)+'% a year</b></span>':'')}
 function mfmShell(){
@@ -2278,25 +2284,27 @@ function mfmShell(){
   $('#mfm-d').ontoggle=e=>{MFM.open=e.target.open};
 }
 function mfmMain(){
-  const m=MFM.m;if(!MFM.rows)MFM.rows=mfmDefRows();
+  const m=MFM.m;if(!MFM.pid)mfmUse(m.portfolios[0].id);
   $('#mfm-sub').textContent='Pick the categories each style column holds and set their shares. Each category shows its top-ranked fund first, then two options (name, rank, last 1-year return; tap a fund for more). Data to '+m.asof+'. Direct plans, growth option.';
-  $('#mfm-main').innerHTML=`<div class="mfm-ctl"><label for="mfm-amt">Investing amount (₹)</label><input id="mfm-amt" type="number" inputmode="numeric" min="0" step="500" value="${MFM.amt}"><span id="mfm-tot"></span></div>
+  $('#mfm-main').innerHTML=`<div class="mfm-pf" id="mfm-pf"></div><div class="mfm-ctl"><label for="mfm-amt">Investing amount (₹)</label><input id="mfm-amt" type="number" inputmode="numeric" min="0" step="500" value="${MFM.amt}"><span id="mfm-tot"></span></div>
     <div class="mfm-tune"><span>Change a share in 5% steps with − and +; add or remove categories in a column. Columns must add up to 100%, and so must the rows inside each column.</span><span class="mfm-chip" id="mfm-cc"></span><button class="btn" type="button" id="mfm-rs-r">Reset rows</button><button class="btn" type="button" id="mfm-rs-c">Reset columns</button></div>
     <div class="mfm-bad" id="mfm-bad" hidden></div><div class="mfm-grid" id="mfm-grid"></div><div class="mfm-sel" id="mfm-sel"></div>
     <div class="mfm-proj"><div class="mfm-ph"><h3>If past returns continued</h3><div class="seg" id="mfm-mode"><button type="button" data-m="sip" class="on">Monthly SIP</button><button type="button" data-m="one">One-time</button></div></div>
       <p class="mfm-warn"><b>Returns on past performance cannot be guaranteed.</b> This is not a forecast or a promise. Real returns can be lower, higher or negative, and markets can fall for years.</p>
       <div class="scroll"><table id="mfm-pt"><thead><tr><th></th><th>1 year</th><th>2 years</th><th>3 years</th><th>5 years</th></tr></thead><tbody></tbody></table></div>
       <details class="mfm-how"><summary>How this is worked out</summary><p>Each box grows at the average yearly return its preferred fund made over the last 3 and 5 years (3 years only where there is no 5-year record), compounded; a monthly SIP is added at the start of each month. Money is the rounded amount per box shown above. Fund costs are already in the returns; tax is not.</p><div id="mfm-rates"></div></details></div>
-    <p class="mfm-note"><b>How the boxes are filled.</b> <b>Growth</b> categories use active funds, ranked by the tab's score. <b>Value</b> and <b>Momentum</b> use index funds on the matching indices (Large is its own box, Mid and Small share one); funds on one index differ only in cost and tracking, so they are ordered by 3-year return, and funds under 3 years old follow the ranked ones. The Value column can also hold the active Value &amp; Contra funds and <b>debt and liquid funds</b>: the 10 largest in each group by average AUM${m.aum_asof?' ('+esc(m.aum_asof)+', from AMFI)':''}, ranked on safety first (smaller falls, steadier returns) and then yield. The options in a box come from different fund houses where possible, and a fund appears once. Putting more into small and mid caps or momentum can bring higher gains and also bigger falls; each fund's worst fall is shown when you open it. Model portfolio for information, not investment advice.</p>`;
+    <p class="mfm-note"><b>How the boxes are filled.</b> <b>Growth</b> categories use active funds, ranked by the tab's score. <b>Value</b> and <b>Momentum</b> use index funds on the matching indices (Large is its own box, Mid and Small share one); funds on one index differ only in cost and tracking, so they are ordered by 3-year return, and funds under 3 years old follow the ranked ones. The Value column can also hold the active Value &amp; Contra funds and <b>debt and liquid funds</b>: the 10 largest in each group by average AUM${m.aum_asof?' ('+esc(m.aum_asof)+', from AMFI)':''}, ranked on safety first (smaller falls, steadier returns) and then yield. The <b>Core, Satellite and Stabilizers</b> portfolio adds a Large Cap index (Nifty 50 / 100, the largest by AUM), a Momentum / Quality index, overseas equity fund of funds (the 10 largest), gold ETFs and gold fund of funds, and a combined Debt / Arbitrage category; overseas funds can have limits on new investment, so check before buying. The options in a box come from different fund houses where possible, and a fund appears once. Putting more into small and mid caps or momentum can bring higher gains and also bigger falls; each fund's worst fall is shown when you open it. Model portfolio for information, not investment advice.</p>`;
+  const pf=()=>{$('#mfm-pf').innerHTML='<span class="mfm-pfl">Portfolio</span>'+m.portfolios.map(p=>`<button type="button" class="chip ${p.id===MFM.pid?'on':''}" data-pf="${p.id}">${esc(p.label)}</button>`).join('')+`<div class="sub mfm-pft">${esc(m.portfolios.find(p=>p.id===MFM.pid).tip)}</div>`};pf();
   mfmGrid();
   $('#mfm-amt').oninput=e=>{MFM.amt=+e.target.value||0;mfmPaint()};
   const redo=()=>{mfmGrid();mfmPaint()};
   $('#mfm-main').onchange=e=>{const s=e.target.closest('.mfm-add');if(s&&s.value){MFM.rows[+s.dataset.ci].push([s.value,0]);MFM.sel=s.value;redo()}};
   $('#mfm-main').onclick=e=>{
+    const pc=e.target.closest('#mfm-pf [data-pf]');if(pc){if(pc.dataset.pf!==MFM.pid){mfmUse(pc.dataset.pf);pf();redo()}return}
     const b=e.target.closest('.mfm-st button');
-    if(b){const d=+b.dataset.d;if(b.dataset.ax==='c'){const i=+b.dataset.i;MFM.C[i]=Math.max(0,Math.min(100,MFM.C[i]+d))}else{const r=MFM.rows.flat().find(x=>x[0]===b.dataset.k);if(r)r[1]=Math.max(0,Math.min(100,r[1]+d))}mfmPaint();return}
+    if(b){const d=+b.dataset.d;if(b.dataset.ax==='c'){const i=+b.dataset.i;MFM.C[i]=Math.max(0,Math.min(100,MFM.C[i]+d))}else{const r=MFM.rows.flat().find(x=>x[0]===b.dataset.k);if(r)r[1]=Math.max(0,Math.min(100,Math.round((r[1]+d)*1000)/1000))}mfmPaint();return}
     const x=e.target.closest('.mfm-x');if(x){MFM.rows.forEach(rs=>{const i=rs.findIndex(r=>r[0]===x.dataset.k);if(i>=0)rs.splice(i,1)});redo();return}
-    if(e.target.id==='mfm-rs-r'){MFM.rows=mfmDefRows();redo();return}if(e.target.id==='mfm-rs-c'){MFM.C=MFM_DC.slice();mfmPaint();return}
+    if(e.target.id==='mfm-rs-r'){MFM.rows=mfmDefRows();redo();return}if(e.target.id==='mfm-rs-c'){MFM.C=mfmDC();mfmPaint();return}
     const md=e.target.closest('#mfm-mode button');if(md){MFM.mode=md.dataset.m;document.querySelectorAll('#mfm-mode button').forEach(y=>y.classList.toggle('on',y===md));mfmPaint();return}
     const p=e.target.closest('.mfm-pk');if(p){p.classList.toggle('open');p.setAttribute('aria-expanded',p.classList.contains('open'));return}
     const c=e.target.closest('.mfm-cell');if(c){MFM.sel=c.dataset.k;mfmSel(true)}};

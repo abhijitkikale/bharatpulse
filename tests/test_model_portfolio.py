@@ -28,8 +28,8 @@ def test_index_universe_sorts_funds_into_pools_and_leaves_the_rest_out():
             row(7, "G Nifty 200 Momentum 30 Index Fund", option="IDCW"),               # not Growth
             row(8, "H Nifty 200 Momentum 30 ETF", cat="Open Ended Schemes ( Other Scheme - Other ETFs )"),
             row(9, "I Nifty 50 Index Fund")]                                           # plain index, no pool
-    got = {f["code"]: f["pool"] for f in MP.index_universe(rows)}
-    assert got == {1: "M_L", 2: "V_L", 3: "V_MS", 4: "M_MS"}
+    got = {f["code"]: f["pools"] for f in MP.index_universe(rows)}
+    assert got == {1: ["FACTOR", "M_L"], 2: ["V_L"], 3: ["V_MS"], 4: ["FACTOR", "M_MS"], 9: ["L_IDX"]}   # a momentum fund is also a factor fund; plain Nifty 50 is the broad pool
 
 
 def test_pick_takes_one_per_fund_house_first_and_keeps_rank_order():
@@ -100,9 +100,13 @@ def test_build_and_refresh_write_a_valid_model_file(tmp_path):
     assert len(cats["large"]["funds"]) == 3 and len(cats["mL"]["funds"]) == 3
     assert [f["rank"] for f in cats["mL"]["funds"]] == [1, 2, 3]  # three ranked funds fill the box; the 1-year-old one is not needed
     assert cats["vMS"]["funds"][0]["rank"] == 1
-    cols = {c["id"]: c for c in model["cols"]}
-    assert cols["growth"]["default"] == [["large", 50], ["mid", 25], ["small", 25]] and cols["value"]["default"] == [["vMS", 50]]   # vL has no funds yet
+    pf = {p["id"]: {c["id"]: c for c in p["cols"]} for p in model["portfolios"]}
+    assert list(pf) == ["sizestyle", "core"]
+    cols = pf["sizestyle"]
+    assert cols["growth"]["default"] == [["large", 50], ["mid", 25], ["small", 25]] and cols["value"]["default"] == [["vMS", 100]]   # vL has no funds: the rest scales back to 100
     assert "liquid" not in cols["value"]["options"] and "vMS" in cols["value"]["options"]
+    core = pf["core"]
+    assert [c["w"] for c in core.values()] == [50, 30, 20] and core["sat"]["default"] == [["mid", 40.0], ["small", 40.0], ["factor", 20.0]]   # no overseas funds in this test data: the rest scales to 100
     assert "picks" in msg
 
 
@@ -172,3 +176,33 @@ def test_debt_funds_are_the_largest_by_aum_and_ranked_on_safety_first():
     assert len(box["funds"]) == 3 and all(f["t"] == "d" and f["aum"] for f in box["funds"]) and box["funds"][0]["rank"] == 1
     assert len({f["a"] for f in box["funds"]}) == 3
     json.dumps(box, allow_nan=False)
+
+
+def test_core_portfolio_defaults_match_the_table_when_all_categories_have_funds():
+    cols = {c["id"]: c for c in MP.PORTFOLIOS[1]["cols"]}
+    assert [c["w"] for c in cols.values()] == [50, 30, 20]
+    assert cols["core"]["default"] == [["lci", 50], ["flexi", 30], ["valuecontra", 20]]            # 25 / 15 / 10 of the whole portfolio
+    sat = dict(cols["sat"]["default"])
+    assert round(30 * sat["mid"] / 100, 2) == 10 == round(30 * sat["small"] / 100, 2) and round(30 * sat["factor"] / 100, 2) == 5 == round(30 * sat["intl"] / 100, 2)
+    assert dict(cols["stab"]["default"]) == {"debtarb": 75, "gold": 25}                              # 15 and 5 of the whole portfolio
+    assert all(abs(sum(r[1] for r in c["default"]) - 100) < 0.01 for c in cols.values())
+
+
+def test_overseas_and_gold_funds_are_picked_and_unwanted_ones_left_out():
+    oc, gc = "Open Ended Schemes(Other Scheme - FoF Overseas)", "Open Ended Schemes(Other Scheme - Gold ETF)"
+    rows = [row(1, "A US Specific Equity FoF - Direct Plan - Growth", cat=oc), row(2, "B US Treasury Bond FoF - Direct Plan - Growth", cat=oc),
+            row(3, "C World Gold Mining FoF - Direct Plan - Growth", cat=oc), row(4, "D Gold ETF", plan="", cat=gc),
+            row(5, "E Gold Fund of Fund - Direct Plan - Growth", cat="Open Ended Schemes(Other Scheme - FoF Domestic)"),
+            row(6, "F Gold and Silver ETF FOF - Direct Plan - Growth", cat="Open Ended Schemes(Other Scheme - FoF Domestic)"),
+            row(7, "G Large Cap Fund - Direct Plan - Growth", cat="Open Ended Schemes(Other Scheme - FoF Domestic)")]
+    got = {f["code"]: (f["cat"], f["tag"]) for f in MP.other_universe(rows, {})}
+    assert got == {1: ("intl", "overseas fund of funds"), 4: ("gold", "gold ETF"), 5: ("gold", "gold fund of funds")}   # bond, gold-mining, silver and non-gold funds left out
+
+
+def test_broad_large_cap_index_pool_keeps_the_biggest_funds_and_drops_look_alikes():
+    import mf_aum
+    rows = [row(i, f"H{i} Nifty 50 Index Fund - Direct Plan - Growth") for i in range(1, 15)]
+    rows += [row(20, "X Nifty 50 Equal Weight Index Fund"), row(21, "Y Nifty Next 50 Index Fund"), row(22, "Z Nifty 50 ELSS Tax Saver Index Fund"), row(23, "W Nifty 100 Index Fund")]
+    aum = {mf_aum.norm(r["name"]): float(r["code"]) for r in rows}
+    got = {f["code"] for f in MP.index_universe(rows, aum, top=10) if "L_IDX" in f["pools"]}
+    assert got == set(range(6, 15)) | {23}                                                         # the 10 largest of the plain Nifty 50 / 100 funds
