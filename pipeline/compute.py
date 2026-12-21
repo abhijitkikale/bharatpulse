@@ -1,7 +1,7 @@
 """Turn raw fetched data into the JSON payload embedded in dashboard.html. Pure functions where possible (see tests/)."""
 import math
 import pandas as pd
-import momentum_scorer, rrg, champion, rank_screens, rs_scanner
+import momentum_scorer, rrg, champion, rank_screens, rs_scanner, dial_filter
 from config import *
 
 OFFSETS = {"1W": pd.DateOffset(days=7), "1M": pd.DateOffset(months=1), "3M": pd.DateOffset(months=3),
@@ -247,6 +247,7 @@ def assemble(allx, cons, px, mcap, gpx, fii, status, feps=None, fwd_hist=None, c
         "rrg": rrg.build_rrg(piv, indices, members, px, names=[s["s"] for s in stocks]),
         "rs": rs_scanner.build_rs(px, piv["Nifty 50"].dropna(), stocks) if "Nifty 50" in piv.columns else None,
         "momsa": momentum_scorer.build_page(px, piv["Nifty 50"].dropna(), [s["s"] for s in stocks]) if "Nifty 50" in piv.columns else None,
+        "dial": dial_filter.build_page(px, ohlcv, [s["s"] for s in stocks]),
         "rank": rank_screens.build_page(px, ohlcv, *(rank_inputs[:1]), piv["Nifty 50"].dropna() if "Nifty 50" in piv.columns else None, stocks,
                                         *(rank_inputs[1:])) if rank_inputs else None,
         "global": build_global(gpx, piv) if gpx is not None else [],

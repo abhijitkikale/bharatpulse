@@ -309,6 +309,26 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 @media(hover:hover) and (pointer:fine){.rk-tile:hover{background:none;border-color:var(--acc);transform:none}.rk-tile:hover h3::after{opacity:1;transform:none}}
 .rk-tile:active{transform:none;opacity:.8}
 .rk-tile.off h3::after{display:none}
+/* ---- Dial & Filter ---- */
+.df-dial{display:flex;flex-direction:column;gap:8px;padding:2px 0 12px}
+.df-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.df-big{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:34px;line-height:1;font-weight:700;color:var(--pos)}
+.df-rule{font-size:13px;line-height:1.5;max-width:720px}
+.df-today{font-size:14px}
+.df-lad{border-collapse:collapse;font-size:12px;max-width:560px;width:100%}
+.df-lad th{text-align:left;font-weight:500;color:var(--mut);padding:5px 8px 5px 0;white-space:nowrap}
+.df-lad td{text-align:center;padding:5px 4px;border-top:1px solid var(--line)}
+.df-lad th{border-top:1px solid var(--line)}
+.df-lad td.on{background:rgba(34,211,238,.16);color:var(--pos);font-weight:700}
+.df-cells{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:520px}
+.df-cells i{height:14px;border-radius:3px;background:var(--line)}
+.df-cells i.on{background:var(--pos)}
+#tb-df tr.df-dim td{opacity:.55}
+.df-x{}
+@media(max-width:700px){.df-x{display:none}}
+.df-f{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-right:8px}
+.df-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);white-space:nowrap}
+.df-tag.in{border-color:var(--pos);color:var(--pos)}
 /* ---- Mutual Funds: model portfolio ---- */
 #mfm-body details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#mfm-body summary::-webkit-details-marker{display:none}
 #mfm-body summary h2{margin:0}.mfm-caret{color:var(--mut);transition:transform .2s var(--ease)}details[open]>summary .mfm-caret{transform:rotate(90deg)}
@@ -442,7 +462,7 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
     <div class="grid">
       <div class="c12"><button class="btn" id="mom-back">← All scanners</button></div>
       <div class="c12" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint">Method</span>
-        <div class="seg" id="mom-sw"><button data-v="sector">Sector + stock</button><button data-v="sa">Stand-alone (Rev 16)</button></div>
+        <div class="seg" id="mom-sw"><button data-v="sector">Sector + stock</button><button data-v="sa">Stand-alone (Rev 16)</button><button data-v="df">Dial &amp; Filter</button></div>
         <span class="hint" id="mom-sw-note"></span></div>
       <div class="card c12" id="mom-sector"><div class="hd"><div><h2>Momentum Stocks <button class="info" data-info="momstk" title="How is the score worked out?">ⓘ</button></h2><div class="sub" id="mom-sub"></div></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint">Horizon</span><select id="mom-h"><option value="1M">1M</option><option value="3M">3M</option><option value="6M" selected>6M</option><option value="1Y">1Y</option><option value="3Y">3Y</option><option value="5Y">5Y</option></select>
@@ -455,6 +475,12 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
           <button class="btn" id="sa-reset" title="Back to the selected weights">Reset</button><select id="sa-sec"></select><select id="sa-pat" title="Show only stocks with this chart pattern"></select></div></div>
         <div id="sa-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px"></div>
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-sa"></table></div></div>
+      <div class="card c12" id="mom-df" style="display:none"><div class="hd"><div><h2>Dial &amp; Filter <button class="info" data-info="dialf" title="How does this work?">ⓘ</button></h2><div class="sub" id="df-sub"></div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="df-reset" title="Back to the standard settings">Reset</button><select id="df-sec"></select></div></div>
+        <div id="df-dial"></div>
+        <div id="df-box" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:2px 0 10px"></div>
+        <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-df"></table></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:8px"><button class="btn" id="df-all"></button><span class="hint" id="df-note"></span></div></div>
       <div class="card c12" id="mom-ch"><div class="hd"><div><h2>Chart pattern setups <button class="info" data-info="champ" title="What do these patterns mean?">ⓘ</button></h2><div class="sub" id="ch-sub"></div></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ch-tier"><option value="3">Tier 1-3 (score 4+)</option><option value="2">Tier 1-2 (score 6+)</option><option value="1">Tier 1 (score 8+)</option></select><select id="ch-sec"></select></div></div>
         <div id="ch-chips" style="display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 10px"></div>
@@ -1089,6 +1115,12 @@ mfhow:{t:'Mutual Funds: how the score works',h:`<p><b>Who is compared.</b> Equit
   <p><b>Patterns.</b> <b>Multi-year breakout</b>: after 2+ years below an old high, the price crossed the halfway level of the old cup (cup bottom + 50% of the depth) within the last 6 months. <b>Multi-year retest</b>: it crossed 1 to 3 months ago, went at least 3% higher and is now back within 5% of that level. <b>Breaking out</b>: at or through its 52-week / 6-month resistance. <b>Cup / Cup &amp; handle</b>, <b>Inverse head &amp; shoulders</b> and <b>Stair-step</b> (higher highs and higher lows) are the shorter-term shapes.</p>
   <p><b>Columns.</b> Away = distance below resistance. Breakout level = the halfway level for multi-year patterns. Momentum rank = the stock's rank in the stand-alone momentum method with the weights currently set.</p>
   <p class="hint">A list of shapes found by rules, not a recommendation to buy or sell. Past patterns do not predict returns. Not investment advice.</p>`},
+ dialf:{t:'Dial & Filter: how it works',h:`<p><b>The idea.</b> Two tests on every stock, then a dial that says how many stocks to hold. A research idea built from published momentum studies; it has not been back-tested here and is not investment advice.</p>
+  <p><b>Score.</b> For each of the last 3, 6, 9 and 12 months (all ending one month before the latest close, because the newest month is skipped) take the stock's return minus what a fixed deposit would have paid, scale it to a yearly figure and divide by the stock's own volatility over that window. The four results are blended 0.4 / 0.2 / 0.2 / 0.2, so the recent months count most. Volatility is never allowed below the 10th lowest percent of all stocks, so a stock stuck at a circuit limit cannot win.</p>
+  <p><b>Filter.</b> A stock qualifies when its score is above 0 (it beat the fixed deposit) <i>and</i> its latest close is above its 200-day average. Only stocks with 13 months of history, a median daily traded value of at least the figure set, and not stuck at a circuit limit are counted.</p>
+  <p><b>Dial (how much to invest).</b> Count the share of stocks that are healthy (they qualify). Few healthy stocks means the market is weak, so most of the money waits in the fixed deposit; many healthy stocks means invest fully. With the standard settings: 20% healthy or fewer = 0 of 20 slots, 27.5% = 5, 35% = 10, 42.5% = 15, 50% or more = all 20. Each slot is 5% of the money in one stock. The two end levels (20% and 50%) can be changed.</p>
+  <p><b>Picking.</b> Qualifiers are ranked by score. At most the sector cap from one sector. Rank 1 to the buy rank is the buy zone; up to the hold rank is the hold zone. "In book" marks the names a fresh book would hold today: buy-zone names that pass the sector cap, up to the number of slots the dial allows.</p>
+  <p><b>What it does not do.</b> It does not know what you hold, so there are no exit, refill or two-step dial instructions. It is the picture as of the latest close, not a fortnightly review. The fixed deposit rate is a setting (6.5% a year to start).</p>`},
  momsa:{t:'Stand-alone momentum: how the score works',h:`<p><b>Every stock is judged on its own</b> against all the stocks in the list, never against its sector. The method is the one in your MomentumScorer (Rev 16).</p>
   <p><b>Filter.</b> A stock is kept only if its price is at least the chosen % of its highest close in the last 3 years, and it has enough history for every period that has a weight above 0.</p>
   <p><b>Alpha.</b> Jensen's alpha against the Nifty 50 from 3 years of monthly returns, risk-free rate 6.5% a year, shown as a yearly figure.</p>
@@ -1794,17 +1826,18 @@ const SA={cfg:null,sec:'',pat:'',method:'sector'};
 function saPreset(name){const b=JSON.parse(JSON.stringify(D.momsa.cfg));if(name==='code')b.period_w=JSON.parse(JSON.stringify(D.momsa.alt_period_w));return b}
 (function(){
   if(!D.momsa)return;
-  try{const m=JSON.parse(localStorage.getItem('bp_sa')||'null');if(m){if(m.cfg&&m.cfg.period_w&&m.cfg.vol_sub)SA.cfg=m.cfg;if(m.method==='sa'||m.method==='sector')SA.method=m.method}}catch(e){}
+  try{const m=JSON.parse(localStorage.getItem('bp_sa')||'null');if(m){if(m.cfg&&m.cfg.period_w&&m.cfg.vol_sub)SA.cfg=m.cfg;if(m.method==='sa'||m.method==='sector'||m.method==='df')SA.method=m.method}}catch(e){}
   if(!SA.cfg)SA.cfg=saPreset('mine');
 })();
 const saSave=()=>{try{localStorage.setItem('bp_sa',JSON.stringify({cfg:SA.cfg,method:SA.method}))}catch(e){}};
 function renderMomentum(){
-  const has=!!D.momsa,m=has?SA.method:'sector';
-  $('#mom-sw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
-  $('#mom-sw-note').textContent=has?(m==='sa'?'Each stock ranked on its own against all stocks, never against its sector.':'Sector rank and stock rank combined.'):'Stand-alone method is not available in this build.';
-  $('#mom-sw').style.display=has?'':'none';
-  $('#mom-sector').style.display=m==='sector'?'':'none';$('#mom-sa').style.display=m==='sa'?'':'none';
-  if(m==='sa')renderSA();else renderSectorMomentum();
+  const hasSA=!!D.momsa,hasDF=!!D.dial;let m=SA.method;
+  if((m==='sa'&&!hasSA)||(m==='df'&&!hasDF))m='sector';
+  $('#mom-sw').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===m);b.style.display=(b.dataset.v==='sa'&&!hasSA)||(b.dataset.v==='df'&&!hasDF)?'none':''});
+  $('#mom-sw-note').textContent=hasSA||hasDF?(m==='sa'?'Each stock ranked on its own against all stocks, never against its sector.':m==='df'?'Beat a fixed deposit and sit above the 200-day average, then rank; the dial sets how many to hold.':'Sector rank and stock rank combined.'):'Stand-alone method is not available in this build.';
+  $('#mom-sw').style.display=hasSA||hasDF?'':'none';
+  $('#mom-sector').style.display=m==='sector'?'':'none';$('#mom-sa').style.display=m==='sa'?'':'none';$('#mom-df').style.display=m==='df'?'':'none';
+  if(m==='sa')renderSA();else if(m==='df')renderDF();else renderSectorMomentum();
   renderChampion();
 }
 function renderSA(){
@@ -1846,6 +1879,74 @@ function renderSA(){
   $('#sa-sec').onchange=()=>{SA.sec=$('#sa-sec').value;renderSA()};
   $('#sa-pat').onchange=()=>{SA.pat=$('#sa-pat').value;renderSA()};
   $('#tb-sa').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
+})();
+
+/* ---------- Dial & Filter (score + 200-day filter, breadth dial) ---------- */
+/*DF-BEGIN*/
+function dfHurdle(h,k){return Math.pow(1+h/100,k/12)-1}
+// a = [r3,r6,r9,r12, s3,s6,s9,s12, % above 200-day, traded value Rs cr, % locked days]; w = four weights; h = hurdle % a year
+function dfScore(a,h,w){let t=0;[3,6,9,12].forEach((k,i)=>{t+=w[i]*((a[i]-dfHurdle(h,k))*12/k)/a[4+i]});return t}
+function dfSlots(b,lo,hi,n){if(hi<=lo)return b>=hi?n:0;const st=(hi-lo)/n;return Math.max(0,Math.min(n,Math.floor((b-lo)/st+1e-9)))}
+function dfRun(rows,cfg,w){
+  const R=rows.filter(r=>(r.a[9]==null||r.a[9]>=cfg.min_value)&&(r.a[10]==null||r.a[10]<=cfg.max_lock));
+  R.forEach(r=>{r.score=dfScore(r.a,cfg.hurdle,w);r.ok=r.score>0&&r.a[8]>0});
+  const q=R.filter(r=>r.ok).sort((x,y)=>y.score-x.score);
+  const breadth=R.length?100*q.length/R.length:0,slots=dfSlots(breadth,cfg.lo,cfg.hi,cfg.slots),used={},picks=[];
+  q.forEach((r,i)=>{r.rank=i+1;const n=used[r.sec]||0;r.cap=n<cfg.cap;if(r.cap)used[r.sec]=n+1;r.zone=r.rank<=cfg.enter?'buy':r.rank<=cfg.hold?'hold':'';r.pick=r.cap&&r.zone==='buy'&&picks.length<slots;if(r.pick)picks.push(r.k)});
+  return {q,elig:R.length,breadth,slots,picks};
+}
+/*DF-END*/
+const DF={cfg:null,sec:'',all:false};
+(function(){
+  if(!D.dial)return;
+  DF.cfg=JSON.parse(JSON.stringify(D.dial.cfg));
+  try{const m=JSON.parse(localStorage.getItem('bp_df')||'null');if(m&&m.cfg)DF.cfg={...DF.cfg,...m.cfg}}catch(e){}
+})();
+const dfSave=()=>{try{localStorage.setItem('bp_df',JSON.stringify({cfg:DF.cfg}))}catch(e){}};
+function renderDF(){
+  const M=D.dial,C=DF.cfg,stk={};D.stocks.forEach(s=>stk[s.s]=s);
+  const rows=Object.entries(M.rows).map(([k,a])=>({k,a,sec:(stk[k]&&stk[k].i)||'Other'}));
+  const res=dfRun(rows,C,C.weights),q=res.q;
+  const secs=[...new Set(q.map(r=>r.sec))].sort();if(DF.sec&&!secs.includes(DF.sec))DF.sec='';
+  $('#df-sec').innerHTML='<option value="">All industries</option>'+secs.map(x=>`<option value="${esc(x)}"${x===DF.sec?' selected':''}>${esc(x)}</option>`).join('');
+  $('#df-sub').textContent=`${M.asof} · returns counted up to ${M.end} (newest month skipped) · ${res.elig} eligible stocks, ${q.length} qualify · hurdle ${C.hurdle}% a year (fixed deposit) · information only, not investment advice`;
+  const eq=C.slots?res.slots/C.slots*100:0;
+  const nS=C.slots,fm=x=>+x.toFixed(1),pts=[0,1,2,3,4].map(i=>({b:C.lo+(C.hi-C.lo)*i/4,s:Math.round(nS*i/4)}));
+  const stp=(C.hi-C.lo)/nS;
+  const lab=i=>i===0?`≤${fm(pts[0].b)}%`:i===4?`≥${fm(pts[4].b)}%`:`${fm(pts[i].b)}%`;
+  const row=(name,f)=>`<tr><th>${name}</th>${pts.map((p,i)=>`<td>${f(p,i)}</td>`).join('')}</tr>`;
+  const stuck=res.picks.length<res.slots?` Only ${res.picks.length} names pass the buy rank and sector cap, so ${res.slots-res.picks.length} of those slots would stay in the fixed deposit.`:'';
+  $('#df-dial').innerHTML=`<div class="df-dial"><div class="df-top"><span class="df-big">${res.slots}</span><span><b>of ${nS} slots to fill</b> <span class="hint">· ${eq.toFixed(0)}% of your money in shares, ${(100-eq).toFixed(0)}% waits in the fixed deposit</span></span></div>`+
+    `<div class="df-cells">${Array.from({length:nS},(_,i)=>`<i class="${i<res.slots?'on':''}"></i>`).join('')}</div>`+
+    `<div class="df-rule"><b>The rule in plain words.</b> A stock is <b>healthy</b> when it beat a fixed deposit over the past year <i>and</i> is trading above its 200-day average. The more stocks are healthy, the more money goes into shares; the rest waits in the fixed deposit. One slot = ${fm(100/nS)}% of your money in one stock.<br><b>Nothing</b> is invested while ${fm(C.lo)}% of stocks or fewer are healthy ("Zero slots" below). <b>Every extra ${fm(stp)} points</b> of healthy stocks adds one slot. <b>All ${nS} slots</b> are filled at ${fm(C.hi)}% or more ("All slots" below).</div>`+
+    `<div class="df-today"><b>Today:</b> ${fm(res.breadth)}% of stocks are healthy (${q.length} of ${res.elig}). (${fm(res.breadth)} − ${fm(C.lo)}) ÷ ${fm(stp)} = ${fm(Math.max(0,(res.breadth-C.lo)/stp))}, rounded down → <b>${res.slots} slots</b>.${stuck}</div>`+
+    `<div class="hint">Examples of the rule:</div><table class="df-lad"><tbody>${row('Healthy stocks',(p,i)=>lab(i))}${row('Slots filled',p=>p.s)}${row('Money in shares',p=>fm(p.s/nS*100)+'%')}</tbody></table>`+`</div>`;
+  const fld=(lab,id,v,mn,mx,st,w=58)=>`<label class="df-f"><span class="hint">${lab}</span><input class="num" style="width:${w}px" data-df="${id}" type="number" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
+  if(!$('#df-box').contains(document.activeElement))$('#df-box').innerHTML=
+    fld('Fixed deposit % a year','hurdle',C.hurdle,0,30,0.1)+fld('Zero slots at healthy %','lo',C.lo,0,100,1,50)+fld('All slots at healthy %','hi',C.hi,0,100,1,50)+
+    fld('Max per sector','cap',C.cap,1,20,1,50)+fld('Buy rank','enter',C.enter,1,200,1,54)+fld('Hold rank','hold',C.hold,1,200,1,54)+fld('Min traded value Rs cr','min_value',C.min_value,0,10000,1,60);
+  let shown=DF.sec?q.filter(r=>r.sec===DF.sec):q;const total=shown.length;
+  if(!DF.all)shown=shown.filter(r=>r.rank<=C.hold);
+  const tag=r=>r.pick?'<span class="df-tag in">In book</span>':r.zone==='buy'?(r.cap?'<span class="df-tag">Buy · dial full</span>':'<span class="df-tag">Buy · sector full</span>'):r.zone==='hold'?(r.cap?'<span class="df-tag">Hold</span>':'<span class="df-tag">Hold · sector full</span>'):'<span class="df-tag">Qualifies</span>';
+  const th=(x,l)=>`<th style="text-align:${l?'left':'right'}">${x}</th>`;
+  $('#tb-df').innerHTML=`<thead><tr>${th('#',1)}${th('Stock',1)}<th class="df-x" style="text-align:left">Industry</th>${th('Score')}${th('Above<br>200-day')}<th class="df-x" style="text-align:right">Traded<br>Rs cr / day</th><th style="text-align:left">Status</th></tr></thead><tbody>`+
+    shown.map(r=>`<tr class="click${r.cap?'':' df-dim'}" data-s="${esc(r.k)}"><td style="text-align:left">${r.rank}</td><td style="text-align:left" title="${esc(stk[r.k]?stk[r.k].n:'')}"><b>${esc(r.k)}</b> <span class="hint df-x">${esc(stk[r.k]?stk[r.k].n:'')}</span></td><td class="df-x" style="text-align:left">${esc(r.sec)}</td><td><b>${r.score.toFixed(2)}</b></td><td style="color:var(--pos)">+${r.a[8].toFixed(1)}%</td><td class="df-x">${r.a[9]==null?'–':r.a[9]>=100?Math.round(r.a[9]).toLocaleString('en-IN'):r.a[9].toFixed(1)}</td><td style="text-align:left">${tag(r)}</td></tr>`).join('')+'</tbody>';
+  if(!shown.length)$('#tb-df').innerHTML+='<tbody><tr><td colspan="7" style="text-align:left;color:var(--mut)">No stock qualifies with these settings.</td></tr></tbody>';
+  $('#df-all').style.display=total>shown.length||DF.all?'':'none';
+  $('#df-all').textContent=DF.all?`Show only up to rank ${C.hold}`:`Show all ${total} qualifiers`;
+  $('#df-note').textContent=`${shown.length} shown · faded rows are over the sector cap`;
+}
+(function(){
+  const lim={hurdle:[0,30],lo:[0,100],hi:[0,100],cap:[1,20],enter:[1,200],hold:[1,200],min_value:[0,10000]};
+  $('#df-box').addEventListener('change',e=>{const t=e.target,id=t.dataset.df;if(!id)return;const v=+t.value,L=lim[id];
+    if(t.value===''||!isFinite(v)||v<L[0]||v>L[1]){renderDF();return}
+    const old=DF.cfg[id];DF.cfg[id]=['cap','enter','hold'].includes(id)?Math.round(v):v;
+    if(DF.cfg.hi<=DF.cfg.lo||DF.cfg.enter>DF.cfg.hold)DF.cfg[id]=old;
+    dfSave();$('#df-box').innerHTML='';renderDF()});
+  $('#df-reset').onclick=()=>{DF.cfg=JSON.parse(JSON.stringify(D.dial.cfg));dfSave();$('#df-box').innerHTML='';renderDF()};
+  $('#df-sec').onchange=()=>{DF.sec=$('#df-sec').value;renderDF()};
+  $('#df-all').onclick=()=>{DF.all=!DF.all;renderDF()};
+  $('#tb-df').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
 })();
 
 /* ---------- Champion setups (patterns from the owner's Champion screener) ---------- */
@@ -1960,6 +2061,7 @@ function rkHome(){
   const own=[];
   own.push(rkTile('sec','Sector + stock momentum',[['List','Our 750 stocks'],['Ranked by','Sector score + stock score'],['Order','Best score first']],'Opens the Momentum Stocks page','data-go="sector"',false));
   own.push(rkTile('sa','Stand-alone momentum',[['List','Our 750 stocks'],['Ranked by','Momentum score'],['Order','Highest to Lowest']],D.momsa?`${Object.keys(D.momsa.rows).length} stocks scored · as of ${D.momsa.asof}`:'not available in this build','data-go="sa"',!D.momsa));
+  own.push(rkTile('df','Dial & Filter',[['List','Our 750 stocks'],['Ranked by','Excess return per unit of risk'],['Shows','Dial: how many of 20 slots']],D.dial?`${Object.keys(D.dial.rows).length} stocks scored · as of ${D.dial.asof}`:'not available in this build','data-go="df"',!D.dial));
   own.push(rkTile('ch','Chart Pattern scanner',[['List','Our 750 stocks'],['Ranked by','Pattern score'],['Order','Highest to Lowest']],D.champion?`${Object.keys(D.champion.rows).length} setups · as of ${D.champion.asof}`:'not available in this build','data-go="ch"',!D.champion));
   own.push(rkTile('rs','Relative Strength (RS) scanner',[['List','Our 750 stocks'],['Ranked by','SRS (vs Nifty 50)'],['Filters','Six: above / below 0, going above / below']],D.rs?`${D.rs.rows.length} stocks · as of ${D.rs.asof}`:'not available in this build','data-go="rs"',!D.rs));
   const hasRRG=!!(D.rrg||(D.lazy&&D.lazy.rrg));
@@ -2015,6 +2117,7 @@ function rkCsv(){
   $('#sc-own').onclick=e=>{const b=e.target.closest('[data-go]');if(!b||b.classList.contains('off'))return;const g=b.dataset.go;
     if(g==='sector')rkGo('momentum',()=>{SA.method='sector';saSave();renderMomentum()});
     else if(g==='sa')rkGo('momentum',()=>{SA.method='sa';saSave();renderMomentum()});
+    else if(g==='df')rkGo('momentum',()=>{SA.method='df';saSave();renderMomentum()});
     else if(g==='rs')rkGo('rs');
     else if(g==='ch')rkGo('momentum',()=>{const el=$('#mom-ch');if(el)el.scrollIntoView({behavior:'smooth'})});
     else rkGo('sectors',()=>{const el=$('#rrg-card');if(el)el.scrollIntoView({behavior:'smooth'})})};
