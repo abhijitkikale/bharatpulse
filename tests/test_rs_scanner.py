@@ -122,5 +122,5 @@ def test_the_six_scans_match_their_stated_rules(tmp_path):
 
 def test_template_has_the_rs_tile_page_and_wording():
     t = TEMPLATE.read_text(encoding="utf-8")
-    assert "Relative Strength (RS) scanner" in t and 'id="tab-rs"' in t and "rs:renderRS" in t and "(t==='momentum'||t==='rs')" in t
+    assert "Relative Strength (RS) scanner" in t and 'id="tab-rs"' in t and "rs:renderRS" in t and "(t==='momentum'||t==='rs'||t==='screener')" in t
     assert "stockedge" not in t.lower().replace("stockedge's", "")                 # named only in the explanatory wording, never linked

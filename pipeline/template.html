@@ -309,6 +309,23 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
 @media(hover:hover) and (pointer:fine){.rk-tile:hover{background:none;border-color:var(--acc);transform:none}.rk-tile:hover h3::after{opacity:1;transform:none}}
 .rk-tile:active{transform:none;opacity:.8}
 .rk-tile.off h3::after{display:none}
+.scr-hero{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"b t g" "d d d";align-items:center;gap:6px 14px;width:100%;margin-top:22px;padding:18px 20px;text-align:left;cursor:pointer;color:var(--txt);font:inherit;border-radius:var(--r);border:1px solid var(--acc);background:linear-gradient(135deg,rgba(255,138,31,.16),rgba(255,138,31,.04) 55%,var(--card2));box-shadow:0 0 0 3px var(--acc-soft),0 10px 28px rgba(0,0,0,.35);transition:transform .25s var(--ease),box-shadow .25s,background .25s}
+.scr-hero:hover{transform:translateY(-2px);box-shadow:0 0 0 4px var(--acc-soft),0 14px 32px rgba(0,0,0,.42)}.scr-hero:active{transform:scale(.99)}
+.scr-badge{grid-area:b;background:var(--acc);color:var(--acc-ink);font:700 var(--fs-6)/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
+.scr-ht{grid-area:t;font-family:var(--display);font-size:var(--fs-2);font-weight:700}
+.scr-hd{grid-area:d;color:var(--txt2);font-size:var(--fs-4);line-height:1.5;max-width:880px}
+.scr-go{grid-area:g;color:var(--acc);font-weight:600;font-size:var(--fs-4);white-space:nowrap}
+@media(max-width:560px){.scr-hero{grid-template-columns:auto 1fr;grid-template-areas:"b t" "d d" "g g"}}
+/* ---- Custom screener ---- */
+.scr-wrap{position:relative}
+#scr-q{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:500 var(--fs-3)/1.5 var(--body)}
+#scr-q:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+#scr-ac{position:absolute;left:0;top:100%;z-index:30;margin-top:4px;min-width:min(340px,100%);max-width:100%;max-height:260px;overflow:auto;background:var(--card3);border:1px solid var(--line2);border-radius:var(--r-sm);box-shadow:0 12px 30px rgba(0,0,0,.45);padding:4px}
+.scr-it{display:flex;justify-content:space-between;gap:14px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:var(--fs-4)}
+.scr-it.on{background:var(--acc-soft);color:var(--txt)}
+.scr-it.note{cursor:default;color:var(--mut)}
+.scr-g{padding:4px 0 8px}.scr-gc{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+@media(max-width:700px){.scr-x{display:none}}
 /* ---- Dial & Filter ---- */
 .df-dial{display:flex;flex-direction:column;gap:8px;padding:2px 0 12px}
 .df-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -392,7 +409,7 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
   <button class="hbtn icon" id="gear" aria-label="About, data health and settings" title="About, data health and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div class="hctl"><input class="search" id="search" list="searchlist" placeholder="Search stock, index or fund…" autocomplete="off" aria-label="Search stock, index or fund">
     <datalist id="searchlist"></datalist>
-    <span class="asof">All charts</span><div class="seg" id="periods" title="Sets the period on every chart. Each chart also has its own buttons. 3Y and 5Y are annualised."></div></div>
+    <span class="asof" id="perlbl">All charts</span><div class="seg" id="periods" title="Sets the period on every chart. Each chart also has its own buttons. 3Y and 5Y are annualised."></div></div>
 </header>
 <nav id="nav" aria-label="Sections"><span id="navind"></span>
   <button data-tab="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 8h6V4h-6zM4 20h6v-3H4z"/></svg><span>Overview</span></button>
@@ -492,7 +509,8 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
     <div class="grid" id="sc-home">
       <div class="card c12"><div class="hd"><div><h2>Stock Scanners</h2><div class="sub" id="sc-sub"></div></div></div>
         <div class="rk-grp">Rank screens <span>a list of stocks, one ranking factor, a few filters <button class="info" data-info="rankscr" title="How do these screens work?">ⓘ</button></span></div><div class="rk-tiles" id="sc-rank"></div>
-        <div class="rk-grp" style="margin-top:20px">Our scanners <span>what we built; a tile opens its page (Momentum Stocks now lives here)</span></div><div class="rk-tiles" id="sc-own"></div></div>
+        <div class="rk-grp" style="margin-top:20px">Our scanners <span>what we built; a tile opens its page (Momentum Stocks now lives here)</span></div><div class="rk-tiles" id="sc-own"></div>
+        <button class="scr-hero" id="sc-custom" type="button"><span class="scr-badge">New</span><span class="scr-ht">Custom screener</span><span class="scr-hd">Build your own scanner. Type conditions such as <b>1 year return &gt; 20% AND Price &gt; DMA 200</b>; suggestions appear as you type, across more than 30 fields (returns, averages, size, Sharpe, relative strength, industry, index and more).</span><span class="scr-go">Open the screener →</span></button></div>
     </div>
     <div class="grid" id="sc-page" style="display:none">
       <div class="card c12"><div class="hd"><div><div style="margin-bottom:6px"><button class="btn" id="sc-back">← All scanners</button></div><h2 id="sc-title"></h2><div class="sub" id="sc-psub"></div></div>
@@ -501,6 +519,19 @@ html.nomotion *,html.nomotion *::before,html.nomotion *::after{animation:none!im
         <div class="rk-grp">Results <span id="sc-count"></span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:8px"><input class="search" id="sc-q" placeholder="Find symbol or name" style="max-width:240px"><select id="sc-sec"></select></div>
         <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-sc"></table></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-screener">
+    <div class="grid">
+      <div class="c12"><button class="btn" id="scr-back">← All scanners</button></div>
+      <div class="card c12"><div class="hd"><div><h2>Custom screener <button class="info" data-info="scr" title="How do I write a query?">ⓘ</button></h2><div class="sub" id="scr-sub"></div></div></div>
+        <div id="scr-pre" style="display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 10px"></div>
+        <div class="scr-wrap"><textarea id="scr-q" rows="4" spellcheck="false" autocomplete="off" aria-label="Screener query" placeholder="Type a condition, for example: 1 year return &gt; 20% AND 3 year return &gt; 10%"></textarea><div id="scr-ac" hidden></div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0"><button class="btn" id="scr-run">Run query</button><button class="btn" id="scr-clear">Clear</button><button class="btn" id="scr-libbtn">Show all fields</button><button class="btn" id="scr-csv">Download CSV</button><span class="hint" id="scr-msg"></span></div>
+        <div id="scr-lib" hidden></div>
+        <div class="scroll" style="max-height:75vh"><table class="heat" id="tb-scr"></table></div>
+        <div id="scr-more" style="padding-top:8px"></div></div>
     </div>
   </section>
 
@@ -664,7 +695,9 @@ function renderPsegs(){
   $('#periods').innerHTML=PERIODS.map(p=>`<button data-p="${p}" class="${same&&p===vals[0]?'on':''}">${p}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('.pseg button');if(!b)return;S.pp[b.parentElement.dataset.k]=b.dataset.p;renderTab();if(isOpen())renderDrawer()});
 $('#periods').onclick = e=>{const p=e.target.dataset.p;if(!p)return;Object.keys(S.pp).forEach(k=>S.pp[k]=p);renderTab();if(isOpen())renderDrawer()};
-function goTab(t,np){if(!np&&(t==='about'||t==='momentum'||t==='rs')&&S.tab!==t)hpush();const navT=(t==='momentum'||t==='rs')?'scanners':t;if(t!=='about')S.prev=t;S.tab=t;[...$('#nav').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===navT));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));$('#gear').classList.toggle('on',t==='about');renderTab();navInd();window.scrollTo({top:0,behavior:'instant'});countUps($('#tab-'+t))}
+/* the header period buttons set the charts on Overview and Sectors only; no other tab uses them */
+function perVis(){const on=S.tab==='overview'||S.tab==='sectors';$('#periods').style.display=on?'':'none';$('#perlbl').style.display=on?'':'none'}
+function goTab(t,np){if(!np&&(t==='about'||t==='momentum'||t==='rs'||t==='screener')&&S.tab!==t)hpush();const navT=(t==='momentum'||t==='rs'||t==='screener')?'scanners':t;if(t!=='about')S.prev=t;S.tab=t;perVis();[...$('#nav').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===navT));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));$('#gear').classList.toggle('on',t==='about');renderTab();navInd();window.scrollTo({top:0,behavior:'instant'});countUps($('#tab-'+t))}
 /* sliding marker under (top of, on phones) the current tab, and the tab brought into view in the scrolling bar */
 function navInd(){const nav=$('#nav'),b=nav.querySelector('button.on'),i=$('#navind');if(!b){i.style.width='0';return}i.style.width=b.offsetWidth+'px';i.style.transform='translateX('+b.offsetLeft+'px)';
   const L=b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2;if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:Math.max(0,L),behavior:'smooth'})}
@@ -925,7 +958,7 @@ function renderFwd(ix){
 let _hd=false;
 function backTo(t){if(history.state&&history.state.bp)history.back();else goTab(t)}      // uses the browser history when this page was entered through it, so no stale entry is left
 function hpush(){try{history.pushState({bp:1},'')}catch(e){}}
-addEventListener('popstate',()=>{if(isOpen()){_hd=false;closeDrawer();return}if(S.tab==='about')goTab(S.prev||'overview',true);else if(S.tab==='momentum'||S.tab==='rs')goTab('scanners',true)});
+addEventListener('popstate',()=>{if(isOpen()){_hd=false;closeDrawer();return}if(S.tab==='about')goTab(S.prev||'overview',true);else if(S.tab==='momentum'||S.tab==='rs'||S.tab==='screener')goTab('scanners',true)});
 const isOpen=()=>$('#drawer').classList.contains('open');
 function openDrawer(){if(!isOpen()){hpush();_hd=true}$('#drawer').classList.add('open');$('#scrim').style.display='block'}
 function closeDrawer(){$('#drawer').classList.remove('open','wide');$('#dwide').textContent='⤢ Expand';$('#scrim').style.display='none';S.stack=[];if(_hd){_hd=false;try{history.back()}catch(e){}}}
@@ -1115,6 +1148,11 @@ mfhow:{t:'Mutual Funds: how the score works',h:`<p><b>Who is compared.</b> Equit
   <p><b>Patterns.</b> <b>Multi-year breakout</b>: after 2+ years below an old high, the price crossed the halfway level of the old cup (cup bottom + 50% of the depth) within the last 6 months. <b>Multi-year retest</b>: it crossed 1 to 3 months ago, went at least 3% higher and is now back within 5% of that level. <b>Breaking out</b>: at or through its 52-week / 6-month resistance. <b>Cup / Cup &amp; handle</b>, <b>Inverse head &amp; shoulders</b> and <b>Stair-step</b> (higher highs and higher lows) are the shorter-term shapes.</p>
   <p><b>Columns.</b> Away = distance below resistance. Breakout level = the halfway level for multi-year patterns. Momentum rank = the stock's rank in the stand-alone momentum method with the weights currently set.</p>
   <p class="hint">A list of shapes found by rules, not a recommendation to buy or sell. Past patterns do not predict returns. Not investment advice.</p>`},
+ scr:{t:'Custom screener: how to write a query',h:`<p><b>What it is.</b> Write your own conditions on a fixed list of fields; the page lists every stock that passes all of them. The fields are fixed (for example "1 year return"); you choose the limits (for example 20).</p>
+  <p><b>How to write.</b> Start typing a field name and pick it from the list that appears (arrow keys and Enter, or tap). Then pick an operator (&gt; &lt; &gt;= &lt;= =), then type a number or pick another field. Join conditions with <b>AND</b> (all must be true) or <b>OR</b> (either). Brackets work: (A OR B) AND C.</p>
+  <p><b>Examples.</b> <code>1 year return &gt; 20% AND 3 year return &gt; 10%</code> · <code>Price &gt; DMA 200 AND DMA 50 &gt; DMA 200</code> · <code>Price &gt; DMA 200 * 1.1</code> · <code>Industry = Healthcare AND Market cap &gt; 5000</code> · <code>Index = Nifty 50</code>.</p>
+  <p><b>Fields.</b> Press "Show all fields" for the whole list: returns over 1 day to 5 years, moving averages, 52 week high and low, volatility, beta, Sharpe, market cap, traded value, relative strength, our momentum, Dial and pattern scores, industry, index and chart pattern.</p>
+  <p><b>Good to know.</b> A "%" after a number is just for reading; returns are always in percent. 3 year and 5 year returns are yearly (annualised). Market cap and traded value are in Rs crore. A stock with no value for a field never passes a condition on that field. Text fields use = or != and must match a whole name ("Nifty 50" does not match "Nifty 500"). Click a column heading to sort. Information only, not investment advice.</p>`},
  dialf:{t:'Dial & Filter: how it works',h:`<p><b>The idea.</b> Two tests on every stock, then a dial that says how many stocks to hold. A research idea built from published momentum studies; it has not been back-tested here and is not investment advice.</p>
   <p><b>Score.</b> For each of the last 3, 6, 9 and 12 months (all ending one month before the latest close, because the newest month is skipped) take the stock's return minus what a fixed deposit would have paid, scale it to a yearly figure and divide by the stock's own volatility over that window. The four results are blended 0.4 / 0.2 / 0.2 / 0.2, so the recent months count most. Volatility is never allowed below the 10th lowest percent of all stocks, so a stock stuck at a circuit limit cannot win.</p>
   <p><b>Filter.</b> A stock qualifies when its score is above 0 (it beat the fixed deposit) <i>and</i> its latest close is above its 200-day average. Only stocks with 13 months of history, a median daily traded value of at least the figure set, and not stuck at a circuit limit are counted.</p>
@@ -1949,6 +1987,279 @@ function renderDF(){
   $('#tb-df').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
 })();
 
+/* ---------- Custom screener ---------- */
+/*SCR-BEGIN*/
+// fields: [{id, n (name), al (other names), k ('n' number | 't' text), vals (known text values)}]
+function scrNames(fields){
+  const a=[];
+  fields.forEach(f=>[f.n,...(f.al||[])].forEach(x=>{
+    const src=x.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+    a.push({len:x.length,f,name:x,re:new RegExp('^'+src+'(?![A-Za-z0-9])','i')});
+  }));
+  return a.sort((p,q)=>q.len-p.len);
+}
+const SCR_NUM=/^[+-]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)/;
+const SCR_OP=/^(>=|<=|!=|==|>|<|=)/;
+function scrOpWord(s){
+  let m;
+  if(m=s.match(/^(greater than|above)(?![A-Za-z])/i))return [m[0].length,'>'];
+  if(m=s.match(/^(less than|below)(?![A-Za-z])/i))return [m[0].length,'<'];
+  if(m=s.match(/^(is not|not equal to)(?![A-Za-z])/i))return [m[0].length,'!='];
+  if(m=s.match(/^(is|equals)(?![A-Za-z])/i))return [m[0].length,'='];
+  return null;
+}
+// Reads a query. Returns an AST (null when empty) or throws {msg,pos}.
+function scrParse(text,names){
+  let i=0;const n=text.length;
+  const ws=()=>{while(i<n&&/\s/.test(text[i]))i++};
+  const err=(msg,pos)=>{throw {msg,pos:pos==null?i:pos}};
+  const kw=w=>{ws();const m=text.slice(i).match(new RegExp('^'+w+'(?![A-Za-z0-9_])','i'));if(m){i+=m[0].length;return true}return false};
+  function field(){ws();const rest=text.slice(i);for(const x of names){const m=rest.match(x.re);if(m){i+=m[0].length;return x.f}}return null}
+  function number(){ws();const m=text.slice(i).match(SCR_NUM);if(!m)return null;i+=m[0].length;let v=parseFloat(m[0].replace(/,/g,''));
+    const u=text.slice(i).match(/^\s*(%|crore|cr)(?![A-Za-z])/i);if(u)i+=u[0].length;return v}
+  function cond(){
+    ws();const p0=i,f=field();
+    if(!f)err(i>=n?'Type a field name, for example 1 year return':'I do not know the field starting here',p0);
+    ws();let op=null,m=text.slice(i).match(SCR_OP);
+    if(m){op=m[0]==='=='?'=':m[0];i+=m[0].length}else{const w=scrOpWord(text.slice(i));if(w){op=w[1];i+=w[0]}}
+    if(!op)err('Expected > < >= <= = after '+f.n);
+    ws();const node={t:'c',f,op};
+    if(f.k==='t'){
+      if(op!=='='&&op!=='!=')err('Text fields only use = or !=');
+      const rest=text.slice(i);
+      if(rest[0]==='"'||rest[0]==="'"){const q=rest[0],e=rest.indexOf(q,1);if(e<0)err('Missing closing quote');node.s=rest.slice(1,e);i+=e+1;return node}
+      let best=null;for(const v of (f.vals||[])){if(rest.toLowerCase().startsWith(v.toLowerCase())&&!/^[A-Za-z0-9]/.test(rest.slice(v.length))&&(!best||v.length>best.length))best=v}
+      if(best){node.s=best;i+=best.length;return node}
+      m=rest.match(/^[^()\n]+?(?=\s+(?:and|or)(?![A-Za-z0-9])|\)|$)/i);
+      if(!m||!m[0].trim())err('Type a value after '+op);
+      node.s=m[0].trim();i+=m[0].length;return node;
+    }
+    const p1=i,v=number();
+    if(v!=null){node.v=v;return node}
+    const g=field();
+    if(g&&g.k==='n'){node.g=g;ws();if(text[i]==='*'){i++;const k=number();if(k==null)err('Type a number after *');node.mul=k}return node}
+    err('Type a number (for example 20) or another field after '+op,p1);
+  }
+  function term(){ws();if(text[i]==='('){i++;const e=orx();ws();if(text[i]!==')')err('Missing )');i++;return e}return cond()}
+  function andx(){let l=term();while(kw('and'))l={t:'and',a:l,b:term()};return l}
+  function orx(){let l=andx();while(kw('or'))l={t:'or',a:l,b:andx()};return l}
+  ws();if(i>=n)return null;
+  const e=orx();ws();if(i<n)err('I could not read this part',i);return e;
+}
+// get(field) -> the stock's value: number, string, array of strings, or null
+function scrEval(a,get){
+  if(a.t==='and')return scrEval(a.a,get)&&scrEval(a.b,get);
+  if(a.t==='or')return scrEval(a.a,get)||scrEval(a.b,get);
+  const lv=get(a.f);
+  if(a.f.k==='t'){
+    const arr=lv==null?[]:Array.isArray(lv)?lv:[lv],s=a.s.toLowerCase(),has=arr.some(x=>String(x).toLowerCase()===s);
+    return a.op==='='?has:!has;
+  }
+  let rv=a.g?get(a.g):a.v;if(a.g&&rv!=null&&a.mul!=null)rv*=a.mul;
+  if(lv==null||rv==null||!isFinite(lv)||!isFinite(rv))return false;
+  switch(a.op){case'>':return lv>rv;case'<':return lv<rv;case'>=':return lv>=rv;case'<=':return lv<=rv;case'=':return lv===rv;case'!=':return lv!==rv}
+  return false;
+}
+function scrUsed(a,out){
+  if(!a)return out;
+  if(a.t==='c'){if(!out.includes(a.f))out.push(a.f);if(a.g&&!out.includes(a.g))out.push(a.g)}else{scrUsed(a.a,out);scrUsed(a.b,out)}
+  return out;
+}
+// Suggestions for the word being typed. Returns {from, items:[{label, ins, hint}]} or null.
+function scrSuggest(text,caret,fields,names){
+  const before=text.slice(0,caret);
+  let s0=0;for(const m of before.matchAll(/(?:^|\s)(?:and|or)\s+|\(\s*/gi))s0=m.index+m[0].length;
+  const seg=before.slice(s0),segT=seg.replace(/^\s+/,''),off=caret-segT.length;
+  const fieldHits=frag=>{
+    const q=frag.toLowerCase().replace(/\s+/g,' ').trim(),out=[];
+    fields.forEach(f=>{
+      const all=[f.n,...(f.al||[])].map(x=>x.toLowerCase());
+      let sc=-1;
+      if(!q)sc=2;else if(all.some(x=>x.startsWith(q)))sc=0;else if(all.some(x=>x.split(' ').some(w=>w.startsWith(q))||x.includes(q)))sc=1;
+      if(sc>=0)out.push([sc,f]);
+    });
+    return out.sort((x,y)=>x[0]-y[0]).slice(0,12).map(([,f])=>({label:f.n,ins:f.n,hint:(f.g||'')+(f.u?' · '+f.u:'')}));
+  };
+  if(segT&&/\s$/.test(seg)){let ok=true;try{scrParse(seg,names)}catch(e){ok=false}
+    if(ok)return {from:caret,items:[{label:'AND',ins:'AND',hint:'both must be true'},{label:'OR',ins:'OR',hint:'either can be true'}]}}
+  let f=null,len=0;for(const x of names){const m=segT.match(x.re);if(m){f=x.f;len=m[0].length;break}}
+  if(!f||len===segT.length){const it=fieldHits(segT);return it.length?{from:off,items:it}:null}
+  const rest=segT.slice(len);
+  if(!/^\s/.test(rest))return null;
+  const r=rest.replace(/^\s+/,''),ro=caret-r.length;
+  let m=r.match(/^(>=|<=|!=|==|>|<|=)\s*/);
+  if(!m){const w=scrOpWord(r);if(w&&r.length>w[0])m=[r.slice(0,w[0]+1)];}
+  if(!m){
+    const ops=f.k==='t'?[['=','is'],['!=','is not']]:[['>','greater than'],['<','less than'],['>=','at least'],['<=','at most'],['=','equals']];
+    const it=ops.filter(o=>!r||o[0].startsWith(r)||o[1].startsWith(r.toLowerCase())).map(o=>({label:o[0],ins:o[0],hint:o[1]}));
+    return it.length?{from:ro,items:it}:null;
+  }
+  const rhs=r.slice(m[0].length),ro2=caret-rhs.length;
+  if(f.k==='t'){
+    const q=rhs.replace(/^["']/,'').toLowerCase(),vals=(f.vals||[]).filter(v=>!q||v.toLowerCase().includes(q)).sort((a,b)=>(b.toLowerCase().startsWith(q)?1:0)-(a.toLowerCase().startsWith(q)?1:0)||a.localeCompare(b)).slice(0,12);
+    return vals.length?{from:ro2,items:vals.map(v=>({label:v,ins:/\s(and|or)\s|[()]/i.test(v)?'"'+v+'"':v,hint:f.n}))}:null;
+  }
+  if(!rhs||/^[A-Za-z]/.test(rhs)){const it=fieldHits(rhs).filter(x=>x.label!==f.n&&fields.find(g=>g.n===x.label).k==='n');
+    if(!rhs)it.unshift({label:'a number, e.g. 20',ins:null,hint:'type it'});return it.length?{from:ro2,items:it}:null}
+  return null;
+}
+/*SCR-END*/
+/* ---------- Custom screener: type conditions on a fixed library of fields, with suggestions while typing ---------- */
+const SCR={rec:null,fields:null,names:null,ast:null,sort:{k:null,dir:-1},all:false,sel:0,ac:null,tm:null};
+const SCR_PRE=[
+  ['Strong trend','Price > DMA 200 AND DMA 50 > DMA 200 AND 6 month return > 15%'],
+  ['Steady compounders','1 year return > 20% AND 3 year return > 15% AND Volatility < 35%'],
+  ['Near 52 week high','Below 52 week high < 5% AND 3 month return > 10%'],
+  ['Large and efficient','Market cap > 20000 AND Sharpe 12M > 1'],
+  ['Beating Nifty 50','Relative strength SRS > 0 AND Price > DMA 200'],
+  ['Healthcare movers','Industry = Healthcare AND 1 year return > 10%'],
+  ['Nifty 50 laggards','Index = Nifty 50 AND 1 month return < 0']
+];
+function scrBuild(){
+  if(SCR.rec)return;
+  const R=D.rank,I=R?rkIdx(R.cols):null,sa=D.momsa&&SA.cfg?saRanks():{},rs=D.rs?Object.fromEntries(rsRows(D.rs).map(o=>[o.sym,o])):{},ch=D.champion?D.champion.rows:{},CL=D.champion?D.champion.labels:{},dl=D.dial?D.dial.rows:{};
+  const rk=s=>R&&R.rows[s.s]?R.rows[s.s]:null,r=(s,k)=>s.r&&s.r[k]!=null?s.r[k]:null,num=v=>v==null||!isFinite(v)?null:v;
+  const F=[
+    ['price','Price','Price','Rs',s=>s.p,['Close','LTP','Current price']],
+    ['r1d','1 day return','Returns','%',s=>r(s,'1D'),['1D return','Daily return']],
+    ['r1w','1 week return','Returns','%',s=>r(s,'1W'),['1W return','Weekly return']],
+    ['r1m','1 month return','Returns','%',s=>r(s,'1M'),['1M return','Monthly return']],
+    ['r3m','3 month return','Returns','%',s=>r(s,'3M'),['3M return']],
+    ['r6m','6 month return','Returns','%',s=>r(s,'6M'),['6M return']],
+    ['r1y','1 year return','Returns','%',s=>r(s,'1Y'),['1Y return','12 month return','Yearly return']],
+    ['r3y','3 year return','Returns','% a year',s=>r(s,'3Y'),['3Y return','3 year return a year']],
+    ['r5y','5 year return','Returns','% a year',s=>r(s,'5Y'),['5Y return','5 year return a year']],
+    ['sma50','DMA 50','Moving averages','Rs',s=>s.sma50,['50 DMA','SMA 50','50 day average']],
+    ['sma200','DMA 200','Moving averages','Rs',s=>s.sma200,['200 DMA','SMA 200','200 day average']],
+    ['v50','Price vs DMA 50','Moving averages','% above',s=>s.sma50?(s.p/s.sma50-1)*100:null,['Distance from DMA 50']],
+    ['v200','Price vs DMA 200','Moving averages','% above',s=>s.sma200?(s.p/s.sma200-1)*100:null,['Distance from DMA 200']],
+    ['hi','52 week high','High and low','Rs',s=>s.hi,['1 year high']],
+    ['lo','52 week low','High and low','Rs',s=>s.lo,['1 year low']],
+    ['bhi','Below 52 week high','High and low','%',s=>s.hi?(1-s.p/s.hi)*100:null,['Distance from high']],
+    ['alo','Above 52 week low','High and low','%',s=>s.lo?(s.p/s.lo-1)*100:null,['Distance from low']],
+    ['pos','Position in 52 week range','High and low','% (0 low, 100 high)',s=>s.pos,['Range position']],
+    ['b5y','Below 5 year high','High and low','%',s=>{const q=rk(s);return q?q[I.below_hi5y]:null},[]],
+    ['vol','Volatility','Risk','% a year',s=>s.vol,['Volatility 1 year']],
+    ['mdd','Max drawdown','Risk','% (negative)',s=>s.mdd,['Drawdown']],
+    ['beta','Beta','Risk','',s=>s.beta,[]],
+    ['corr','Correlation with Nifty','Risk','',s=>s.corr,['Correlation']],
+    ['sh12','Sharpe 12M','Risk-adjusted','return per risk',s=>{const q=rk(s);return q?rkSharpe(q,I,'12M'):null},['Sharpe 1 year']],
+    ['sh6','Sharpe 6M','Risk-adjusted','return per risk',s=>{const q=rk(s);return q?rkSharpe(q,I,'6M'):null},[]],
+    ['sh3','Sharpe 3M','Risk-adjusted','return per risk',s=>{const q=rk(s);return q?rkSharpe(q,I,'3M'):null},[]],
+    ['mc','Market cap','Size and trading','Rs crore',s=>s.mc,['Mcap','Market capitalization']],
+    ['tv','Traded value','Size and trading','Rs crore a day',s=>{const q=rk(s);return q?q[I.medval_cr]:null},['Turnover','Median traded value']],
+    ['srs','Relative strength SRS','Strength vs Nifty 50','points',s=>rs[s.s]?rs[s.s].srs:null,['SRS','RS']],
+    ['ars','Relative strength ARS','Strength vs Nifty 50','points',s=>rs[s.s]?rs[s.s].ars:null,['ARS']],
+    ['mom','Momentum rank','Our scores','1 = best',s=>sa[s.s]?sa[s.s].rank:null,['Stand-alone momentum rank']],
+    ['dial','Dial score','Our scores','higher is better',s=>dl[s.s]&&DF.cfg?dfScore(dl[s.s],DF.cfg.hurdle,DF.cfg.weights):null,['Dial and Filter score']],
+    ['pat','Pattern score','Our scores','0 to 10',s=>ch[s.s]?ch[s.s].sc:null,['Chart pattern score']]
+  ].map(a=>({id:a[0],n:a[1],g:a[2],u:a[3],get:a[4],al:a[5],k:'n'}));
+  const inds=[...new Set(D.stocks.map(s=>s.i).filter(Boolean))].sort(),idxs=[...new Set(D.stocks.flatMap(s=>s.x||[]))].sort(),pats=Object.values(CL).sort();
+  F.push({id:'ind',n:'Industry',g:'Classification',u:'',k:'t',al:['Sector'],vals:inds,get:s=>s.i||null});
+  F.push({id:'idx',n:'Index',g:'Classification',u:'member of',k:'t',al:['Member of'],vals:idxs,get:s=>s.x||[]});
+  if(D.champion)F.push({id:'cp',n:'Chart pattern',g:'Classification',u:'',k:'t',vals:pats,get:s=>ch[s.s]?ch[s.s].p.map(p=>CL[p]||p):[]});
+  SCR.fields=F;SCR.names=scrNames(F);
+  SCR.rec=D.stocks.map(s=>{const o={s:s.s,n:s.n,i:s.i};F.forEach(f=>{const v=f.get(s);o[f.id]=f.k==='n'?num(v):v});return o});
+}
+function scrFmt(f,v){
+  if(v==null||(Array.isArray(v)&&!v.length))return '–';
+  if(f.k==='t')return Array.isArray(v)?v.join(', '):v;
+  if(f.g==='Returns')return `<span style="color:var(${v>=0?'--pos':'--neg'})">${v>0?'+':''}${v.toFixed(1)}%</span>`;
+  if(f.u&&f.u.startsWith('%'))return v.toFixed(1)+'%';
+  if(f.u==='Rs'||f.u.startsWith('Rs crore'))return v.toLocaleString('en-IN',{maximumFractionDigits:v>=100?0:2});
+  if(f.id==='mom')return String(Math.round(v));
+  return v.toFixed(2);
+}
+function scrRun(){
+  scrBuild();
+  const q=$('#scr-q').value,msg=$('#scr-msg');
+  try{localStorage.setItem('bp_scr',q)}catch(e){}
+  let ast=null;
+  try{ast=scrParse(q,SCR.names)}catch(e){
+    SCR.ast=null;
+    const tail=q.slice(e.pos==null?0:e.pos);
+    if(e.pos==null||e.pos>=q.trim().length||(/^[A-Za-z0-9 .]*$/.test(tail)&&!/\b(and|or)\b/i.test(tail))){msg.style.color='';msg.textContent='Keep typing · '+e.msg;return}      // unfinished condition: keep the last list on screen
+    msg.style.color='var(--neg)';
+    msg.textContent=`${e.msg} — near “${q.slice(e.pos,e.pos+24).trim()}”`;
+    $('#tb-scr').innerHTML='';$('#scr-more').innerHTML='';return;
+  }
+  SCR.ast=ast;msg.style.color='';
+  if(!ast){msg.textContent='Type a condition to see the stocks that match.';$('#tb-scr').innerHTML='';$('#scr-more').innerHTML='';return}
+  const fm=Object.fromEntries(SCR.fields.map(f=>[f.id,f]));
+  const hit=SCR.rec.filter(o=>scrEval(ast,f=>o[f.id]));
+  const used=scrUsed(ast,[]).filter(f=>!['price','mc','ind'].includes(f.id));
+  const cols=[{id:'price'},{id:'mc'},...used].map(c=>fm[c.id]);
+  let sk=SCR.sort.k;if(!sk||!cols.concat([fm.ind]).some(f=>f.id===sk)){sk=(used.find(f=>f.k==='n')||fm.mc).id;SCR.sort={k:sk,dir:-1}}
+  const sf=fm[sk],dir=SCR.sort.dir;
+  hit.sort((a,b)=>{const x=a[sk],y=b[sk];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;if(sf.k==='t')return dir*String(x).localeCompare(String(y));return dir*(x-y)});
+  const shown=SCR.all?hit:hit.slice(0,300);
+  msg.textContent=`${hit.length} of ${SCR.rec.length} stocks match`;
+  const th=(f,l)=>`<th data-k="${f.id}" style="text-align:${l?'left':'right'};cursor:pointer">${esc(f.n).replace(/ /g,'<br>')}${f.id===sk?(dir<0?' ▼':' ▲'):''}</th>`;
+  $('#tb-scr').innerHTML=`<thead><tr><th style="text-align:left">#</th><th style="text-align:left">Stock</th>${th(fm.ind,1)}${cols.map(f=>th(f,f.k==='t')).join('')}</tr></thead><tbody>`+
+    shown.map((o,i)=>`<tr class="click" data-s="${esc(o.s)}"><td style="text-align:left">${i+1}</td><td style="text-align:left" title="${esc(o.n||'')}"><b>${esc(o.s)}</b> <span class="hint scr-x">${esc(o.n||'')}</span></td><td style="text-align:left">${esc(o.i||'')}</td>${cols.map(f=>`<td style="text-align:${f.k==='t'?'left':'right'}">${scrFmt(f,o[f.id])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  if(!hit.length)$('#tb-scr').innerHTML+='<tbody><tr><td colspan="9" style="text-align:left;color:var(--mut)">No stock matches. Loosen a condition, or check that a field name is spelled as in the list of fields.</td></tr></tbody>';
+  $('#scr-more').innerHTML=hit.length>shown.length?`<button class="btn" id="scr-all">Show all ${hit.length}</button>`:'';
+  SCR.hit=hit;SCR.cols=cols;
+}
+function scrCsv(){
+  if(!SCR.hit)return;const q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;
+  const fm=Object.fromEntries(SCR.fields.map(f=>[f.id,f])),cols=SCR.cols;
+  const lines=[['symbol','name','industry',...cols.map(f=>f.n)].join(',')].concat(SCR.hit.map(o=>[o.s,o.n,o.i,...cols.map(f=>{const v=o[f.id];return Array.isArray(v)?v.join('; '):v==null?'':f.k==='n'?+v.toFixed(4):v})].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='bharatpulse_screen.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function scrAcShow(){
+  const ta=$('#scr-q'),box=$('#scr-ac');scrBuild();
+  const r=scrSuggest(ta.value,ta.selectionStart,SCR.fields,SCR.names);
+  if(!r||!document.activeElement||document.activeElement!==ta){box.hidden=true;SCR.ac=null;return}
+  SCR.ac=r;SCR.sel=Math.max(0,r.items.findIndex(x=>x.ins!=null));
+  box.innerHTML=r.items.map((x,i)=>`<div class="scr-it${x.ins==null?' note':''}${i===SCR.sel?' on':''}" data-i="${i}"><span>${esc(x.label)}</span><span class="hint">${esc(x.hint||'')}</span></div>`).join('');
+  box.hidden=false;
+}
+function scrAcPick(i){
+  const r=SCR.ac,ta=$('#scr-q');if(!r||!r.items[i]||r.items[i].ins==null)return;
+  const ins=r.items[i].ins+' ',v=ta.value,end=ta.selectionStart;
+  ta.value=v.slice(0,r.from)+ins+v.slice(end);const c=r.from+ins.length;ta.setSelectionRange(c,c);ta.focus();
+  scrRun();scrAcShow();
+}
+function renderScreener(){
+  scrBuild();
+  const ta=$('#scr-q');
+  if(!ta.dataset.init){ta.dataset.init='1';let q='';try{q=localStorage.getItem('bp_scr')}catch(e){}ta.value=q!=null&&q!==''?q:'1 year return > 20% AND 3 year return > 10%'}
+  $('#scr-sub').textContent=`${D.stock_asof||D.asof} · ${SCR.rec.length} stocks · write your own conditions; the stocks that pass all of them are listed`;
+  $('#scr-pre').innerHTML=SCR_PRE.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p[0])}</button>`).join('');
+  const groups={};SCR.fields.forEach(f=>(groups[f.g]=groups[f.g]||[]).push(f));
+  $('#scr-lib').innerHTML=Object.entries(groups).map(([g,fs])=>`<div class="scr-g"><div class="hint">${esc(g)}</div><div class="scr-gc">${fs.map(f=>`<button class="chip" data-f="${esc(f.n)}" title="${esc(f.u||'')}">${esc(f.n)}</button>`).join('')}</div></div>`).join('');
+  scrRun();
+}
+(function(){
+  const ta=$('#scr-q'),box=$('#scr-ac');
+  const later=()=>{clearTimeout(SCR.tm);SCR.tm=setTimeout(scrRun,250)};
+  ta.addEventListener('input',()=>{later();scrAcShow()});
+  ta.addEventListener('click',scrAcShow);
+  ta.addEventListener('focus',scrAcShow);
+  ta.addEventListener('blur',()=>setTimeout(()=>{box.hidden=true},150));
+  ta.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key))scrAcShow()});
+  ta.addEventListener('keydown',e=>{
+    if(box.hidden||!SCR.ac)return;const n=SCR.ac.items.length,ok=i=>SCR.ac.items[i].ins!=null;
+    const move=d=>{let i=SCR.sel;for(let k=0;k<n;k++){i=(i+d+n)%n;if(ok(i))break}SCR.sel=i;[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i));box.children[i].scrollIntoView({block:'nearest'})};
+    if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}
+    else if(e.key==='Enter'||e.key==='Tab'){if(ok(SCR.sel)){e.preventDefault();scrAcPick(SCR.sel)}}
+    else if(e.key==='Escape'){box.hidden=true}
+  });
+  box.addEventListener('mousedown',e=>{const it=e.target.closest('.scr-it');if(!it)return;e.preventDefault();scrAcPick(+it.dataset.i)});
+  $('#scr-run').onclick=scrRun;
+  $('#scr-csv').onclick=scrCsv;
+  $('#scr-clear').onclick=()=>{ta.value='';scrRun();ta.focus()};
+  $('#scr-libbtn').onclick=()=>{const l=$('#scr-lib');l.hidden=!l.hidden;$('#scr-libbtn').textContent=l.hidden?'Show all fields':'Hide fields'};
+  $('#scr-pre').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ta.value=SCR_PRE[+b.dataset.i][1];scrRun()};
+  $('#scr-lib').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const v=ta.value.replace(/\s+$/,'');ta.value=(v&&!/(\band|\bor|\()$/i.test(v)?v+' AND ':v?v+' ':'')+b.dataset.f+' ';ta.focus();scrRun();scrAcShow()};
+  $('#scr-more').onclick=e=>{if(e.target.id==='scr-all'){SCR.all=true;scrRun()}};
+  $('#tb-scr').onclick=e=>{const th=e.target.closest('th[data-k]');if(th){const k=th.dataset.k;SCR.sort=SCR.sort.k===k?{k,dir:-SCR.sort.dir}:{k,dir:-1};scrRun();return}
+    const tr=e.target.closest('tr[data-s]');if(tr)openStock(tr.dataset.s,true)};
+  $('#scr-back').onclick=()=>{RK.view='home';backTo('scanners')};
+  $('#sc-custom').onclick=()=>rkGo('screener');
+})();
+
 /* ---------- Champion setups (patterns from the owner's Champion screener) ---------- */
 const CH={pat:'',tier:3,sec:''};
 const CHC={myr:'#f2c94c',myb:'#f2c94c',breaking_out:'#22d3ee',cup_handle:'#e8ecea',cup:'#e8ecea',inverse_hns:'#8f80f7',stair_step:'#92a398'};
@@ -2555,7 +2866,7 @@ function renderRS(){
   el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr[data-s]');if(!tr)return;const st=STK[tr.dataset.s];if(st)openStock(tr.dataset.s)}}
 /*RS-END*/
 
-const TABS={about:renderAbout,rs:renderRS,mf:renderMF,overview:renderOverview,sectors:renderSectors,risk:renderRisk,options:renderOptions,momentum:renderMomentum,scanners:renderScanners,activity:renderActivity};
+const TABS={about:renderAbout,rs:renderRS,mf:renderMF,overview:renderOverview,sectors:renderSectors,risk:renderRisk,options:renderOptions,momentum:renderMomentum,screener:renderScreener,scanners:renderScanners,activity:renderActivity};
 function renderTab(){TABS[S.tab]();if(!lzIO)for(const k in LZ){const z=LZ[k];if(z.host===S.tab&&!z.manual)z.done=true}   // no IntersectionObserver: draw them with the tab
   lzRefresh(S.tab)}
 if(D.mf)$('#nav-mf').hidden=false;
