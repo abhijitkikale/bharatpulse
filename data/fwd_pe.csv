@@ -55,7 +55,7 @@ date,index,fpe
 2026-12-21,Auto,22.16
 2026-12-22,Auto,22.07
 2026-12-23,Auto,3.22
-2026-12-24,Auto,16.69
+2026-12-24,Auto,16.79
 2026-10-01,Bank,11.24
 2026-10-05,Bank,11.24
 2026-10-06,Bank,11.33
@@ -226,7 +226,7 @@ date,index,fpe
 2026-12-21,Capital Market,33.85
 2026-12-22,Capital Market,33.37
 2026-12-23,Capital Market,33.6
-2026-12-24,Capital Market,33.17
+2026-12-24,Capital Market,32.73
 2026-10-01,Commodities,12.73
 2026-10-05,Commodities,12.8
 2026-10-06,Commodities,12.91
@@ -283,7 +283,7 @@ date,index,fpe
 2026-12-21,Commodities,12.72
 2026-12-22,Commodities,12.7
 2026-12-23,Commodities,12.71
-2026-12-24,Commodities,12.66
+2026-12-24,Commodities,12.65
 2026-10-01,Consumer Durables,38.59
 2026-10-05,Consumer Durables,39.22
 2026-10-06,Consumer Durables,39.45
@@ -340,7 +340,7 @@ date,index,fpe
 2026-12-21,Consumer Durables,40.89
 2026-12-22,Consumer Durables,40.98
 2026-12-23,Consumer Durables,40.89
-2026-12-24,Consumer Durables,40.4
+2026-12-24,Consumer Durables,40.44
 2026-10-01,Defence,35.16
 2026-10-05,Defence,35.33
 2026-10-06,Defence,35.94
@@ -397,7 +397,7 @@ date,index,fpe
 2026-12-21,Defence,39.54
 2026-12-22,Defence,39.53
 2026-12-23,Defence,39.39
-2026-12-24,Defence,38.75
+2026-12-24,Defence,38.81
 2026-10-01,Energy,14.47
 2026-10-05,Energy,14.6
 2026-10-06,Energy,14.75
@@ -568,7 +568,7 @@ date,index,fpe
 2026-12-21,Financial Services,14.78
 2026-12-22,Financial Services,14.7
 2026-12-23,Financial Services,14.77
-2026-12-24,Financial Services,14.73
+2026-12-24,Financial Services,14.72
 2026-10-01,IT,14.63
 2026-10-05,IT,14.59
 2026-10-06,IT,14.51
@@ -625,7 +625,7 @@ date,index,fpe
 2026-12-21,IT,16.61
 2026-12-22,IT,16.64
 2026-12-23,IT,16.44
-2026-12-24,IT,16.09
+2026-12-24,IT,16.11
 2026-10-01,India Consumption,26.79
 2026-10-05,India Consumption,27.11
 2026-10-06,India Consumption,27.35
@@ -682,7 +682,7 @@ date,index,fpe
 2026-12-21,India Consumption,29.5
 2026-12-22,India Consumption,29.29
 2026-12-23,India Consumption,29.32
-2026-12-24,India Consumption,28.78
+2026-12-24,India Consumption,28.87
 2026-10-01,Infrastructure,17.55
 2026-10-05,Infrastructure,17.73
 2026-10-06,Infrastructure,17.95
@@ -739,7 +739,7 @@ date,index,fpe
 2026-12-21,Infrastructure,19.37
 2026-12-22,Infrastructure,19.25
 2026-12-23,Infrastructure,19.29
-2026-12-24,Infrastructure,19.08
+2026-12-24,Infrastructure,19.07
 2026-10-01,MNC,24.6
 2026-10-05,MNC,24.64
 2026-10-06,MNC,25.02
@@ -796,7 +796,7 @@ date,index,fpe
 2026-12-21,MNC,24.61
 2026-12-22,MNC,24.39
 2026-12-23,MNC,3.4
-2026-12-24,MNC,18.25
+2026-12-24,MNC,18.26
 2026-10-01,Manufacturing,19.25
 2026-10-05,Manufacturing,19.32
 2026-10-06,Manufacturing,19.56
@@ -853,7 +853,7 @@ date,index,fpe
 2026-12-21,Manufacturing,19.96
 2026-12-22,Manufacturing,19.87
 2026-12-23,Manufacturing,8.73
-2026-12-24,Manufacturing,18.51
+2026-12-24,Manufacturing,18.43
 2026-10-01,Media,19.49
 2026-10-05,Media,19.82
 2026-10-06,Media,19.83
@@ -1024,7 +1024,7 @@ date,index,fpe
 2026-12-21,Nifty 50,17.91
 2026-12-22,Nifty 50,17.85
 2026-12-23,Nifty 50,17.87
-2026-12-24,Nifty 50,17.71
+2026-12-24,Nifty 50,17.67
 2026-10-01,Nifty 500,16.67
 2026-10-05,Nifty 500,16.76
 2026-10-06,Nifty 500,16.88
@@ -1081,7 +1081,7 @@ date,index,fpe
 2026-12-21,Nifty 500,18.24
 2026-12-22,Nifty 500,18.14
 2026-12-23,Nifty 500,14.25
-2026-12-24,Nifty 500,17.8
+2026-12-24,Nifty 500,17.77
 2026-10-01,Nifty Microcap 250,14.83
 2026-10-05,Nifty Microcap 250,14.87
 2026-10-06,Nifty Microcap 250,14.96
@@ -1138,7 +1138,7 @@ date,index,fpe
 2026-12-21,Nifty Microcap 250,13.82
 2026-12-22,Nifty Microcap 250,13.57
 2026-12-23,Nifty Microcap 250,13.65
-2026-12-24,Nifty Microcap 250,13.59
+2026-12-24,Nifty Microcap 250,13.6
 2026-10-01,Nifty Midcap 150,19.46
 2026-10-05,Nifty Midcap 150,19.57
 2026-10-06,Nifty Midcap 150,19.73
@@ -1252,7 +1252,7 @@ date,index,fpe
 2026-12-21,Nifty Next 50,16.03
 2026-12-22,Nifty Next 50,15.92
 2026-12-23,Nifty Next 50,5.45
-2026-12-24,Nifty Next 50,14.46
+2026-12-24,Nifty Next 50,14.49
 2026-10-01,Nifty Smallcap 250,19.27
 2026-10-05,Nifty Smallcap 250,19.37
 2026-10-06,Nifty Smallcap 250,19.55
@@ -1309,7 +1309,7 @@ date,index,fpe
 2026-12-21,Nifty Smallcap 250,19.64
 2026-12-22,Nifty Smallcap 250,19.41
 2026-12-23,Nifty Smallcap 250,19.59
-2026-12-24,Nifty Smallcap 250,19.49
+2026-12-24,Nifty Smallcap 250,19.45
 2026-10-01,Oil & Gas,11.64
 2026-10-05,Oil & Gas,11.73
 2026-10-06,Oil & Gas,11.94
@@ -1480,7 +1480,7 @@ date,index,fpe
 2026-12-21,PSU Bank,8.41
 2026-12-22,PSU Bank,8.42
 2026-12-23,PSU Bank,8.49
-2026-12-24,PSU Bank,8.47
+2026-12-24,PSU Bank,8.48
 2026-10-01,Pharma,29.44
 2026-10-05,Pharma,29.23
 2026-10-06,Pharma,29.58
@@ -1537,7 +1537,7 @@ date,index,fpe
 2026-12-21,Pharma,34.99
 2026-12-22,Pharma,35.08
 2026-12-23,Pharma,35.34
-2026-12-24,Pharma,35.04
+2026-12-24,Pharma,33.13
 2026-10-01,Private Bank,12.55
 2026-10-05,Private Bank,12.51
 2026-10-06,Private Bank,12.66
@@ -1594,7 +1594,7 @@ date,index,fpe
 2026-12-21,Private Bank,14.98
 2026-12-22,Private Bank,14.92
 2026-12-23,Private Bank,14.97
-2026-12-24,Private Bank,14.92
+2026-12-24,Private Bank,14.91
 2026-10-01,Realty,19.58
 2026-10-05,Realty,19.68
 2026-10-06,Realty,19.64
@@ -1708,7 +1708,7 @@ date,index,fpe
 2026-12-21,Services Sector,17.32
 2026-12-22,Services Sector,17.25
 2026-12-23,Services Sector,17.27
-2026-12-24,Services Sector,17.12
+2026-12-24,Services Sector,17.11
 2026-10-01,Tourism,27.54
 2026-10-05,Tourism,27.6
 2026-10-06,Tourism,28.1
@@ -1765,4 +1765,4 @@ date,index,fpe
 2026-12-21,Tourism,32.86
 2026-12-22,Tourism,32.35
 2026-12-23,Tourism,32.22
-2026-12-24,Tourism,31.73
+2026-12-24,Tourism,31.72
