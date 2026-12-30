@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 WINDOW = 12          # weeks, the tool's default
-TAIL = 8
+TAIL = 4
 BENCH_LABELS = ("Nifty 500", "Nifty 50")
 
 

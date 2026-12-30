@@ -144,3 +144,64 @@ def fetch_navall(timeout=60):
         except Exception as e:                      # one retry, then a clear message
             last = e
     raise RuntimeError(f"AMFI NAV file not reachable ({type(last).__name__})")
+
+
+# ---- every open-ended scheme, all categories and both plans, for the rolling return screener ----
+_GROUP_ORDER = ["Equity", "Index", "Hybrid", "Debt", "Solution Oriented", "ETF", "Fund of Funds", "Other"]
+SCHEME_STALE_DAYS = 45
+
+
+# AMFI's file carries old and new headings for the same kind of fund; these fold them into one name each
+_GROUPS = [(r"income|^debt", "Debt"), (r"^equity", "Equity"), (r"^hybrid", "Hybrid"), (r"solution|children|retirement|life cycle", "Solution Oriented"),
+           (r"index", "Index"), (r"etf|exchange traded", "ETF"), (r"fund of funds", "Fund of Funds")]
+_NAMES = [(r"elss", "ELSS Tax Saver"), (r"sectoral.*thematic|^sectoral fund|^thematic", "Sectoral / Thematic"),
+          (r"balanced advantage", "Balanced Advantage / Dynamic Asset Allocation"), (r"equity savings", "Equity Savings"),
+          (r"multi asset", "Multi Asset Allocation"), (r"banking and psu", "Banking and PSU"), (r"dynamic (bond|term)", "Dynamic Bond"),
+          (r"ultra short to short", "Low Duration"), (r"ultra short", "Ultra Short Duration"), (r"medium to long", "Medium to Long Duration"),
+          (r"medium (term|duration)", "Medium Duration"), (r"short (term|duration)", "Short Duration"), (r"long (term|duration)", "Long Duration"),
+          (r"children", "Children's Fund"), (r"retirement", "Retirement Fund"), (r"life cycle", "Life Cycle")]
+
+
+def _category(cat_raw):
+    m = re.search(r"\((.*)\)\s*$", cat_raw)
+    inner = (m.group(1) if m else cat_raw).strip()
+    head, _, tail = inner.partition(" - ")
+    tail = re.sub(r"\s+", " ", tail or head).strip()
+    head = re.sub(r"\s*schemes?\b[\s*]*", " ", head, flags=re.I).strip() or head
+    if re.search(r"^other$", head, re.I):                       # "Other - Index Funds / Gold ETF / FoF Domestic"
+        head = tail
+    group = next((g for pat, g in _GROUPS if re.search(pat, head, re.I)), "Other")
+    if group == "Index":
+        return "Index - Index Funds"
+    if group == "ETF":
+        kind = re.search(r"gold|silver|debt|equity", tail, re.I)
+        return "ETF - " + (kind.group(0).title() if kind else "Other")
+    if group == "Fund of Funds" or re.search(r"\bfof\b|fund of funds", tail, re.I):
+        return "Fund of Funds - " + ("Overseas" if re.search(r"overseas", head + " " + tail, re.I) else "Domestic")
+    name = next((n for pat, n in _NAMES if re.search(pat, tail, re.I)), None) or re.sub(r"\s+Fund$", "", tail)
+    return f"{group} - {name}"
+
+
+def all_schemes(rows, today=None):
+    """Open-ended Growth-option schemes with a NAV in the last 45 days, from parse_navall() rows:
+    {"asof": "YYYY-MM-DD", "cats": [label], "s": [[code, name, category index, 1 if Regular plan else 0]]}."""
+    limit = today or datetime.now().date()
+    dates = [r["date"] for r in rows if r["date"] and (r["date"] - limit).days <= 1]
+    if not dates:
+        return None
+    newest = max(dates)
+    keep, seen = [], set()
+    for r in rows:
+        name, option = r["name"], r["option"]
+        if not r["cat_raw"].startswith("Open Ended") or r["code"] in seen or not r["date"] or (newest - r["date"]).days > SCHEME_STALE_DAYS:
+            continue
+        if _NOT_GROWTH.search(name) or _NOT_GROWTH.search(option) or not re.search("growth", option + " " + name, re.I):
+            continue
+        direct = r["plan"].lower().startswith("direct") or bool(re.search(r"\bdirect\b", name, re.I))
+        seen.add(r["code"])
+        keep.append((_category(r["cat_raw"]), name, r["code"], 0 if direct else 1))
+    rank = lambda c: (next((i for i, g in enumerate(_GROUP_ORDER) if c.lower().startswith(g.lower())), len(_GROUP_ORDER)), c)
+    cats = sorted({k[0] for k in keep}, key=rank)
+    at = {c: i for i, c in enumerate(cats)}
+    return {"asof": newest.isoformat(), "cats": cats, "s": [[code, name, at[c], reg] for c, name, code, reg in sorted(keep, key=lambda k: k[1].lower())]}
+

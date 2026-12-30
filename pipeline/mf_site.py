@@ -121,7 +121,7 @@ def build_mf(universe, store, asof=None, outdir=SITE_DIR, min_peers=MF_MIN_PEERS
         raise ValueError(f"fund count fell from {before} to {len(fleet)}; kept the previous files")
     outdir.mkdir(parents=True, exist_ok=True)
     for old in outdir.glob("*.json"):
-        if old.name != "model.json":                  # written by model_portfolio after this step; kept if tonight's build of it fails
+        if old.name not in ("model.json", "schemes.json"):    # written after this step; kept if tonight's build of them fails
             old.unlink()
     for name, t in texts.items():
         (outdir / name).write_text(t, encoding="utf-8")
@@ -147,7 +147,12 @@ def refresh(cached=False, outdir=SITE_DIR, store_path=None, fetch_text=None, fet
             mp = "; model portfolio: " + model_portfolio.refresh(store, mf_universe.parse_navall(text), outdir, fetcher=fetcher)
         except Exception as e:
             mp = f"; model portfolio failed ({type(e).__name__}: {str(e)[:60]}), previous kept"
+        try:                                          # the rolling return screener's data is a side product too
+            import mf_roll
+            sl = "; screener: " + mf_roll.refresh(mf_universe.parse_navall(text), outdir)
+        except Exception as e:
+            sl = f"; screener failed ({type(e).__name__}: {str(e)[:60]}), previous kept"
         return site_info(outdir), (f"{r['funds']} funds in {r['groups']} groups as of {r['asof']}; +{added} NAVs, history loaded {bf['loaded']}, "
-                                    f"failed {bf['failed']}, left {bf['left']}, without history {r['no_history']}" + mp)
+                                    f"failed {bf['failed']}, left {bf['left']}, without history {r['no_history']}" + mp + sl)
     except Exception as e:
         return site_info(outdir), f"failed ({type(e).__name__}: {str(e)[:80]}); kept the previous files" if site_info(outdir) else f"failed ({type(e).__name__}: {str(e)[:80]})"
