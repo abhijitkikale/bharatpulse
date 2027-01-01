@@ -60,7 +60,7 @@ date,index,fpe
 2026-12-29,Auto,16.63
 2026-12-30,Auto,16.54
 2026-12-31,Auto,16.77
-2027-01-01,Auto,22.14
+2027-01-01,Auto,22.22
 2026-10-01,Bank,11.24
 2026-10-05,Bank,11.24
 2026-10-06,Bank,11.33
@@ -742,7 +742,7 @@ date,index,fpe
 2026-12-29,India Consumption,28.98
 2026-12-30,India Consumption,28.84
 2026-12-31,India Consumption,29.09
-2027-01-01,India Consumption,29.09
+2027-01-01,India Consumption,29.13
 2026-10-01,Infrastructure,17.55
 2026-10-05,Infrastructure,17.73
 2026-10-06,Infrastructure,17.95
@@ -928,7 +928,7 @@ date,index,fpe
 2026-12-29,Manufacturing,18.32
 2026-12-30,Manufacturing,18.13
 2026-12-31,Manufacturing,18.36
-2027-01-01,Manufacturing,19.56
+2027-01-01,Manufacturing,19.58
 2026-10-01,Media,19.49
 2026-10-05,Media,19.82
 2026-10-06,Media,19.83
@@ -1114,7 +1114,7 @@ date,index,fpe
 2026-12-29,Nifty 50,17.65
 2026-12-30,Nifty 50,17.49
 2026-12-31,Nifty 50,17.67
-2027-01-01,Nifty 50,17.63
+2027-01-01,Nifty 50,17.64
 2026-10-01,Nifty 500,16.67
 2026-10-05,Nifty 500,16.76
 2026-10-06,Nifty 500,16.88
